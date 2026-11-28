@@ -248,6 +248,15 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "mobile_challenge",
+            "in": "query",
+            "description": "Android app only: base64url SHA-256 of a secret the app keeps.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5408,6 +5417,54 @@
         }
       }
     },
+    "/api/v1/session/mobile": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "operationId": "mobile_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Bearer session for the Android app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileSessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/settings": {
       "get": {
         "tags": [
@@ -8824,6 +8881,37 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "MobileSessionRequest": {
+        "type": "object",
+        "required": [
+          "code",
+          "verifier"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "verifier": {
+            "type": "string"
+          }
+        }
+      },
+      "MobileSessionResponse": {
+        "type": "object",
+        "description": "A bearer session for the Android app. Send it as `Authorization: Bearer`.",
+        "required": [
+          "user",
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfile"
           }
         }
       },

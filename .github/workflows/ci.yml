@@ -74,6 +74,32 @@ jobs:
       - run: npm run generate:api --workspace @rakkio/web
       - run: git diff --exit-code -- apps/web/src/api/schema.d.ts
 
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/mobile/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Generated API types match the OpenAPI document
+        working-directory: .
+        run: |
+          npm ci
+          npx openapi-typescript openapi/openapi.json -o apps/mobile/src/api/schema.d.ts
+          git diff --exit-code -- apps/mobile/src/api/schema.d.ts
+
   containers:
     runs-on: ubuntu-latest
     steps:

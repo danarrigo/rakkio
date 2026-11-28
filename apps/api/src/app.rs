@@ -132,6 +132,7 @@ pub struct AppState {
         routes::development_session,
         routes::current_session,
         routes::logout,
+        routes::mobile_session,
         routes::get_settings,
         routes::update_settings,
         routes::record_reminder_delivery,
@@ -271,6 +272,8 @@ pub struct AppState {
         HealthResponse,
         UserProfile,
         SessionResponse,
+        crate::models::MobileSessionRequest,
+        crate::models::MobileSessionResponse,
         ThemePreference,
         SyncConflictPolicy,
         UserSettings,
@@ -541,6 +544,7 @@ pub fn build(config: &Config, store: Store) -> anyhow::Result<Router> {
             get(crate::profile::get_handle).post(crate::profile::claim_handle),
         )
         .route("/session/logout", post(routes::logout))
+        .route("/session/mobile", post(routes::mobile_session))
         .route(
             "/settings",
             get(routes::get_settings).put(routes::update_settings),
