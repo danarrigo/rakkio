@@ -92,7 +92,7 @@ Draft PR #41 adds canonical group-owned event series, not personal calendars/eve
 - Event definitions cost one logical record and serialized variable-content bytes plus fixed lifecycle capacity, not one copy/progress slot per member. The existing group/global budget, final-net accounting and cascade-delete credits apply. Whole-series deletion has the same bounded 60-second membership/version-safe Undo, no permanent fallback.
 - Authorized event definitions join the streamed JSON account export, with active-membership checks on every page. Personal calendar-event/ICS ownership remains unchanged.
 
-This is a backend foundation, not working shared web agendas yet. Event management UI, selected-group preferences, Today/calendar composition, visual acceptance and Discord still need implementation before rollout. Migration 0032 is unmerged; deployed migrations 0030/0031 must never be edited.
+This is a backend foundation, not working shared web agendas yet. Event management UI, selected-group preferences, Today/calendar composition, visual acceptance and Discord still need implementation before rollout. Migration 0036 is unmerged; deployed migrations 0030 to 0035 must never be edited.
 
 ## Engineering / verification
 
