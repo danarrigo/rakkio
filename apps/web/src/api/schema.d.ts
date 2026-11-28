@@ -804,6 +804,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations/edunex": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["edunex_status"];
+        put?: never;
+        post?: never;
+        delete: operations["edunex_disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/edunex/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["edunex_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integrations/google": {
         parameters: {
             query?: never;
@@ -1150,6 +1182,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/session/mobile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mobile_session"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1672,6 +1720,39 @@ export interface components {
             consent_version: string;
             install_url?: string | null;
         };
+        /** @description An Edunex assignment, normalized by the browser. */
+        EdunexAssignment: {
+            course_name?: string;
+            /** Format: date-time */
+            due_at: string;
+            /** @description The Edunex task id. */
+            id: string;
+            /** @description Whether an answer has been sent on Edunex. */
+            submitted: boolean;
+            title: string;
+        };
+        EdunexImportRequest: {
+            assignments: components["schemas"]["EdunexAssignment"][];
+        };
+        EdunexStatus: {
+            connected: boolean;
+            /** Format: date-time */
+            last_synced_at?: string | null;
+            /** Format: int64 */
+            linked_tasks: number;
+        };
+        EdunexSyncReport: {
+            status: components["schemas"]["EdunexStatus"];
+            summary: components["schemas"]["EdunexSyncSummary"];
+        };
+        EdunexSyncSummary: {
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            created: number;
+            /** Format: int32 */
+            updated: number;
+        };
         ErrorBody: {
             code: string;
             message: string;
@@ -2034,6 +2115,15 @@ export interface components {
         };
         LabelList: {
             items: string[];
+        };
+        MobileSessionRequest: {
+            code: string;
+            verifier: string;
+        };
+        /** @description A bearer session for the Android app. Send it as `Authorization: Bearer`. */
+        MobileSessionResponse: {
+            token: string;
+            user: components["schemas"]["UserProfile"];
         };
         /** @description Schedule-only gesture; form edits intentionally do not issue Undo receipts. */
         MoveCalendarItemRequest: {
@@ -2667,6 +2757,8 @@ export interface operations {
                 terms_version: string;
                 privacy_version: string;
                 age_confirmed: boolean;
+                /** @description Android app only: base64url SHA-256 of a secret the app keeps. */
+                mobile_challenge?: string;
             };
             header?: never;
             path?: never;
@@ -4986,6 +5078,121 @@ export interface operations {
             };
         };
     };
+    edunex_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdunexStatus"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    edunex_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    edunex_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdunexImportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdunexSyncReport"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     google_status: {
         parameters: {
             query?: never;
@@ -6159,6 +6366,46 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mobile_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MobileSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Bearer session for the Android app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MobileSessionResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

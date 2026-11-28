@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::{Months, TimeDelta, Utc};
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, PgPool, postgres::PgPoolOptions};
@@ -222,6 +223,7 @@ impl Store {
         purpose: &str,
         legal_versions: Option<(&str, &str)>,
         browser_secret: &str,
+        mobile_challenge: Option<&str>,
     ) -> AppResult<()> {
         let (terms_version, privacy_version, age_confirmed) = match (purpose, legal_versions) {
             ("login", Some((terms_version, privacy_version))) => {
@@ -250,9 +252,10 @@ impl Store {
             r#"
             INSERT INTO oauth_login_attempts (
                 state_hash, nonce, pkce_verifier, expires_at, user_id, purpose,
-                terms_version, privacy_version, age_confirmed, browser_binding_hash
+                terms_version, privacy_version, age_confirmed, browser_binding_hash,
+                mobile_challenge
             )
-            VALUES ($1, $2, $3, clock_timestamp() + INTERVAL '10 minutes', $4, $5, $6, $7, $8, $9)
+            VALUES ($1, $2, $3, clock_timestamp() + INTERVAL '10 minutes', $4, $5, $6, $7, $8, $9, $10)
             "#,
         )
         .bind(token_hash(&login.state))
@@ -264,10 +267,49 @@ impl Store {
         .bind(privacy_version)
         .bind(age_confirmed)
         .bind(token_hash(browser_secret))
+        .bind(mobile_challenge)
         .execute(&mut *transaction)
         .await?;
         transaction.commit().await?;
         Ok(())
+    }
+
+    /// Single-use code the Android app exchanges, with its secret, for a session.
+    pub async fn create_mobile_handoff(&self, user_id: Uuid, challenge: &str) -> AppResult<String> {
+        let code = random_token();
+        sqlx::query("DELETE FROM mobile_sign_in_handoffs WHERE expires_at <= clock_timestamp()")
+            .execute(&self.pool)
+            .await?;
+        sqlx::query(
+            r#"
+            INSERT INTO mobile_sign_in_handoffs (code_hash, challenge, user_id, expires_at)
+            VALUES ($1, $2, $3, clock_timestamp() + INTERVAL '2 minutes')
+            "#,
+        )
+        .bind(token_hash(&code))
+        .bind(challenge)
+        .bind(user_id)
+        .execute(&self.pool)
+        .await?;
+        Ok(code)
+    }
+
+    pub async fn consume_mobile_handoff(&self, code: &str, verifier: &str) -> AppResult<Uuid> {
+        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        sqlx::query_scalar::<_, Uuid>(
+            r#"
+            DELETE FROM mobile_sign_in_handoffs
+            WHERE code_hash = $1 AND challenge = $2 AND expires_at > clock_timestamp()
+            RETURNING user_id
+            "#,
+        )
+        .bind(token_hash(code))
+        .bind(challenge)
+        .fetch_optional(&self.pool)
+        .await?
+        .ok_or(AppError::Forbidden(
+            "the sign-in code expired or is invalid",
+        ))
     }
 
     pub async fn consume_google_login_attempt(
@@ -280,7 +322,7 @@ impl Store {
             DELETE FROM oauth_login_attempts
             WHERE state_hash = $1 AND browser_binding_hash = $2 AND expires_at > clock_timestamp()
             RETURNING nonce, pkce_verifier, user_id, purpose,
-                      terms_version, privacy_version, age_confirmed
+                      terms_version, privacy_version, age_confirmed, mobile_challenge
             "#,
         )
         .bind(token_hash(state))
@@ -1708,6 +1750,7 @@ pub struct OAuthLoginAttempt {
     pub terms_version: Option<String>,
     pub privacy_version: Option<String>,
     pub age_confirmed: bool,
+    pub mobile_challenge: Option<String>,
 }
 
 #[derive(sqlx::FromRow)]

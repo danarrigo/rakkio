@@ -29,6 +29,6 @@
     "typecheck:web": "npm run typecheck --workspace @rakkio/web",
     "format:web": "npm run format --workspace @rakkio/web",
     "format:check:web": "npm run format:check --workspace @rakkio/web",
-    "generate:api": "cargo run --quiet -p prosepect-api --bin export-openapi > openapi/openapi.json && npm run generate:api --workspace @rakkio/web"
+    "generate:api": "cargo run --quiet -p prosepect-api --bin export-openapi > openapi/openapi.json && npm run generate:api --workspace @rakkio/web && openapi-typescript openapi/openapi.json -o apps/mobile/src/api/schema.d.ts"
   }
 }

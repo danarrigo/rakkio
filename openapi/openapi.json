@@ -248,6 +248,15 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "mobile_challenge",
+            "in": "query",
+            "description": "Android app only: base64url SHA-256 of a secret the app keeps.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3665,6 +3674,150 @@
         ]
       }
     },
+    "/api/v1/integrations/edunex": {
+      "get": {
+        "tags": [
+          "synchronization"
+        ],
+        "operationId": "edunex_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdunexStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "development_user": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "synchronization"
+        ],
+        "operationId": "edunex_disconnect",
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "development_user": []
+          }
+        ]
+      }
+    },
+    "/api/v1/integrations/edunex/import": {
+      "post": {
+        "tags": [
+          "synchronization"
+        ],
+        "operationId": "edunex_import",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdunexImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdunexSyncReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "development_user": []
+          }
+        ]
+      }
+    },
     "/api/v1/integrations/google": {
       "get": {
         "tags": [
@@ -5253,6 +5406,54 @@
             }
           },
           "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session/mobile": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "operationId": "mobile_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Bearer session for the Android app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileSessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7284,6 +7485,113 @@
           }
         }
       },
+      "EdunexAssignment": {
+        "type": "object",
+        "description": "An Edunex assignment, normalized by the browser.",
+        "required": [
+          "id",
+          "title",
+          "due_at",
+          "submitted"
+        ],
+        "properties": {
+          "course_name": {
+            "type": "string"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "description": "The Edunex task id."
+          },
+          "submitted": {
+            "type": "boolean",
+            "description": "Whether an answer has been sent on Edunex."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "EdunexImportRequest": {
+        "type": "object",
+        "required": [
+          "assignments"
+        ],
+        "properties": {
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EdunexAssignment"
+            }
+          }
+        }
+      },
+      "EdunexStatus": {
+        "type": "object",
+        "required": [
+          "connected",
+          "linked_tasks"
+        ],
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          },
+          "last_synced_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "linked_tasks": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "EdunexSyncReport": {
+        "type": "object",
+        "required": [
+          "status",
+          "summary"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/EdunexStatus"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/EdunexSyncSummary"
+          }
+        }
+      },
+      "EdunexSyncSummary": {
+        "type": "object",
+        "required": [
+          "created",
+          "updated",
+          "completed"
+        ],
+        "properties": {
+          "completed": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "created": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
       "ErrorBody": {
         "type": "object",
         "required": [
@@ -8573,6 +8881,37 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "MobileSessionRequest": {
+        "type": "object",
+        "required": [
+          "code",
+          "verifier"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "verifier": {
+            "type": "string"
+          }
+        }
+      },
+      "MobileSessionResponse": {
+        "type": "object",
+        "description": "A bearer session for the Android app. Send it as `Authorization: Bearer`.",
+        "required": [
+          "user",
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfile"
           }
         }
       },

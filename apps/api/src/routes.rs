@@ -12,18 +12,18 @@ use uuid::Uuid;
 use crate::{
     app::AppState,
     auth::{
-        CurrentUser, DEVELOPMENT_USER_HEADER, SESSION_COOKIE, SessionCsrf, oauth_browser_secret,
-        oauth_cookie_name, session_token,
+        CurrentUser, DEVELOPMENT_USER_HEADER, SESSION_COOKIE, SessionCsrf, bearer_token,
+        oauth_browser_secret, oauth_cookie_name, session_token,
     },
     error::{AppError, AppResult, ErrorResponse},
     extract::{ApiJson, ApiPath, ApiQuery},
     models::{
         CompleteDailyReviewRequest, CreateProjectRequest, CreateTaskRequest, DailyPlan,
         DailyReview, DailyReviewResponse, ExpectedVersionQuery, GoogleCallbackQuery,
-        GoogleLoginQuery, HealthResponse, LabelList, PageQuery, Project, ProjectPage,
-        ReorderTasksRequest, SessionResponse, StartDailyReviewRequest, Task, TaskListQuery,
-        TaskPage, UpdateDailyFocusRequest, UpdateProjectRequest, UpdateUserSettingsRequest,
-        UserSettings,
+        GoogleLoginQuery, HealthResponse, LabelList, MobileSessionRequest, MobileSessionResponse,
+        PageQuery, Project, ProjectPage, ReorderTasksRequest, SessionResponse,
+        StartDailyReviewRequest, Task, TaskListQuery, TaskPage, UpdateDailyFocusRequest,
+        UpdateProjectRequest, UpdateUserSettingsRequest, UserSettings,
     },
     rate_limit::ClientAddress,
 };
@@ -189,7 +189,7 @@ pub async fn logout(
     CurrentUser(_user_id): CurrentUser,
     headers: HeaderMap,
 ) -> AppResult<(HeaderMap, StatusCode)> {
-    if let Some(token) = session_token(&headers) {
+    if let Some(token) = bearer_token(&headers).or_else(|| session_token(&headers)) {
         state.store.delete_session(token).await?;
     }
     let mut response_headers = HeaderMap::new();
@@ -284,6 +284,17 @@ pub async fn google_auth_start(
             "the current Terms, Privacy Policy, and age requirement must be accepted".to_owned(),
         ));
     }
+    let mobile_challenge = query.mobile_challenge.as_deref();
+    if mobile_challenge.is_some_and(|challenge| {
+        challenge.len() != 43
+            || !challenge
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    }) {
+        return Err(AppError::Validation(
+            "the mobile sign-in challenge is invalid".to_owned(),
+        ));
+    }
     let google = state
         .google_oauth
         .as_ref()
@@ -296,6 +307,7 @@ pub async fn google_auth_start(
         None,
         "login",
         Some((CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION)),
+        mobile_challenge,
     )
     .await
 }
@@ -335,6 +347,7 @@ pub async fn google_calendar_connect_start(
         Some(user_id),
         "calendar_connect",
         None,
+        None,
     )
     .await
 }
@@ -373,6 +386,7 @@ pub async fn google_tasks_connect_start(
         login,
         Some(user_id),
         "tasks_connect",
+        None,
         None,
     )
     .await
@@ -474,26 +488,29 @@ pub async fn google_auth_callback(
             Redirect::to(&format!("{}/settings", state.app_url.trim_end_matches('/'))),
         ));
     }
+    // The Android app receives the outcome through its own URL scheme.
+    let mobile = attempt.mobile_challenge.as_deref();
+    let error_redirect = |error: &str| match mobile {
+        Some(_) => Redirect::to(&format!("{MOBILE_REDIRECT}?error={error}")),
+        None => authentication_error_redirect(&state.app_url, error),
+    };
     let (Some(terms_version), Some(privacy_version)) = (
         attempt.terms_version.as_deref(),
         attempt.privacy_version.as_deref(),
     ) else {
         return Ok((
             HeaderMap::new(),
-            authentication_error_redirect(&state.app_url, "legal_acceptance_required"),
+            error_redirect("legal_acceptance_required"),
         ));
     };
     if !attempt.age_confirmed {
         return Ok((
             HeaderMap::new(),
-            authentication_error_redirect(&state.app_url, "legal_acceptance_required"),
+            error_redirect("legal_acceptance_required"),
         ));
     }
     if state.invite_only && !state.store.email_can_sign_in(&login.email).await? {
-        return Ok((
-            HeaderMap::new(),
-            authentication_error_redirect(&state.app_url, "invite_required"),
-        ));
+        return Ok((HeaderMap::new(), error_redirect("invite_required")));
     }
     let login_email = login.email.clone();
     let user = match state
@@ -503,10 +520,7 @@ pub async fn google_auth_callback(
     {
         Ok(user) => user,
         Err(AppError::Forbidden(_)) => {
-            return Ok((
-                HeaderMap::new(),
-                authentication_error_redirect(&state.app_url, "capacity_reached"),
-            ));
+            return Ok((HeaderMap::new(), error_redirect("capacity_reached")));
         }
         Err(error) => return Err(error),
     };
@@ -525,6 +539,16 @@ pub async fn google_auth_callback(
             attempt.age_confirmed,
         )
         .await?;
+    if let Some(challenge) = mobile {
+        let code = state
+            .store
+            .create_mobile_handoff(user.id, challenge)
+            .await?;
+        return Ok((
+            HeaderMap::new(),
+            Redirect::to(&format!("{MOBILE_REDIRECT}?code={code}")),
+        ));
+    }
     let session = state.store.create_session(user).await?;
     let mut headers = HeaderMap::new();
     headers.insert(
@@ -539,6 +563,46 @@ pub async fn google_auth_callback(
     Ok((headers, Redirect::to(&state.app_url)))
 }
 
+/// Where the Android app listens for the result of a browser sign-in.
+const MOBILE_REDIRECT: &str = "rakkio://auth";
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/session/mobile",
+    request_body = MobileSessionRequest,
+    responses(
+        (status = 200, description = "Bearer session for the Android app", body = MobileSessionResponse),
+        (status = 403, body = ErrorResponse),
+        (status = 429, body = ErrorResponse)
+    ),
+    tag = "authentication"
+)]
+pub async fn mobile_session(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    ClientAddress(peer): ClientAddress,
+    ApiJson(request): ApiJson<MobileSessionRequest>,
+) -> AppResult<Json<MobileSessionResponse>> {
+    state
+        .login_rate_limiter
+        .check(&headers, peer, state.trust_proxy_headers)?;
+    if request.code.len() > 128 || !(43..=128).contains(&request.verifier.len()) {
+        return Err(AppError::Forbidden(
+            "the sign-in code expired or is invalid",
+        ));
+    }
+    let user_id = state
+        .store
+        .consume_mobile_handoff(&request.code, &request.verifier)
+        .await?;
+    let user = state.store.user_profile(user_id).await?;
+    let session = state.store.create_session(user).await?;
+    Ok(Json(MobileSessionResponse {
+        user: session.response.user,
+        token: session.token,
+    }))
+}
+
 async fn google_authorization_redirect(
     state: &AppState,
     headers: &HeaderMap,
@@ -546,6 +610,7 @@ async fn google_authorization_redirect(
     user_id: Option<Uuid>,
     purpose: &str,
     legal_versions: Option<(&str, &str)>,
+    mobile_challenge: Option<&str>,
 ) -> AppResult<(HeaderMap, Redirect)> {
     // Reuse the protected browser secret so independent tabs can complete their
     // own single-use flows. It is never placed in the authorization URL.
@@ -554,7 +619,14 @@ async fn google_authorization_redirect(
         .unwrap_or_else(|| oauth2::CsrfToken::new_random_len(32).secret().clone());
     state
         .store
-        .save_google_login_attempt(&login, user_id, purpose, legal_versions, &secret)
+        .save_google_login_attempt(
+            &login,
+            user_id,
+            purpose,
+            legal_versions,
+            &secret,
+            mobile_challenge,
+        )
         .await?;
     let cookie = format!(
         "{}={secret}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600{}",

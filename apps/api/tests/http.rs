@@ -22,6 +22,10 @@ mod group_assignments;
 mod groups;
 #[path = "http/handles.rs"]
 mod handles;
+#[path = "http/idle_compute.rs"]
+mod idle_compute;
+#[path = "http/mobile_session.rs"]
+mod mobile_session;
 #[path = "http/rebrand.rs"]
 mod rebrand;
 #[path = "http/security_audit.rs"]

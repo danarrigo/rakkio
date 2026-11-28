@@ -132,6 +132,7 @@ pub struct AppState {
         routes::development_session,
         routes::current_session,
         routes::logout,
+        routes::mobile_session,
         routes::get_settings,
         routes::update_settings,
         routes::record_reminder_delivery,
@@ -186,6 +187,9 @@ pub struct AppState {
         google_tasks_routes::resolve_conflict,
         google_tasks_routes::recoveries,
         google_tasks_routes::leave_unlinked,
+        crate::edunex::status,
+        crate::edunex::import,
+        crate::edunex::disconnect,
         sync_routes::google_status,
         sync_routes::discover_google_calendars,
         sync_routes::revoke_google,
@@ -248,6 +252,11 @@ pub struct AppState {
         crate::google_tasks_client::GoogleTaskList,
         crate::google_tasks_routes::GoogleTasksSettingsRequest,
         crate::google_tasks_routes::GoogleTasksCreateListRequest,
+        crate::edunex::EdunexStatus,
+        crate::edunex::EdunexSyncReport,
+        crate::edunex::EdunexSyncSummary,
+        crate::edunex::EdunexAssignment,
+        crate::edunex::EdunexImportRequest,
         crate::models::DeleteTaskWithUndoRequest,
         crate::models::TaskDeleteUndo,
         crate::models::TaskDeleteUndoList,
@@ -263,6 +272,8 @@ pub struct AppState {
         HealthResponse,
         UserProfile,
         SessionResponse,
+        crate::models::MobileSessionRequest,
+        crate::models::MobileSessionResponse,
         ThemePreference,
         SyncConflictPolicy,
         UserSettings,
@@ -533,6 +544,7 @@ pub fn build(config: &Config, store: Store) -> anyhow::Result<Router> {
             get(crate::profile::get_handle).post(crate::profile::claim_handle),
         )
         .route("/session/logout", post(routes::logout))
+        .route("/session/mobile", post(routes::mobile_session))
         .route(
             "/settings",
             get(routes::get_settings).put(routes::update_settings),
@@ -617,6 +629,11 @@ pub fn build(config: &Config, store: Store) -> anyhow::Result<Router> {
             "/integrations/google/tasks",
             get(google_tasks_routes::status).put(google_tasks_routes::configure),
         )
+        .route(
+            "/integrations/edunex",
+            get(crate::edunex::status).delete(crate::edunex::disconnect),
+        )
+        .route("/integrations/edunex/import", post(crate::edunex::import))
         .route(
             "/integrations/google/tasks/lists",
             get(google_tasks_routes::lists).post(google_tasks_routes::create_list),

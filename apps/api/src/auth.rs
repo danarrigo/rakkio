@@ -80,6 +80,17 @@ impl FromRequestParts<AppState> for CurrentUser {
             return Ok(Self(user_id));
         }
 
+        // The Android app holds its session as a bearer token. Browsers never
+        // attach it on their own, so it needs no CSRF token.
+        if let Some(token) = bearer_token(&parts.headers) {
+            let session = state.store.authenticate_session(token).await?;
+            limit_write(state, parts, session.user_id)?;
+            parts
+                .extensions
+                .insert(AuthenticatedUser(session.user_id, parts.method.clone()));
+            return Ok(Self(session.user_id));
+        }
+
         if let Some(token) = session_token(&parts.headers) {
             let session = state.store.authenticate_session(token).await?;
             if requires_csrf(&parts.method) {
@@ -113,6 +124,16 @@ pub fn session_token(headers: &HeaderMap) -> Option<&str> {
         .map(str::trim)
         .find_map(|cookie| cookie.strip_prefix(&format!("{SESSION_COOKIE}=")))
         .filter(|value| !value.is_empty())
+}
+
+pub fn bearer_token(headers: &HeaderMap) -> Option<&str> {
+    headers
+        .get(axum::http::header::AUTHORIZATION)?
+        .to_str()
+        .ok()?
+        .strip_prefix("Bearer ")
+        .map(str::trim)
+        .filter(|value| !value.is_empty() && value.len() <= 128)
 }
 
 fn requires_csrf(method: &Method) -> bool {
