@@ -29,7 +29,14 @@ async fn oauth_connection_purposes_do_not_bypass_login_legal_validation(
     };
     for purpose in ["calendar_connect", "tasks_connect"] {
         store
-            .save_google_login_attempt(&login, Some(user), purpose, None, "test-browser-secret")
+            .save_google_login_attempt(
+                &login,
+                Some(user),
+                purpose,
+                None,
+                "test-browser-secret",
+                None,
+            )
             .await?;
         let attempt = store
             .consume_google_login_attempt(&login.state, "test-browser-secret")
@@ -46,7 +53,8 @@ async fn oauth_connection_purposes_do_not_bypass_login_legal_validation(
                     Some(user),
                     purpose,
                     Some(("terms", "privacy")),
-                    "test-browser-secret"
+                    "test-browser-secret",
+                    None
                 )
                 .await,
             Err(AppError::Validation(_))
@@ -55,7 +63,14 @@ async fn oauth_connection_purposes_do_not_bypass_login_legal_validation(
     for purpose in ["login", "unknown", "tasks", ""] {
         assert!(matches!(
             store
-                .save_google_login_attempt(&login, Some(user), purpose, None, "test-browser-secret")
+                .save_google_login_attempt(
+                    &login,
+                    Some(user),
+                    purpose,
+                    None,
+                    "test-browser-secret",
+                    None
+                )
                 .await,
             Err(AppError::Validation(_))
         ));
@@ -67,7 +82,8 @@ async fn oauth_connection_purposes_do_not_bypass_login_legal_validation(
                 Some(user),
                 "unknown",
                 Some(("terms", "privacy")),
-                "test-browser-secret"
+                "test-browser-secret",
+                None
             )
             .await,
         Err(AppError::Validation(_))
@@ -95,6 +111,7 @@ async fn oauth_login_records_current_legal_acceptance(pool: PgPool) -> anyhow::R
             "login",
             Some(("2026-09-04", "2026-09-04")),
             "test-browser-secret",
+            None,
         )
         .await?;
     let attempt = store

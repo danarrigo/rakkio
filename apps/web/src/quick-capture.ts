@@ -172,7 +172,7 @@ function escapeRegExp(value: string) {
 function cleanTitle(value: string) {
   return value
     .replace(/\s+/g, ' ')
-    .replace(/\s+([,.!?])/g, '$1')
+    .replace(/\s+([,.!?])(?=\s|$)/g, '$1')
     .replace(/[,:;-]\s*$/, '')
     .trim()
 }

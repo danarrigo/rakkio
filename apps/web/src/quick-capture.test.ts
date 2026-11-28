@@ -91,6 +91,14 @@ describe('parseQuickCapture', () => {
       projectId: null,
     })
   })
+
+  it('closes gaps left by removed tokens without gluing a word that starts with punctuation', () => {
+    const at = new Date(2026, 7, 29, 9)
+    expect(parseQuickCapture('Email prof tomorrow 9am !high', at).title).toBe('Email prof !high')
+    expect(parseQuickCapture('Call mum tomorrow 9am , then pack', at).title).toBe(
+      'Call mum, then pack',
+    )
+  })
 })
 
 describe('explicit quick-capture deadlines', () => {

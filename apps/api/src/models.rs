@@ -581,6 +581,9 @@ pub struct GoogleLoginQuery {
     pub terms_version: String,
     pub privacy_version: String,
     pub age_confirmed: bool,
+    /// Android app only: base64url SHA-256 of a secret the app keeps.
+    #[serde(default)]
+    pub mobile_challenge: Option<String>,
 }
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -653,6 +656,19 @@ pub struct UserProfile {
 pub struct SessionResponse {
     pub user: UserProfile,
     pub csrf_token: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct MobileSessionRequest {
+    pub code: String,
+    pub verifier: String,
+}
+
+/// A bearer session for the Android app. Send it as `Authorization: Bearer`.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct MobileSessionResponse {
+    pub user: UserProfile,
+    pub token: String,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

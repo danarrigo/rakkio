@@ -1,0 +1,893 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T12:26:37+00:00",
+  "title": "Design System: rakkio for Android",
+  "extensions": {
+    "colorMeta": {
+      "shell": {
+        "role": "secondary",
+        "displayName": "Chart-Ink Navy",
+        "canonical": "#0E2A3B",
+        "oklch": "oklch(27.3% 0.046 238)",
+        "tonalRamp": [
+          "#030C14",
+          "#172732",
+          "#304553",
+          "#4A6577",
+          "#6B8699",
+          "#91A9B9",
+          "#B8CCDA",
+          "#E1F1FC"
+        ]
+      },
+      "on-shell": {
+        "role": "secondary",
+        "displayName": "On Shell",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "on-shell-muted": {
+        "role": "secondary",
+        "displayName": "Shell Muted",
+        "canonical": "#9DBFC4",
+        "oklch": "oklch(78.1% 0.037 207)",
+        "tonalRamp": [
+          "#030D0F",
+          "#17282B",
+          "#2F474A",
+          "#4A676B",
+          "#6B898D",
+          "#91ABAE",
+          "#B8CED1",
+          "#E1F2F5"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep Sea Teal",
+        "canonical": "#1F5D73",
+        "oklch": "oklch(44.9% 0.071 226)",
+        "tonalRamp": [
+          "#000D14",
+          "#052936",
+          "#1C4858",
+          "#33697E",
+          "#558BA1",
+          "#7FADC0",
+          "#ABD0E0",
+          "#D9F4FF"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Primary",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "primary-container": {
+        "role": "primary",
+        "displayName": "Sea Glass",
+        "canonical": "#C6DDE0",
+        "oklch": "oklch(88.1% 0.025 206)",
+        "tonalRamp": [
+          "#060D0E",
+          "#1C2729",
+          "#364547",
+          "#526568",
+          "#738789",
+          "#98A9AB",
+          "#BECCCE",
+          "#E6F1F2"
+        ]
+      },
+      "on-primary-container": {
+        "role": "primary",
+        "displayName": "On Sea Glass",
+        "canonical": "#0E2A3B",
+        "oklch": "oklch(27.3% 0.046 238)",
+        "tonalRamp": [
+          "#030C14",
+          "#172732",
+          "#304553",
+          "#4A6577",
+          "#6B8699",
+          "#91A9B9",
+          "#B8CCDA",
+          "#E1F1FC"
+        ]
+      },
+      "tide-fill": {
+        "role": "secondary",
+        "displayName": "Tide Fill",
+        "canonical": "#1F5D73",
+        "oklch": "oklch(44.9% 0.071 226)",
+        "tonalRamp": [
+          "#000D14",
+          "#052936",
+          "#1C4858",
+          "#33697E",
+          "#558BA1",
+          "#7FADC0",
+          "#ABD0E0",
+          "#D9F4FF"
+        ]
+      },
+      "tide-line": {
+        "role": "secondary",
+        "displayName": "Shallow Water",
+        "canonical": "#8FC7C9",
+        "oklch": "oklch(79.2% 0.058 199)",
+        "tonalRamp": [
+          "#000E0F",
+          "#0A2A2C",
+          "#21494B",
+          "#396B6D",
+          "#5B8C8E",
+          "#84AEB0",
+          "#AED1D2",
+          "#DAF5F6"
+        ]
+      },
+      "tide-over": {
+        "role": "tertiary",
+        "displayName": "Overtop",
+        "canonical": "#E4572E",
+        "oklch": "oklch(63.7% 0.184 36)",
+        "tonalRamp": [
+          "#1B0300",
+          "#451002",
+          "#73240B",
+          "#A63613",
+          "#D4532E",
+          "#F08162",
+          "#FBB6A2",
+          "#FFE9E3"
+        ]
+      },
+      "buoy": {
+        "role": "tertiary",
+        "displayName": "Buoy Orange",
+        "canonical": "#E4572E",
+        "oklch": "oklch(63.7% 0.184 36)",
+        "tonalRamp": [
+          "#1B0300",
+          "#451002",
+          "#73240B",
+          "#A63613",
+          "#D4532E",
+          "#F08162",
+          "#FBB6A2",
+          "#FFE9E3"
+        ]
+      },
+      "on-buoy": {
+        "role": "tertiary",
+        "displayName": "On Buoy",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "warn-container": {
+        "role": "tertiary",
+        "displayName": "Warn Container",
+        "canonical": "#FDE4DC",
+        "oklch": "oklch(93.7% 0.030 39)",
+        "tonalRamp": [
+          "#110907",
+          "#2D221E",
+          "#4D3E39",
+          "#705C56",
+          "#927D76",
+          "#B3A09B",
+          "#D5C5C0",
+          "#F8EBE7"
+        ]
+      },
+      "on-warn-container": {
+        "role": "tertiary",
+        "displayName": "On Warn",
+        "canonical": "#A8361A",
+        "oklch": "oklch(49.7% 0.155 35)",
+        "tonalRamp": [
+          "#1D0200",
+          "#470E02",
+          "#75210C",
+          "#A23A21",
+          "#C95D44",
+          "#E68871",
+          "#FDB5A3",
+          "#FEE9E4"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Error",
+        "canonical": "#B3261E",
+        "oklch": "oklch(50.1% 0.178 29)",
+        "tonalRamp": [
+          "#1E0101",
+          "#4B0403",
+          "#7C130E",
+          "#AB2C23",
+          "#D35245",
+          "#F08072",
+          "#FBB5AB",
+          "#FFE9E5"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Sea Mist",
+        "canonical": "#F4F7F7",
+        "oklch": "oklch(97.4% 0.003 197)",
+        "tonalRamp": [
+          "#0A0B0B",
+          "#242525",
+          "#404242",
+          "#5F6262",
+          "#808383",
+          "#A3A5A5",
+          "#C8C9C9",
+          "#EDEFEF"
+        ]
+      },
+      "surface-container": {
+        "role": "neutral",
+        "displayName": "Mist Container",
+        "canonical": "#E7EEEE",
+        "oklch": "oklch(94.4% 0.007 197)",
+        "tonalRamp": [
+          "#090C0C",
+          "#222626",
+          "#3F4343",
+          "#5D6262",
+          "#7E8484",
+          "#A1A6A6",
+          "#C6CACA",
+          "#ECEFEF"
+        ]
+      },
+      "surface-container-high": {
+        "role": "neutral",
+        "displayName": "Mist Container High",
+        "canonical": "#D9E4E6",
+        "oklch": "oklch(91.1% 0.012 210)",
+        "tonalRamp": [
+          "#080C0D",
+          "#212627",
+          "#3C4345",
+          "#5A6365",
+          "#7B8486",
+          "#9FA7A8",
+          "#C4CBCC",
+          "#EAF0F1"
+        ]
+      },
+      "on-surface": {
+        "role": "neutral",
+        "displayName": "Deep Water Ink",
+        "canonical": "#13303F",
+        "oklch": "oklch(29.4% 0.044 234)",
+        "tonalRamp": [
+          "#030D13",
+          "#172731",
+          "#2F4552",
+          "#4A6575",
+          "#6A8797",
+          "#91A9B8",
+          "#B8CDD9",
+          "#E1F1FB"
+        ]
+      },
+      "on-surface-variant": {
+        "role": "neutral",
+        "displayName": "Slate Sea",
+        "canonical": "#4F6873",
+        "oklch": "oklch(50.1% 0.034 227)",
+        "tonalRamp": [
+          "#040D11",
+          "#1A272D",
+          "#33454D",
+          "#4E656F",
+          "#6F8791",
+          "#94A9B2",
+          "#BBCCD4",
+          "#E3F1F7"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Rule Line",
+        "canonical": "#CBD9DB",
+        "oklch": "oklch(87.5% 0.015 207)",
+        "tonalRamp": [
+          "#080C0D",
+          "#202627",
+          "#3B4445",
+          "#586465",
+          "#798587",
+          "#9DA7A9",
+          "#C2CBCC",
+          "#E9F0F1"
+        ]
+      },
+      "outline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#8FA8AE",
+        "oklch": "oklch(71.4% 0.029 214)",
+        "tonalRamp": [
+          "#050D0F",
+          "#1B282B",
+          "#344549",
+          "#50656B",
+          "#71878C",
+          "#96A9AE",
+          "#BCCDD0",
+          "#E4F1F4"
+        ]
+      },
+      "shell-dark": {
+        "role": "secondary",
+        "displayName": "Chart-Ink Navy (dark)",
+        "canonical": "#0F2A3A",
+        "oklch": "oklch(27.2% 0.044 237)",
+        "tonalRamp": [
+          "#030C13",
+          "#182731",
+          "#304552",
+          "#4B6576",
+          "#6C8698",
+          "#91A9B8",
+          "#B9CCDA",
+          "#E2F1FC"
+        ]
+      },
+      "on-shell-dark": {
+        "role": "secondary",
+        "displayName": "On Shell (dark)",
+        "canonical": "#EAF4F4",
+        "oklch": "oklch(96.0% 0.011 197)",
+        "tonalRamp": [
+          "#090C0C",
+          "#212626",
+          "#3D4343",
+          "#5B6363",
+          "#7C8484",
+          "#9FA7A7",
+          "#C4CACA",
+          "#EBF0F0"
+        ]
+      },
+      "on-shell-muted-dark": {
+        "role": "secondary",
+        "displayName": "Shell Muted (dark)",
+        "canonical": "#8FB2B8",
+        "oklch": "oklch(74.0% 0.039 209)",
+        "tonalRamp": [
+          "#030D0F",
+          "#16282C",
+          "#2F474B",
+          "#49676C",
+          "#6A898E",
+          "#90ABAF",
+          "#B8CED2",
+          "#E1F2F5"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Deep Sea Teal (dark)",
+        "canonical": "#8FC7C9",
+        "oklch": "oklch(79.2% 0.058 199)",
+        "tonalRamp": [
+          "#000E0F",
+          "#0A2A2C",
+          "#21494B",
+          "#396B6D",
+          "#5B8C8E",
+          "#84AEB0",
+          "#AED1D2",
+          "#DAF5F6"
+        ]
+      },
+      "on-primary-dark": {
+        "role": "primary",
+        "displayName": "On Primary (dark)",
+        "canonical": "#0E2A3B",
+        "oklch": "oklch(27.3% 0.046 238)",
+        "tonalRamp": [
+          "#030C14",
+          "#172732",
+          "#304553",
+          "#4A6577",
+          "#6B8699",
+          "#91A9B9",
+          "#B8CCDA",
+          "#E1F1FC"
+        ]
+      },
+      "primary-container-dark": {
+        "role": "primary",
+        "displayName": "Sea Glass (dark)",
+        "canonical": "#1F4D5E",
+        "oklch": "oklch(39.6% 0.057 225)",
+        "tonalRamp": [
+          "#000D14",
+          "#0F2932",
+          "#264754",
+          "#3E6878",
+          "#5F899B",
+          "#88ABBB",
+          "#B1CFDB",
+          "#DCF3FD"
+        ]
+      },
+      "on-primary-container-dark": {
+        "role": "primary",
+        "displayName": "On Sea Glass (dark)",
+        "canonical": "#DDF0F1",
+        "oklch": "oklch(94.1% 0.020 201)",
+        "tonalRamp": [
+          "#070C0D",
+          "#1E2728",
+          "#394545",
+          "#556565",
+          "#768687",
+          "#9AA8A9",
+          "#C0CCCC",
+          "#E7F1F1"
+        ]
+      },
+      "tide-over-dark": {
+        "role": "tertiary",
+        "displayName": "Overtop (dark)",
+        "canonical": "#F06A43",
+        "oklch": "oklch(68.2% 0.174 37)",
+        "tonalRamp": [
+          "#1C0300",
+          "#441204",
+          "#752104",
+          "#A93206",
+          "#D05734",
+          "#ED8466",
+          "#FDB5A0",
+          "#FEE9E3"
+        ]
+      },
+      "buoy-dark": {
+        "role": "tertiary",
+        "displayName": "Buoy Orange (dark)",
+        "canonical": "#F06A43",
+        "oklch": "oklch(68.2% 0.174 37)",
+        "tonalRamp": [
+          "#1C0300",
+          "#441204",
+          "#752104",
+          "#A93206",
+          "#D05734",
+          "#ED8466",
+          "#FDB5A0",
+          "#FEE9E3"
+        ]
+      },
+      "warn-container-dark": {
+        "role": "tertiary",
+        "displayName": "Warn Container (dark)",
+        "canonical": "#4A2117",
+        "oklch": "oklch(30.3% 0.065 35)",
+        "tonalRamp": [
+          "#160603",
+          "#371D17",
+          "#5A382F",
+          "#80554A",
+          "#A3766A",
+          "#C39A90",
+          "#E3C0B7",
+          "#FEE9E4"
+        ]
+      },
+      "on-warn-container-dark": {
+        "role": "tertiary",
+        "displayName": "On Warn (dark)",
+        "canonical": "#FFB59F",
+        "oklch": "oklch(83.7% 0.092 37)",
+        "tonalRamp": [
+          "#1A0401",
+          "#3D190F",
+          "#623325",
+          "#8A4F3D",
+          "#AF705D",
+          "#CE9685",
+          "#ECBDAE",
+          "#FEE9E3"
+        ]
+      },
+      "error-dark": {
+        "role": "tertiary",
+        "displayName": "Error (dark)",
+        "canonical": "#F2B8B5",
+        "oklch": "oklch(83.4% 0.068 22)",
+        "tonalRamp": [
+          "#170505",
+          "#371C1B",
+          "#5B3635",
+          "#815351",
+          "#A57471",
+          "#C49896",
+          "#E4BFBD",
+          "#FFE9E7"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Sea Mist (dark)",
+        "canonical": "#0B161B",
+        "oklch": "oklch(19.2% 0.019 228)",
+        "tonalRamp": [
+          "#070C0E",
+          "#1F262A",
+          "#3A4448",
+          "#576369",
+          "#78858B",
+          "#9CA7AC",
+          "#C2CBCF",
+          "#E8F0F3"
+        ]
+      },
+      "surface-container-dark": {
+        "role": "neutral",
+        "displayName": "Mist Container (dark)",
+        "canonical": "#132228",
+        "oklch": "oklch(24.1% 0.023 225)",
+        "tonalRamp": [
+          "#060C0F",
+          "#1D272B",
+          "#384449",
+          "#55646B",
+          "#75858C",
+          "#9AA8AE",
+          "#BFCBD1",
+          "#E7F0F4"
+        ]
+      },
+      "surface-container-high-dark": {
+        "role": "neutral",
+        "displayName": "Mist Container High (dark)",
+        "canonical": "#1B2E35",
+        "oklch": "oklch(28.8% 0.028 223)",
+        "tonalRamp": [
+          "#050C0F",
+          "#1C272B",
+          "#36454B",
+          "#52656C",
+          "#72868E",
+          "#97A8AF",
+          "#BDCCD2",
+          "#E5F1F5"
+        ]
+      },
+      "on-surface-dark": {
+        "role": "neutral",
+        "displayName": "Deep Water Ink (dark)",
+        "canonical": "#DCE8EA",
+        "oklch": "oklch(92.3% 0.013 209)",
+        "tonalRamp": [
+          "#080C0D",
+          "#212627",
+          "#3C4445",
+          "#5A6365",
+          "#7A8486",
+          "#9EA7A8",
+          "#C3CBCC",
+          "#EAF0F1"
+        ]
+      },
+      "on-surface-variant-dark": {
+        "role": "neutral",
+        "displayName": "Slate Sea (dark)",
+        "canonical": "#9AB2B9",
+        "oklch": "oklch(74.8% 0.028 217)",
+        "tonalRamp": [
+          "#050D0F",
+          "#1B272B",
+          "#35454A",
+          "#51656B",
+          "#71878D",
+          "#96A9AE",
+          "#BDCCD1",
+          "#E5F1F5"
+        ]
+      },
+      "outline-dark": {
+        "role": "neutral",
+        "displayName": "Rule Line (dark)",
+        "canonical": "#24363D",
+        "oklch": "oklch(32.0% 0.026 224)",
+        "tonalRamp": [
+          "#060C0F",
+          "#1C272B",
+          "#36454A",
+          "#53656C",
+          "#73868D",
+          "#98A8AF",
+          "#BECCD1",
+          "#E6F1F5"
+        ]
+      },
+      "outline-strong-dark": {
+        "role": "neutral",
+        "displayName": "Strong Rule (dark)",
+        "canonical": "#4C6670",
+        "oklch": "oklch(49.3% 0.035 224)",
+        "tonalRamp": [
+          "#040D10",
+          "#19282D",
+          "#32454D",
+          "#4E666F",
+          "#6E8791",
+          "#94A9B2",
+          "#BBCDD4",
+          "#E3F1F7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Screen titles in the shell and the capture sheet; the largest size."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Row and task titles."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Tide readout values, empty-state titles, week-day numbers."
+      },
+      "support": {
+        "displayName": "Support",
+        "purpose": "Row metadata and state copy."
+      },
+      "support-strong": {
+        "displayName": "Support Strong",
+        "purpose": "Shell subtitles and button labels."
+      },
+      "time": {
+        "displayName": "Time",
+        "purpose": "Agenda start times, condensed tabular 24-hour."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase condensed section headers, chart captions, axis hours, trailing chips."
+      },
+      "platformTranslation": {
+        "displayName": "Roboto Flex on Android",
+        "purpose": "Direction names Roboto Flex with a condensed width; Android uses system Roboto plus sans-serif-condensed because React Native cannot set a variable width axis and the packaged Roboto Flex has only a Regular instance."
+      }
+    },
+    "shadows": [
+      {
+        "name": "fab",
+        "value": "elevation 3; shadowColor #0E2A3B, offset 0 3, opacity 0.3, radius 6",
+        "purpose": "The buoy FAB only; everything else is flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "stack-transition",
+        "value": "animation: 'fade_from_bottom'",
+        "purpose": "Platform default for pushed screens; no authored motion yet."
+      },
+      {
+        "name": "ripple",
+        "value": "android_ripple, surface-container-high on mist, white 16% on navy, white 24% on the FAB",
+        "purpose": "Press feedback."
+      },
+      {
+        "name": "tide-fill (open)",
+        "value": "not built",
+        "purpose": "Candidate: water filling the tide on load."
+      },
+      {
+        "name": "buoy-settle (open)",
+        "value": "not built",
+        "purpose": "Candidate: the buoy settling at now."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "phone, single column (built)"
+      },
+      {
+        "name": "expanded",
+        "value": "navigation rail layout (not built)"
+      }
+    ],
+    "tideModel": {
+      "stepMinutes": 5,
+      "bankLevel": 1,
+      "overlapAbove": 1,
+      "minFreeMinutes": 30,
+      "defaultStartHour": 6,
+      "windowEnd": "24:00",
+      "smoothRadius": 3,
+      "chartHeight": "124dp",
+      "source": "src/today/tide.ts, src/today/TideChart.tsx"
+    },
+    "assets": {
+      "provenance": "assets/brand/README.md",
+      "splashBackground": "#0E2A3B",
+      "adaptiveIconBackground": "#0E2A3B"
+    }
+  },
+  "components": [
+    {
+      "name": "Tide Chart",
+      "kind": "custom",
+      "refersTo": "tab-header",
+      "description": "Signature: the day as water on the navy shell, with FULL bank, overlap minutes and the buoy at now.",
+      "html": "<div class=\"ds-tide\"><div class=\"ds-tide-read\"><div><span class=\"ds-tide-cap\">Next free</span><b>Now - 20:00</b></div><div class=\"ds-tide-end\"><span class=\"ds-tide-cap ds-over\">Overlap</span><b>30 m · 20:30 - 21:00</b></div></div><svg viewBox=\"0 0 320 124\" width=\"100%\" height=\"124\"><defs><linearGradient id=\"dsw\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1F5D73\"/><stop offset=\"1\" stop-color=\"#1F5D73\" stop-opacity=\".55\"/></linearGradient></defs><line x1=\"0\" x2=\"320\" y1=\"72\" y2=\"72\" stroke=\"#8FC7C9\" stroke-opacity=\".45\" stroke-dasharray=\"3 4\"/><text x=\"320\" y=\"67\" text-anchor=\"end\" fill=\"#9DBFC4\" font-size=\"10\" font-weight=\"700\">FULL</text><path d=\"M0 120 L40 120 Q55 72 70 72 L90 72 Q100 90 110 72 Q120 30 130 72 Q140 120 160 120 L200 120 Q215 72 230 72 Q240 120 255 120 Q265 30 275 72 Q285 120 320 120 L320 124 L0 124Z\" fill=\"url(#dsw)\"/><path d=\"M0 120 L40 120 Q55 72 70 72 L90 72 Q100 90 110 72 Q120 30 130 72 Q140 120 160 120 L200 120 Q215 72 230 72 Q240 120 255 120 Q265 30 275 72 Q285 120 320 120\" stroke=\"#8FC7C9\" stroke-width=\"2\" fill=\"none\"/><line x1=\"262\" x2=\"290\" y1=\"22\" y2=\"22\" stroke=\"#E4572E\" stroke-width=\"3\" stroke-linecap=\"round\"/><text x=\"294\" y=\"17\" fill=\"#E4572E\" font-size=\"11\" font-weight=\"700\">+30 m</text><line x1=\"250\" x2=\"250\" y1=\"0\" y2=\"124\" stroke=\"#E4572E\" stroke-width=\"1.5\"/><circle cx=\"250\" cy=\"116\" r=\"6\" fill=\"#E4572E\" stroke=\"#0E2A3B\" stroke-width=\"3\"/></svg><div class=\"ds-tide-axis\"><span>06</span><span>12</span><span>18</span><span>24</span></div></div>",
+      "css": ".ds-tide { background: #0E2A3B; color: #FFFFFF; padding: 12px 20px 8px; font-family: Roboto, system-ui, sans-serif; } .ds-tide-read { display: flex; justify-content: space-between; margin-bottom: 12px; } .ds-tide-read b { display: block; font-size: 16px; line-height: 22px; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-tide-end { text-align: right; } .ds-tide-cap { font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; line-height: 16px; letter-spacing: 0.8px; text-transform: uppercase; color: #9DBFC4; } .ds-tide-cap.ds-over { color: #E4572E; } .ds-tide-axis { display: flex; justify-content: space-between; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.4px; color: #9DBFC4; margin-top: 4px; }"
+    },
+    {
+      "name": "Tab Header",
+      "kind": "nav",
+      "refersTo": "tab-header",
+      "description": "The navy shell that tops every tab: title, shallow-water subtitle, one icon action.",
+      "html": "<header class=\"ds-shell\"><div><div class=\"ds-shell-title\">Projects</div><div class=\"ds-shell-sub\">4 active</div></div><button class=\"ds-shell-icon\" aria-label=\"Search\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M19.6 21 13.3 14.7q-.75.6-1.73.95T9.5 16q-2.73 0-4.61-1.89T3 9.5t1.89-4.61T9.5 3t4.61 1.89T16 9.5q0 1.1-.35 2.08t-.95 1.73L21 19.6zM9.5 14q1.88 0 3.19-1.31T14 9.5t-1.31-3.19T9.5 5 6.31 6.31 5 9.5t1.31 3.19T9.5 14\"/></svg></button></header>",
+      "css": ".ds-shell { background: #0E2A3B; display: flex; align-items: center; min-height: 56px; padding: 8px 8px 12px 20px; font-family: Roboto, system-ui, sans-serif; } .ds-shell > div { flex: 1; } .ds-shell-title { color: #FFFFFF; font-size: 22px; line-height: 28px; font-weight: 600; } .ds-shell-sub { color: #8FC7C9; font-size: 14px; line-height: 20px; font-weight: 500; } .ds-shell-icon { width: 48px; height: 48px; border: 0; border-radius: 9999px; background: transparent; color: #FFFFFF; display: grid; place-items: center; cursor: pointer; } .ds-shell-icon:hover { background: rgba(255,255,255,0.08); } .ds-shell-icon:focus-visible { outline: 2px solid #8FC7C9; outline-offset: 2px; } .ds-shell-icon:active { background: rgba(255,255,255,0.16); }"
+    },
+    {
+      "name": "Buoy FAB",
+      "kind": "button",
+      "refersTo": "fab-buoy",
+      "description": "The one primary action per tab: capture a task, or a new note on Notes.",
+      "html": "<button class=\"ds-fab\" aria-label=\"Capture a task\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z\"/></svg></button>",
+      "css": ".ds-fab { width: 56px; height: 56px; border: 0; border-radius: 16px; background: #E4572E; color: #FFFFFF; display: grid; place-items: center; box-shadow: 0 3px 6px rgba(14,42,59,0.3); cursor: pointer; transition: filter 0.15s; } .ds-fab:hover { filter: brightness(1.06); } .ds-fab:focus-visible { outline: 2px solid #1F5D73; outline-offset: 3px; } .ds-fab:active { filter: brightness(0.92); }"
+    },
+    {
+      "name": "Filled Button",
+      "kind": "button",
+      "refersTo": "button-filled",
+      "description": "Sea teal pill for Save and Complete; disabled drops to mist.",
+      "html": "<button class=\"ds-btn\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9.55 18 3.85 12.3l1.43-1.43 4.27 4.28 9.17-9.18 1.43 1.43z\"/></svg> Complete</button> <button class=\"ds-btn\" disabled>Save</button>",
+      "css": ".ds-btn { min-height: 48px; padding: 0 20px; border: 0; border-radius: 9999px; background: #1F5D73; color: #FFFFFF; font-family: Roboto, system-ui, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; } .ds-btn:hover { background: #24697F; } .ds-btn:focus-visible { outline: 2px solid #0E2A3B; outline-offset: 2px; } .ds-btn:active { background: #1A5063; } .ds-btn:disabled { background: #D9E4E6; color: #4F6873; cursor: default; }"
+    },
+    {
+      "name": "Task Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Teal checkbox in a 48dp column; done strikes through in place; trailing chip warns when late.",
+      "html": "<div class=\"ds-task\"><span class=\"ds-box\"></span><span class=\"ds-task-title\">Finish linked list report</span><span class=\"ds-tchip\">Today</span></div><div class=\"ds-task\"><span class=\"ds-box ds-done\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9.55 18 3.85 12.3l1.43-1.43 4.27 4.28 9.17-9.18 1.43 1.43z\"/></svg></span><span class=\"ds-task-title ds-struck\">Reply about grading</span></div><div class=\"ds-task\"><span class=\"ds-box\"></span><span class=\"ds-task-title\">Physics problem set 7</span><span class=\"ds-tchip ds-warn\">Thu, 26 Nov</span></div>",
+      "css": ".ds-task { display: flex; align-items: center; min-height: 60px; padding: 8px 20px 8px 8px; gap: 16px; background: #F4F7F7; border-bottom: 1px solid #CBD9DB; font-family: Roboto, system-ui, sans-serif; cursor: pointer; } .ds-task:hover { background: #E7EEEE; } .ds-box { width: 22px; height: 22px; margin: 0 9px; border: 2px solid #1F5D73; border-radius: 6px; box-sizing: border-box; display: grid; place-items: center; color: #FFFFFF; flex: none; } .ds-box.ds-done { background: #1F5D73; } .ds-task-title { flex: 1; color: #13303F; font-size: 16px; line-height: 22px; } .ds-struck { text-decoration: line-through; color: #4F6873; } .ds-tchip { font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; line-height: 16px; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; background: #E7EEEE; color: #4F6873; } .ds-tchip.ds-warn { background: #FDE4DC; color: #A8361A; }"
+    },
+    {
+      "name": "List Row",
+      "kind": "card",
+      "refersTo": "list-row",
+      "description": "Material list row: teal leading icon, chevron in-app, open-in-new when it leaves the app.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Inbox</span><span class=\"ds-row-meta\">3 unsorted tasks</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12.6 12 8 7.4 9.4 6l6 6-6 6L8 16.6z\"/></svg></div><div class=\"ds-row\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Groups</span><span class=\"ds-row-meta\">Opens rakkio.com</span></span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M5 21q-.8 0-1.4-.6T3 19V5q0-.8.6-1.4T5 3h7v2H5v14h14v-7h2v7q0 .8-.6 1.4T19 21zm4.7-5.3-1.4-1.4L17.6 5H14V3h7v7h-2V6.4z\"/></svg></div>",
+      "css": ".ds-row { display: flex; align-items: center; min-height: 60px; padding: 8px 16px 8px 20px; background: #F4F7F7; border-bottom: 1px solid #CBD9DB; color: #4F6873; font-family: Roboto, system-ui, sans-serif; cursor: pointer; } .ds-row:hover { background: #E7EEEE; } .ds-row:focus-visible { outline: 2px solid #1F5D73; outline-offset: -2px; } .ds-row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; } .ds-row-title { color: #13303F; font-size: 16px; line-height: 22px; } .ds-row-meta { font-size: 14px; line-height: 20px; }"
+    },
+    {
+      "name": "Agenda Event Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Condensed tabular start time in the leading column; buoy Now while live.",
+      "html": "<div class=\"ds-ev\"><span class=\"ds-ev-time\">20:00</span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Group project call</span><span class=\"ds-row-meta\">until 21:00 · Discord</span></span></div><div class=\"ds-ev\"><span class=\"ds-ev-time ds-now\">Now</span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Lab session</span><span class=\"ds-row-meta\">until 19:30</span></span></div>",
+      "css": ".ds-ev { display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 8px 20px 8px 8px; background: #F4F7F7; border-bottom: 1px solid #CBD9DB; font-family: Roboto, system-ui, sans-serif; } .ds-ev-time { width: 48px; text-align: center; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; color: #1F5D73; } .ds-ev-time.ds-now { color: #E4572E; } .ds-ev .ds-row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; } .ds-ev .ds-row-title { color: #13303F; font-size: 16px; line-height: 22px; } .ds-ev .ds-row-meta { color: #4F6873; font-size: 14px; line-height: 20px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Quick-date chips: outlined at rest, sea glass with a check when selected.",
+      "html": "<button class=\"ds-chip ds-on\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9.55 18 3.85 12.3l1.43-1.43 4.27 4.28 9.17-9.18 1.43 1.43z\"/></svg> Today</button> <button class=\"ds-chip\">Tomorrow</button>",
+      "css": ".ds-chip { min-height: 40px; padding: 0 12px; border: 1px solid #8FA8AE; border-radius: 8px; background: transparent; color: #13303F; font-family: Roboto, system-ui, sans-serif; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; } .ds-chip:hover { background: #E7EEEE; } .ds-chip:focus-visible { outline: 2px solid #1F5D73; outline-offset: 2px; } .ds-chip.ds-on { background: #C6DDE0; border-color: #C6DDE0; color: #0E2A3B; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Fully round mist-container field, no stroke.",
+      "html": "<input class=\"ds-search\" placeholder=\"Search tasks, notes, projects\">",
+      "css": ".ds-search { min-height: 48px; width: 100%; box-sizing: border-box; padding: 0 20px; border: 0; border-radius: 9999px; background: #E7EEEE; color: #13303F; font-family: Roboto, system-ui, sans-serif; font-size: 16px; } .ds-search::placeholder { color: #4F6873; } .ds-search:focus-visible { outline: 2px solid #1F5D73; outline-offset: 0; } .ds-search:hover { background: #D9E4E6; }"
+    },
+    {
+      "name": "Nav Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Material bar on mist container; selected item in a sea-glass pill; always labelled.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-i ds-sel\"><span class=\"ds-pill\">≋</span>Today</a><a class=\"ds-nav-i\"><span class=\"ds-pill\">▦</span>Calendar</a><a class=\"ds-nav-i\"><span class=\"ds-pill\">▭</span>Projects</a><a class=\"ds-nav-i\"><span class=\"ds-pill\">▤</span>Notes</a><a class=\"ds-nav-i\"><span class=\"ds-pill\">≡</span>More</a></nav>",
+      "css": ".ds-nav { display: flex; background: #E7EEEE; padding: 12px 0 16px; font-family: Roboto, system-ui, sans-serif; } .ds-nav-i { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #4F6873; cursor: pointer; } .ds-pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; font-size: 18px; } .ds-nav-i:hover .ds-pill { background: #D9E4E6; } .ds-nav-i.ds-sel { color: #13303F; } .ds-nav-i.ds-sel .ds-pill { background: #C6DDE0; color: #0E2A3B; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tide Almanac",
+    "overview": "**Creative North Star: \"The Tide Almanac\"**\n\nThe day is read like a tide table. One computed curve of booked load rises with every event and scheduled task, overtops a dashed FULL bank where things overlap, and drains to low water where there is room to work. Everything else in the app is a quiet almanac page under that chart: sea-mist Material lists, hairline rules, condensed figures for times, and a single buoy-orange mark for where you are now.\n\nThe system is two materials. A chart-ink navy shell tops every tab and carries the title, the date and (on Today) the tide plot. Below it, a sea-mist surface holds plain Material 3 lists at phone density. Depth comes from that navy-over-mist step, not from cards or shadows. The world refuses the white checkbox list with a purple accent that every to-do app ships: neutrals are tinted from the sea, the accent is a deep sea teal, and the only warm color is the buoy.\n\nThe build is code-led: no illustration, no imagery, no generated rasters beyond the brand icon. The tide chart is SVG drawn from real data, never a decorative wave.",
+    "keyCharacteristics": [
+      "Navy shell over sea-mist surface; tonal layering instead of elevation.",
+      "One navy tide plot owns Today's first viewport.",
+      "Buoy orange means now, overflow, or capture; nothing else.",
+      "Four type sizes; rank by weight and condensed figures, not size jumps.",
+      "Done tasks are struck through in place, not hidden or moved.",
+      "24-hour time everywhere, tabular figures for every number that lines up.",
+      "Material 3 structure kept whole: nav bar, FAB, system Back, edge-to-edge, 48dp targets."
+    ],
+    "rules": [
+      {
+        "name": "The Buoy Rule",
+        "body": "Orange is a position marker, not a brand color. It marks now, water over the bank, and the one capture action per tab. It never fills a second button, a badge, a header, or an icon for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sea-Tinted Neutral Rule",
+        "body": "Every neutral leans toward the sea. No pure grey and no pure black anywhere; white appears only as text and icons on navy, teal or orange.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Sizes Rule",
+        "body": "Only 22, 16, 14 and 12sp exist. Rank is carried by weight, condensed width and color, never by a new size. Chart annotations drawn in SVG (10-11sp) are part of the plot, not the type scale.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Water Rule",
+        "body": "Every number that sits in a column or updates in place - times, durations, dates in the week strip, chart readouts - uses tabular figures, in 24-hour time with no AM/PM.",
+        "section": "typography"
+      },
+      {
+        "name": "The Waterline Rule",
+        "body": "Surfaces never stack as cards. If something needs separation, use the shell-to-mist step, a container tone, or a hairline - not a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** open every tab with the navy shell and keep Today's first viewport for the tide plot alone.",
+      "**Do** keep buoy orange to now, overflow above the bank, the capture cursor and the one FAB per tab.",
+      "**Do** set times and durations in condensed tabular figures, 24-hour, with plain-language spans (\"Now - 20:00\").",
+      "**Do** strike completed tasks through in place and dim them to on-surface-variant.",
+      "**Do** show open-in-new on any row that leaves the app, and a chevron only for in-app destinations.",
+      "**Do** use the token pairs from `src/theme/index.ts` through `useColors()` so light and dark both hold.",
+      "**Do** keep 48dp targets and a shared 48dp leading column so row titles align."
+    ],
+    "donts": [
+      "**Don't** ship the white checkbox list with a purple accent; the accent is sea teal on tinted mist.",
+      "**Don't** add a fifth type size or bundle Roboto Flex to fake its width axis.",
+      "**Don't** wrap list content in cards or add shadows; only the FAB is raised.",
+      "**Don't** put a second chart, illustration or decorative wave in the shell; the tide is drawn from data or not at all.",
+      "**Don't** use pure grey or black for any surface or text.",
+      "**Don't** add a second FAB or an orange secondary button on the same screen."
+    ]
+  }
+}

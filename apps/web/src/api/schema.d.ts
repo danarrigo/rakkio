@@ -1188,6 +1188,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/session/mobile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mobile_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings": {
         parameters: {
             query?: never;
@@ -2100,6 +2116,15 @@ export interface components {
         LabelList: {
             items: string[];
         };
+        MobileSessionRequest: {
+            code: string;
+            verifier: string;
+        };
+        /** @description A bearer session for the Android app. Send it as `Authorization: Bearer`. */
+        MobileSessionResponse: {
+            token: string;
+            user: components["schemas"]["UserProfile"];
+        };
         /** @description Schedule-only gesture; form edits intentionally do not issue Undo receipts. */
         MoveCalendarItemRequest: {
             /** Format: date-time */
@@ -2732,6 +2757,8 @@ export interface operations {
                 terms_version: string;
                 privacy_version: string;
                 age_confirmed: boolean;
+                /** @description Android app only: base64url SHA-256 of a secret the app keeps. */
+                mobile_challenge?: string;
             };
             header?: never;
             path?: never;
@@ -6339,6 +6366,46 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mobile_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MobileSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Bearer session for the Android app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MobileSessionResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

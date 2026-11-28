@@ -159,7 +159,7 @@ pub async fn limit_requests(
     let path = request.uri().path().trim_start_matches("/api/v1");
     if matches!(
         path,
-        "/auth/google/start" | "/auth/google/callback" | "/development/session"
+        "/auth/google/start" | "/auth/google/callback" | "/session/mobile" | "/development/session"
     ) {
         let _permit = match acquire(&state.request_limits.authentication).await {
             Ok(permit) => permit,
