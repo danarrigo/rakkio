@@ -8,6 +8,9 @@
       ],
       "@/assets/*": [
         "./assets/*"
+      ],
+      "chrono-node": [
+        "./node_modules/chrono-node"
       ]
     },
     "allowImportingTsExtensions": true
