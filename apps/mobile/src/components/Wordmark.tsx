@@ -2,12 +2,17 @@
 // SIL OFL 1.1, see apps/web/public/brand/Inter-OFL.txt). Keep both in sync.
 import Svg, { Path } from 'react-native-svg'
 
-export function Wordmark({ color, width = 112 }: { color: string; width?: number }) {
+// The web logo pads the letters by 9.7 units on each side; cropping to the ink lets the
+// wordmark line up with text on the same edge. `width` is the width of the letters.
+const INK_X = 9.68
+const INK_WIDTH = 77.5
+
+export function Wordmark({ color, width = 90 }: { color: string; width?: number }) {
   return (
     <Svg
-      viewBox="0 0 97 40"
+      viewBox={`${INK_X} 0 ${INK_WIDTH} 40`}
       width={width}
-      height={(width * 40) / 97}
+      height={(width * 40) / INK_WIDTH}
       accessibilityLabel="rakkio"
       accessibilityRole="image"
     >

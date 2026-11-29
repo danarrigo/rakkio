@@ -40,7 +40,7 @@ export default function SignInScreen() {
       ]}
     >
       <View style={styles.top}>
-        <Wordmark color={colors.onShell} width={128} />
+        <Wordmark color={colors.onShell} width={102} />
         <Text style={[type.title, styles.lead, { color: colors.onShell }]}>
           Your day in one place: plans, tasks, notes and calendars.
         </Text>
