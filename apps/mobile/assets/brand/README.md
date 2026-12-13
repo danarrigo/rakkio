@@ -1,6 +1,6 @@
 # App icon and splash sources
 
-Every raster in `assets/images/` except the Google sign-in buttons is rendered from an SVG here. Each SVG wraps the lowercase `r` from the web favicon (`apps/web/public/favicon.svg`, Inter SemiBold, SIL OFL 1.1, see `apps/web/public/brand/`) at a fixed scale on the 96-unit canvas.
+Every raster in `assets/images/` except the Google sign-in buttons is rendered from an SVG here. Each SVG wraps the lowercase `t` from the web favicon (`apps/web/public/favicon.svg`, Inter SemiBold, SIL OFL 1.1, see `apps/web/public/brand/`) at a fixed scale on the 96-unit canvas.
 
 | Source | Output | Size | Notes |
 | --- | --- | --- | --- |

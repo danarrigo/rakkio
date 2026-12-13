@@ -34,12 +34,17 @@ describe('BrandLogo Tidewell artwork', () => {
 
   it('preserves the outlined Tidewell geometry and inherits its foreground', () => {
     const wrapper = mount(BrandLogo)
-    expect(wrapper.attributes('viewBox')).toBe('0 0 97 40')
-    // Fingerprint of the reviewed six-letter outlined Inter wordmark.
+    expect(wrapper.attributes('viewBox')).toBe('0 0 120 40')
+    // Fingerprint of the reviewed eight-letter outlined Inter wordmark.
     expect(geometry(wrapper.element)).toBe(
-      '1493ec4631e0ac1173c579851cde6ea5d13f01adfaac295b32bff7340c61c198',
+      '91c60f4a176d3527ffbc9133fba60e38b2aa6fa0c3308ff0ea1a6202abd41f5f',
     )
-    expect(wrapper.findAll('path')).toHaveLength(6)
+    const letters = wrapper.findAll('path').map((path) => path.attributes('d'))
+    expect(letters).toHaveLength(8)
+    // t-i-d-e-w-e-l-l: repeated letters share one outline, the others are distinct.
+    expect(letters[3]).toBe(letters[5])
+    expect(letters[6]).toBe(letters[7])
+    expect(new Set(letters).size).toBe(6)
     expect(
       wrapper.findAll('[fill]').every((node) => node.attributes('fill') === 'currentColor'),
     ).toBe(true)
@@ -66,8 +71,14 @@ describe('BrandLogo Tidewell artwork', () => {
     const favicon = asset('../../public/favicon.svg')
     for (const svg of [icon, favicon]) {
       expect(svg.getAttribute('viewBox')).toBe('0 0 96 96')
-      expect(geometry(svg)).toBe('7626162eea33d35d96fea59f75b3e4080d4b2a98eb94f0b35bad487dad9f2c67')
+      expect(geometry(svg)).toBe('85db1d9783cef54a01c10691ace931a78475f1e921ed3309286351e2b58c8783')
     }
+    // The icon glyph is the wordmark's lowercase t.
+    const wordmark = mount(BrandLogo)
+    expect(icon.querySelector('path')?.getAttribute('d')).toBe(
+      wordmark.find('path').attributes('d'),
+    )
+    wordmark.unmount()
     expect(favicon.querySelector('style')?.textContent).toContain('prefers-color-scheme: dark')
     expect(favicon.querySelector('style')?.textContent).toContain('#0f172a')
     expect(favicon.querySelector('style')?.textContent).toContain('#f8fafc')

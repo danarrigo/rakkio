@@ -1,6 +1,6 @@
 # Tidewell brand
 
-The lowercase wordmark uses outlined Inter SemiBold glyphs for `tidewell`. The standalone icon and adaptive favicon use the same typeface's lowercase `r`.
+The lowercase wordmark uses outlined Inter SemiBold glyphs for `tidewell`. The standalone icon and adaptive favicon use the same typeface's lowercase `t` (the first letter of the wordmark).
 
 - `src/components/BrandLogo.vue` renders the wordmark inline with `currentColor`, a single accessible name, and no external font request or duplicate SVG IDs.
 - `icon.svg` provides a standalone 96 x 96 icon for provider-specific exports.

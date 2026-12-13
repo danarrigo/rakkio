@@ -147,7 +147,7 @@ async function checkLogo(link: Locator, dark: boolean) {
   const logo = link.getByRole('img', { name: 'tidewell', exact: true })
   await expect(logo).toHaveCount(1)
   await expect(logo).toBeVisible()
-  await expect(logo).toHaveAttribute('viewBox', '0 0 97 40')
+  await expect(logo).toHaveAttribute('viewBox', '0 0 120 40')
   await expect(logo.locator('title, text, [id]')).toHaveCount(0)
   // Use the rendered theme color (Tailwind uses OKLCH) rather than hard-coded RGB.
   expect(await logo.evaluate((svg) => getComputedStyle(svg).color)).toBe(
