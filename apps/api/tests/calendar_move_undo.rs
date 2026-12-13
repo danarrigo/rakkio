@@ -1,17 +1,17 @@
 use chrono::{Duration, TimeZone, Utc};
-use prosepect_api::{
+use sqlx::PgPool;
+use tidewell_api::{
     error::AppError,
     models::{
         CalendarEventQuery, CreateCalendarEventRequest, EventRecurrence, MoveCalendarItemRequest,
     },
     store::Store,
 };
-use sqlx::PgPool;
 use uuid::Uuid;
 
 async fn fixture(
     pool: &PgPool,
-) -> anyhow::Result<(Store, Uuid, prosepect_api::models::CalendarEvent)> {
+) -> anyhow::Result<(Store, Uuid, tidewell_api::models::CalendarEvent)> {
     let store = Store::from_pool(pool.clone());
     let user = Uuid::now_v7();
     sqlx::query("INSERT INTO users (id,email,display_name) VALUES ($1,'move@example.com','Move')")
@@ -86,8 +86,8 @@ async fn calendar_move_undo_restores_schedule_once_without_reverting_content(
 async fn move_once(
     store: &Store,
     user: Uuid,
-    event: &prosepect_api::models::CalendarEvent,
-) -> anyhow::Result<prosepect_api::models::CalendarMoveUndo> {
+    event: &tidewell_api::models::CalendarEvent,
+) -> anyhow::Result<tidewell_api::models::CalendarMoveUndo> {
     Ok(store
         .move_calendar_item(
             user,
@@ -105,8 +105,8 @@ async fn move_once(
 async fn current_event(
     store: &Store,
     user: Uuid,
-    event: &prosepect_api::models::CalendarEvent,
-) -> anyhow::Result<prosepect_api::models::CalendarEvent> {
+    event: &tidewell_api::models::CalendarEvent,
+) -> anyhow::Result<tidewell_api::models::CalendarEvent> {
     Ok(store
         .list_calendar_events(
             user,
@@ -126,7 +126,7 @@ async fn current_event(
 async fn add_mapping(
     pool: &PgPool,
     user: Uuid,
-    event: &prosepect_api::models::CalendarEvent,
+    event: &tidewell_api::models::CalendarEvent,
 ) -> anyhow::Result<Uuid> {
     sqlx::query("UPDATE calendars SET source='google',external_id='primary',access_role='owner' WHERE id=$1")
         .bind(event.calendar_id).execute(pool).await?;
@@ -215,7 +215,7 @@ async fn rejected_calendar_moves_release_owner_exclusion_before_return(
         );
         let released: bool =
             sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
-                .bind(format!("prosepect-sync:{user}"))
+                .bind(format!("tidewell-sync:{user}"))
                 .fetch_one(&mut *observer)
                 .await?;
         assert!(
@@ -301,7 +301,7 @@ async fn calendar_move_busy_sync_lock_fails_fast_without_a_second_pool_connectio
     let receipt = move_once(&store, user, &event).await?;
     let mut provider = pool.begin().await?;
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
-        .bind(format!("prosepect-sync:{user}"))
+        .bind(format!("tidewell-sync:{user}"))
         .execute(&mut *provider)
         .await?;
     let blocked = tokio::time::timeout(

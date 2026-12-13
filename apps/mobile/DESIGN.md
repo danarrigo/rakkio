@@ -1,5 +1,5 @@
 ---
-name: rakkio for Android
+name: Tidewell for Android
 description: The day read like a tide table - a navy chart-ink shell over sea-mist Material lists.
 colors:
   shell: "#0E2A3B"
@@ -176,7 +176,7 @@ components:
     textColor: "{colors.on-primary-container}"
 ---
 
-# Design System: rakkio for Android
+# Design System: Tidewell for Android
 
 ## Overview
 
@@ -294,7 +294,7 @@ The day as water. `src/today/tide.ts` computes a level per 5-minute step from th
 - **Text:** primary-colored support-strong label on a 48dp target (Change, Choose, Try again).
 
 ### Lists
-- **ListRow:** optional 48dp leading teal icon, body title with up to two lines, support metadata, trailing chevron for in-app destinations or a 20dp open-in-new icon for anything that leaves the app (Groups, Files, Settings on rakkio.com).
+- **ListRow:** optional 48dp leading teal icon, body title with up to two lines, support metadata, trailing chevron for in-app destinations or a 20dp open-in-new icon for anything that leaves the app (Groups, Files, Settings on tidewell.example).
 - **TaskRow:** a 22dp teal checkbox with 6dp corners on a 48dp target, filled teal with a white check when done; the title strikes through in place and dims to slate. Tapping the text opens the task. A trailing label chip (Today, a time, Now, a date) hides once the task is done; it takes the warn tone when the task is past due.
 - **Agenda event row:** the start time in condensed tabular primary in the leading column (buoy "Now" while live), title, then "until HH:MM · location".
 - **Section label:** uppercase condensed label in slate, 20dp gutter, with an optional text button on the right.

@@ -6,7 +6,7 @@ async fn last_database_activity(
     observer: &mut PgConnection,
 ) -> anyhow::Result<Option<chrono::DateTime<Utc>>> {
     Ok(sqlx::query_scalar(
-        "SELECT MAX(query_start) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid() AND backend_type='client backend' AND application_name='rakkio-idle-regression'",
+        "SELECT MAX(query_start) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid() AND backend_type='client backend' AND application_name='tidewell-idle-regression'",
     )
     .fetch_one(observer)
     .await?)
@@ -36,7 +36,7 @@ async fn assert_idle_health_checks_do_not_query_postgres(
         .connect_with(
             (*pool.connect_options())
                 .clone()
-                .application_name("rakkio-idle-regression"),
+                .application_name("tidewell-idle-regression"),
         )
         .await?;
     let router = app::build(&config, Store::from_pool(app_pool.clone()))?;
@@ -56,7 +56,7 @@ async fn assert_idle_health_checks_do_not_query_postgres(
     let before = tokio::time::timeout(StdDuration::from_secs(20), async {
         loop {
             let initialized: bool = sqlx::query_scalar(
-                "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND application_name='rakkio-idle-regression' AND state='idle' AND query LIKE '%rakkio: background deadline%')",
+                "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND application_name='tidewell-idle-regression' AND state='idle' AND query LIKE '%tidewell: background deadline%')",
             ).fetch_one(&mut *observer).await?;
             if initialized {
                 break last_database_activity(&mut observer).await;

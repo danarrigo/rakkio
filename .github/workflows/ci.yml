@@ -40,7 +40,7 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --workspace --no-fail-fast
-      - run: cargo run --quiet -p prosepect-api --bin export-openapi > /tmp/openapi.json
+      - run: cargo run --quiet -p tidewell-api --bin export-openapi > /tmp/openapi.json
       - name: Preserve generated API contract
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -64,7 +64,7 @@ jobs:
       - run: npm run lint:web
       - run: npm run test:web
       - run: npm run build:web
-      - run: npm run generate:api --workspace @rakkio/web
+      - run: npm run generate:api --workspace @tidewell/web
       - run: git diff --exit-code -- apps/web/src/api/schema.d.ts
 
   mobile:
@@ -117,7 +117,7 @@ jobs:
               return response.headers,response.read().decode()
           for path in ['/', '/privacy', '/terms', '/delete-account']:
               headers,body=check(path,200)
-              assert 'rel="canonical" href="https://rakkio.com'+path+'"' in body
+              assert 'rel="canonical" href="https://tidewell.example'+path+'"' in body
               assert '<h1' in body
           for path in ['/settings', '/groups/00000000-0000-0000-0000-000000000001/assignments']:
               headers,body=check(path,200)
@@ -147,7 +147,7 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/personal -p 'test_*.py' -v
       - name: Disposable production lifecycle smoke (no Google or ACME)
         env:
-          PROSEPECT_DISPOSABLE_CI: "yes"
+          TIDEWELL_DISPOSABLE_CI: "yes"
         run: timeout 40m bash scripts/personal/smoke.sh
 
   end-to-end:
@@ -156,18 +156,18 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_DB: prosepect
+          POSTGRES_DB: tidewell
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d prosepect"
+          --health-cmd "pg_isready -U postgres -d tidewell"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/prosepect
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/tidewell
       APP_ENV: development
       ALLOW_INSECURE_DEV_AUTH: "true"
       # Disposable end-to-end service only; hosted defaults remain disabled.
@@ -187,19 +187,19 @@ jobs:
         working-directory: apps/web
       - name: Start API
         run: |
-          cargo run -p prosepect-api --bin prosepect-api > /tmp/prosepect-api.log 2>&1 &
+          cargo run -p tidewell-api --bin tidewell-api > /tmp/tidewell-api.log 2>&1 &
           api_pid=$!
           for attempt in {1..300}; do
             if curl --fail --silent http://127.0.0.1:3000/ready; then
               exit 0
             fi
             if ! kill -0 "$api_pid" 2>/dev/null; then
-              cat /tmp/prosepect-api.log
+              cat /tmp/tidewell-api.log
               exit 1
             fi
             sleep 1
           done
-          cat /tmp/prosepect-api.log
+          cat /tmp/tidewell-api.log
           exit 1
       - run: npm run test:e2e
       - name: Production browser security policies

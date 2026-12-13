@@ -1,9 +1,9 @@
-use prosepect_api::{
+use sqlx::PgPool;
+use tidewell_api::{
     error::AppError,
     saved_views::{CreateSavedTaskView, SavedTaskSort, SavedTaskStatus},
     store::Store,
 };
-use sqlx::PgPool;
 use uuid::Uuid;
 
 async fn user(pool: &PgPool) -> anyhow::Result<Uuid> {

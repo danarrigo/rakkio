@@ -3,14 +3,14 @@ use axum::{
     http::{Request, StatusCode, header},
 };
 use chrono::{Duration, Utc};
-use prosepect_api::{
+use sha2::{Digest, Sha256};
+use sqlx::PgPool;
+use tidewell_api::{
     app::{self, ApiDoc},
     auth::DEVELOPMENT_USER_HEADER,
     config::{Config, Environment, GoogleOAuthConfig, ObjectStorageConfig},
     store::{DEVELOPMENT_USER_ID, Store},
 };
-use sha2::{Digest, Sha256};
-use sqlx::PgPool;
 use tower::ServiceExt;
 use utoipa::OpenApi;
 
@@ -112,7 +112,7 @@ async fn google_tasks_consent_start_persists_a_user_bound_single_use_attempt(
     assert!(
         params["scope"]
             .split_whitespace()
-            .any(|scope| scope == prosepect_api::google_tasks::TASKS_SCOPE)
+            .any(|scope| scope == tidewell_api::google_tasks::TASKS_SCOPE)
     );
     assert!(!params["scope"].contains("calendar"));
     assert_eq!(params["include_granted_scopes"], "true");
@@ -484,7 +484,7 @@ async fn file_upload_download_and_deletion_are_tenant_scoped(pool: PgPool) -> an
         )
         .await?;
 
-    let boundary = "prosepect-test-boundary";
+    let boundary = "tidewell-test-boundary";
     let body = format!(
         "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"brief.txt\"\r\nContent-Type: text/plain\r\n\r\nprivate attachment\r\n--{boundary}--\r\n"
     );
@@ -615,7 +615,7 @@ async fn file_uploads_respect_the_global_storage_quota(pool: PgPool) -> anyhow::
         ("12345678", StatusCode::CREATED),
         ("x", StatusCode::PAYLOAD_TOO_LARGE),
     ] {
-        let boundary = format!("prosepect-quota-{}", contents.len());
+        let boundary = format!("tidewell-quota-{}", contents.len());
         let body = format!(
             "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"quota.txt\"\r\nContent-Type: text/plain\r\n\r\n{contents}\r\n--{boundary}--\r\n"
         );
@@ -665,7 +665,7 @@ async fn file_uploads_respect_the_per_user_storage_quota(pool: PgPool) -> anyhow
         ("12345678", StatusCode::CREATED),
         ("x", StatusCode::PAYLOAD_TOO_LARGE),
     ] {
-        let boundary = format!("prosepect-user-quota-{}", contents.len());
+        let boundary = format!("tidewell-user-quota-{}", contents.len());
         let body = format!(
             "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"quota.txt\"\r\nContent-Type: text/plain\r\n\r\n{contents}\r\n--{boundary}--\r\n"
         );
@@ -736,7 +736,7 @@ async fn settings_exports_and_account_deletion_work_end_to_end(pool: PgPool) -> 
     assert_eq!(export.status(), StatusCode::OK);
     assert_eq!(
         export.headers()[header::CONTENT_DISPOSITION],
-        "attachment; filename=\"rakkio-export.json\""
+        "attachment; filename=\"tidewell-export.json\""
     );
     let export_body = to_bytes(export.into_body(), 1024 * 1024).await?;
     let export_json: serde_json::Value = serde_json::from_slice(&export_body)?;
@@ -909,7 +909,7 @@ fn test_config() -> Config {
         discord: None,
         object_storage: ObjectStorageConfig::Local {
             root: std::env::temp_dir()
-                .join("prosepect-http-tests")
+                .join("tidewell-http-tests")
                 .to_string_lossy()
                 .into_owned(),
         },
@@ -946,7 +946,7 @@ async fn operations_authorizes_sessions_before_aggregates(pool: PgPool) -> anyho
             .await?;
         assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     }
-    let other_cookie = format!("prosepect_session={}", other_session.token);
+    let other_cookie = format!("tidewell_session={}", other_session.token);
     let rejected = router
         .clone()
         .oneshot(
@@ -960,7 +960,7 @@ async fn operations_authorizes_sessions_before_aggregates(pool: PgPool) -> anyho
     assert_eq!(rejected.status(), StatusCode::FORBIDDEN);
     for (cookie, allowed) in [
         (&other_cookie, false),
-        (&format!("prosepect_session={}", owner_session.token), true),
+        (&format!("tidewell_session={}", owner_session.token), true),
     ] {
         let response = router
             .clone()
@@ -999,7 +999,7 @@ async fn operations_authorizes_sessions_before_aggregates(pool: PgPool) -> anyho
                 .uri("/api/v1/operations")
                 .header(
                     header::COOKIE,
-                    format!("prosepect_session={}", owner_session.token),
+                    format!("tidewell_session={}", owner_session.token),
                 )
                 .body(Body::empty())?,
         )
@@ -1027,7 +1027,7 @@ async fn operations_counts_all_tenants_without_private_payloads(
             .uri("/api/v1/operations")
             .header(
                 header::COOKIE,
-                format!("prosepect_session={}", session.token),
+                format!("tidewell_session={}", session.token),
             )
             .body(Body::empty())
             .unwrap()
@@ -1067,7 +1067,7 @@ async fn operations_counts_all_tenants_without_private_payloads(
                 .uri("/api/v1/integrations/google")
                 .header(
                     header::COOKIE,
-                    format!("prosepect_session={}", other_session.token),
+                    format!("tidewell_session={}", other_session.token),
                 )
                 .body(Body::empty())?,
         )
@@ -1152,7 +1152,7 @@ async fn operations_degrades_without_failing_open(pool: PgPool) -> anyhow::Resul
         .oneshot(
             Request::builder()
                 .uri("/api/v1/operations")
-                .header(header::COOKIE, "prosepect_session=unverifiable")
+                .header(header::COOKIE, "tidewell_session=unverifiable")
                 .body(Body::empty())?,
         )
         .await?;
@@ -1178,7 +1178,7 @@ async fn operations_aggregate_failure_is_unknown_not_zero(pool: PgPool) -> anyho
                 .uri("/api/v1/operations")
                 .header(
                     header::COOKIE,
-                    format!("prosepect_session={}", session.token),
+                    format!("tidewell_session={}", session.token),
                 )
                 .body(Body::empty())?,
         )

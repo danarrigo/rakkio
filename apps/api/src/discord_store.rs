@@ -125,13 +125,13 @@ impl Store {
     ) -> AppResult<()> {
         let mut tx = self.pool.begin().await?;
         Self::lock_task_graph(&mut tx, attempt.user_id).await?;
-        // Never silently move a Discord identity between rakkio accounts or
+        // Never silently move a Discord identity between Tidewell accounts or
         // replace a connection that completed in another tab.
         let inserted = sqlx::query("INSERT INTO discord_connections(id,user_id,discord_user_id,username,timezone,consent_version) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING")
             .bind(Uuid::now_v7()).bind(attempt.user_id).bind(identity.id).bind(identity.username)
             .bind(attempt.timezone).bind(attempt.consent_version).execute(&mut *tx).await?;
         if inserted.rows_affected() != 1 {
-            return Err(AppError::Conflict("That Discord or rakkio account is already linked. Disconnect its existing connection first.".into()));
+            return Err(AppError::Conflict("That Discord or Tidewell account is already linked. Disconnect its existing connection first.".into()));
         }
         tx.commit().await?;
         Ok(())
@@ -200,7 +200,7 @@ impl Store {
             .bind(owner.id).bind(owner.user_id).bind(interaction.actor()).fetch_optional(&mut *tx).await?;
         if current.is_none() {
             return Ok(message(
-                "Your Discord connection changed. Connect again in rakkio Settings.",
+                "Your Discord connection changed. Connect again in Tidewell Settings.",
             ));
         }
         if let Some(response) = sqlx::query_scalar::<_, Value>(
@@ -223,7 +223,7 @@ impl Store {
                 .await?;
         if count >= 100 {
             return Ok(message(
-                "Too many recent commands. Use rakkio on the web or wait 15 minutes.",
+                "Too many recent commands. Use Tidewell on the web or wait 15 minutes.",
             ));
         }
         // Keep validation/conflict/quota failures idempotent too, without
@@ -258,7 +258,7 @@ impl Store {
                         }) =>
                     {
                         message(
-                            "Workspace content limit reached. Delete unused content in rakkio before adding tasks.",
+                            "Workspace content limit reached. Delete unused content in Tidewell before adding tasks.",
                         )
                     }
                     other => return Err(other),
@@ -303,7 +303,7 @@ impl Store {
         .await?;
         if !current {
             return Ok(message(
-                "Your Discord connection changed. Check rakkio before issuing another command.",
+                "Your Discord connection changed. Check Tidewell before issuing another command.",
             ));
         }
         if let Some(response) = sqlx::query_scalar::<_, Value>(
@@ -328,7 +328,7 @@ impl Store {
             });
         }
         let response = message(
-            "Workspace content limit reached. Delete unused content in rakkio before adding tasks, then issue a new command.",
+            "Workspace content limit reached. Delete unused content in Tidewell before adding tasks, then issue a new command.",
         );
         sqlx::query("INSERT INTO discord_interactions(id,connection_id,response) VALUES($1,$2,$3)")
             .bind(&interaction.id)
@@ -457,7 +457,7 @@ impl Store {
                     })
                     .collect();
                 let mut response = message(
-                    "Choose a task to complete (up to 25 shown, due tasks first). This selection expires in 15 minutes. Use rakkio for other tasks.",
+                    "Choose a task to complete (up to 25 shown, due tasks first). This selection expires in 15 minutes. Use Tidewell for other tasks.",
                 );
                 response["components"] = json!([{ "type":1, "components":[{
                     "type":3, "custom_id":format!("done:{}:{}",owner.id,interaction.id),

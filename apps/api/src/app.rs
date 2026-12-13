@@ -80,9 +80,9 @@ pub struct AppState {
 #[derive(OpenApi)]
 #[openapi(
     info(
-        title = "rakkio API",
+        title = "Tidewell API",
         version = "0.1.0",
-        description = "Personal productivity API for rakkio"
+        description = "Personal productivity API for Tidewell"
     ),
     paths(
         crate::group_assignments::list,

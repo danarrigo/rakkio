@@ -17,7 +17,7 @@ Home hosting additionally needs a reachable public IP and router forwarding. CGN
 
 ## 1. Configure Google in your browser
 
-Use your own Cloud project; do not reuse hosted Prosepect credentials. Keep secrets out of chat, screenshots, shell commands and terminal history.
+Use your own Cloud project; do not reuse hosted Tidewell credentials. Keep secrets out of chat, screenshots, shell commands and terminal history.
 
 1. Select/create a project at <https://console.cloud.google.com/projectcreate>.
 2. Enable **Google Calendar API** at <https://console.cloud.google.com/apis/library/calendar-json.googleapis.com>.
@@ -48,7 +48,7 @@ Use this shell function for the remaining commands, **from the checkout root**. 
 ```bash
 pc() {
   env -i PATH="$PATH" HOME="$HOME" docker compose \
-    --env-file "$PWD/.env.personal" -p prosepect-personal \
+    --env-file "$PWD/.env.personal" -p tidewell-personal \
     -f deploy/personal/compose.yaml "$@"
 }
 pc config --quiet
@@ -70,7 +70,7 @@ pc ps
 
 The invite helper reads only the configured owner email, inserts it idempotently under the existing account-cap advisory lock, and refuses a running web service or another invited/registered email. It grants **no session or admin access**. The normal Google callback enforces the invite; existing registration code serializes the one-account cap transactionally. Do not manually invite additional people. Changing the owner is not a supported email-edit shortcut.
 
-The project name is part of the storage identity: `prosepect-personal_postgres-data`, `_files-data`, `_caddy-data`, `_caddy-config`. Restart/rebuild uses those same named volumes. Never change `-p` casually or use `down -v` on your installation.
+The project name is part of the storage identity: `tidewell-personal_postgres-data`, `_files-data`, `_caddy-data`, `_caddy-config`. Restart/rebuild uses those same named volumes. Never change `-p` casually or use `down -v` on your installation.
 
 Caddy routes `/api/*` (including Google login/callback), `/webhooks/google/calendar`, `/api-doc/*`, `/docs*`, `/health` and `/ready` to the private API. It overwrites client-supplied forwarded addresses with the connection's IP, matching the backend's first-XFF semantics. Do not add another proxy without revisiting this trust boundary. Unpublished container networks are not a boundary against root/Docker administrators.
 
@@ -97,12 +97,12 @@ Optional **separate operator action**: after successful login, obtain your own i
 Schedule this yourself when convenient; no cron/control plane is installed. Use an encrypted local filesystem if possible. Allow downtime and free space for the SQL dump, **entire private files volume**, certificate state, plus encrypted archive. Large archives need proportional disk/time. Stop any independent scripts that write directly to SQL or the files volume; the helper quiesces this Compose stack only. Do not change settings while it runs.
 
 ```bash
-mkdir -p "$HOME/prosepect-backups"
+mkdir -p "$HOME/tidewell-backups"
 # Choose a NEW directory each time, outside the checkout; never reuse a name.
-python3 scripts/personal/snapshot.py backup "$HOME/prosepect-backups/2026-09-05-before-upgrade"
+python3 scripts/personal/snapshot.py backup "$HOME/tidewell-backups/2026-09-05-before-upgrade"
 ```
 
-The helper stops public ingress, API and worker (up to 60s graceful stop), runs custom-format `pg_dump` while PostgreSQL stays up, and archives the quiescent private files volume plus cold Caddy state. It saves `.env.personal`, source commit, image IDs/repository digests, PostgreSQL version and SHA-256 checksums; the completion manifest is written **last**. Previously running services are restarted on success. File archives preserve numeric ownership and permissions; the manifest records the file directory's UID:GID plus API/worker image metadata. Restore and promotion must retain the API user's access to this directory (normally 0700), never solve permission failures with world-writable files. PostgreSQL is a logical dump, restored without source ownership/ACLs to the fresh `prosepect` role/database, not a raw filesystem/CPU-dependent copy. Use a clean reviewed checkout so the recorded commit describes your source.
+The helper stops public ingress, API and worker (up to 60s graceful stop), runs custom-format `pg_dump` while PostgreSQL stays up, and archives the quiescent private files volume plus cold Caddy state. It saves `.env.personal`, source commit, image IDs/repository digests, PostgreSQL version and SHA-256 checksums; the completion manifest is written **last**. Previously running services are restarted on success. File archives preserve numeric ownership and permissions; the manifest records the file directory's UID:GID plus API/worker image metadata. Restore and promotion must retain the API user's access to this directory (normally 0700), never solve permission failures with world-writable files. PostgreSQL is a logical dump, restored without source ownership/ACLs to the fresh `tidewell` role/database, not a raw filesystem/CPU-dependent copy. Use a clean reviewed checkout so the recorded commit describes your source.
 
 **On any failure:** partial files remain private, no volumes are deleted, writers may remain stopped. Do not use an incomplete snapshot. Resolve disk space/tool errors, check `pc ps`, and deliberately `pc start api worker web` to resume the old installation if safe. Rerun into a new directory. If restart alone failed after the manifest was completed, the snapshot can be verified independently. No failed procedure is reported as a completed protected backup.
 
@@ -116,7 +116,7 @@ With `age` installed, run in a private terminal (no tracing). Pick a new output 
 umask 077
 set -o pipefail
 set -o noclobber
-backup="$HOME/prosepect-backups/2026-09-05-before-upgrade"
+backup="$HOME/tidewell-backups/2026-09-05-before-upgrade"
 tar -C "$backup" -cf - . | age -p > "$backup.tar.age"
 # Verify authentication/decryption and archive readability, prompted again:
 age -d "$backup.tar.age" | tar -tf - > /dev/null
@@ -135,9 +135,9 @@ For an encrypted off-server copy, first decrypt **fully** into a new private fil
 ```bash
 umask 077
 set -o noclobber
-age -d /path/to/off-server-copy.tar.age > "$HOME/prosepect-recovery.tar"
+age -d /path/to/off-server-copy.tar.age > "$HOME/tidewell-recovery.tar"
 # Run ONLY after age succeeds. The destination must not exist.
-python3 - "$HOME/prosepect-recovery.tar" "$HOME/prosepect-recovered-snapshot" <<'PY'
+python3 - "$HOME/tidewell-recovery.tar" "$HOME/tidewell-recovered-snapshot" <<'PY'
 from pathlib import Path, PurePosixPath
 import shutil, sys, tarfile
 sys.path.insert(0, 'scripts/personal')
@@ -155,7 +155,7 @@ with tarfile.open(sys.argv[1], 'r:') as archive:
     verify(destination)
 PY
 # Run ONLY after extraction and verification succeed:
-backup="$HOME/prosepect-recovered-snapshot"
+backup="$HOME/tidewell-recovered-snapshot"
 ```
 
 Keep `backup` set to that verified directory for every command below, including attachment verification and promotion. For a rehearsal from local plaintext staging instead, explicitly set `backup` to that staging directory first. Do not reuse a value from an earlier session.
@@ -163,16 +163,16 @@ Keep `backup` set to that verified directory for every command below, including 
 ```bash
 python3 scripts/personal/snapshot.py restore \
   "$backup" \
-  "$HOME/prosepect-rehearsal-config"
+  "$HOME/tidewell-rehearsal-config"
 # Helper prints the fresh project name; project.txt also records it.
-rehearsal=$(cat "$HOME/prosepect-rehearsal-config/project.txt")
+rehearsal=$(cat "$HOME/tidewell-rehearsal-config/project.txt")
 rc() {
   env -i PATH="$PATH" HOME="$HOME" docker compose \
-    --env-file "$HOME/prosepect-rehearsal-config/installation.env" \
-    -p "$rehearsal" -f "$HOME/prosepect-rehearsal-config/compose.yaml" "$@"
+    --env-file "$HOME/tidewell-rehearsal-config/installation.env" \
+    -p "$rehearsal" -f "$HOME/tidewell-rehearsal-config/compose.yaml" "$@"
 }
 rc ps
-rc exec -T postgres psql -X -U prosepect -d prosepect <<'SQL'
+rc exec -T postgres psql -X -U tidewell -d tidewell <<'SQL'
 SELECT COUNT(*) AS accounts FROM users;
 SELECT COUNT(*) AS files FROM files;
 SELECT COUNT(*) AS completed_migrations FROM _sqlx_migrations WHERE success;
@@ -181,7 +181,7 @@ SQL
 
 The recovery network is **internal-only**, with no published ports, API, worker, Google dispatchers, notifications or webhooks. Pulling the recorded images is done by Docker before startup, outside that isolated runtime network. Do **not** start the application just to inspect production data: restored tokens can modify your real calendars. Caddy volumes are restored but Caddy is not started. Restore failure keeps partial resources for diagnosis; retry uses a fresh project/settings directory, not an in-place overwrite.
 
-A successful `pg_restore` is insufficient. Privately check a known task/note, account UUID and file metadata; compare one or more known attachment contents/size/SHA-256 with the original. For a file, obtain its private `object_key` with `rc exec -T postgres psql -X -U prosepect -d prosepect` and a SELECT from `files` (don't share output). Read the corresponding private file through an isolated read-only volume helper, using the recorded API owner and the already downloaded PostgreSQL image. This starts no production service and has no network access:
+A successful `pg_restore` is insufficient. Privately check a known task/note, account UUID and file metadata; compare one or more known attachment contents/size/SHA-256 with the original. For a file, obtain its private `object_key` with `rc exec -T postgres psql -X -U tidewell -d tidewell` and a SELECT from `files` (don't share output). Read the corresponding private file through an isolated read-only volume helper, using the recorded API owner and the already downloaded PostgreSQL image. This starts no production service and has no network access:
 
 ```bash
 # Read object key from your private terminal; output is sensitive plaintext.

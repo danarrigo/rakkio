@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "rakkio",
-    "slug": "rakkio",
+    "name": "Tidewell",
+    "slug": "tidewell",
     "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "rakkio",
+    "scheme": "tidewell",
     "userInterfaceStyle": "automatic",
     "android": {
-      "package": "com.rakkio.app",
+      "package": "com.tidewell.app",
       "adaptiveIcon": {
         "backgroundColor": "#0E2A3B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

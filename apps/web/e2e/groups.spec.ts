@@ -387,14 +387,15 @@ test('invitation fragments survive sign-in without becoming OAuth parameters or 
   const credential = 'a'.repeat(43)
   await page.goto('/join#invite=' + credential)
   await expect(page.getByRole('heading', { name: 'Group invitation', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Sign in to rakkio', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign in to Tidewell', exact: true })).toBeVisible()
   expect(new URL(page.url()).hash).toBe('')
   expect(
     await page.evaluate(
-      () => JSON.parse(sessionStorage.getItem('rakkio.pending-group-invite') || 'null')?.credential,
+      () =>
+        JSON.parse(sessionStorage.getItem('tidewell.pending-group-invite') || 'null')?.credential,
     ),
   ).toBe(credential)
-  await page.getByRole('link', { name: 'Sign in to rakkio', exact: true }).click()
+  await page.getByRole('link', { name: 'Sign in to Tidewell', exact: true }).click()
   expect(new URL(page.url()).search).toBe('')
   expect(state.writes).toHaveLength(0)
   state.signIn()

@@ -42,7 +42,7 @@ impl Store {
         let result: AppResult<()> = async {
             sqlx::query("SET LOCAL lock_timeout = '100ms'").execute(&mut *tx).await?;
             let acquired: bool = sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
-                .bind(format!("prosepect-sync:{user}")).fetch_one(&mut *tx).await?;
+                .bind(format!("tidewell-sync:{user}")).fetch_one(&mut *tx).await?;
             if !acquired { return Err(AppError::Conflict("Synchronization is active. Try again shortly.".into())); }
             let changed = sqlx::query("UPDATE google_task_links l SET phase='detached',last_error=NULL,conflict=NULL,resolution=NULL,updated_at=NOW() WHERE user_id=$1 AND id=$2 AND phase='creating' AND NOT EXISTS(SELECT 1 FROM task_delete_undos u WHERE u.user_id=l.user_id AND u.task_id=l.task_id AND u.expires_at>clock_timestamp())")
                 .bind(user).bind(link).execute(&mut *tx).await.map_err(config_error)?;
@@ -85,7 +85,7 @@ impl Store {
         let result: AppResult<()> = async {
         sqlx::query("SET LOCAL lock_timeout = '100ms'").execute(&mut *tx).await?;
         let acquired: bool = sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
-            .bind(format!("prosepect-sync:{user}")).fetch_one(&mut *tx).await?;
+            .bind(format!("tidewell-sync:{user}")).fetch_one(&mut *tx).await?;
         if !acquired { return Err(AppError::Conflict("Synchronization is active. Try again shortly.".into())); }
         let previous: Option<(i32, Option<String>, Option<String>)> = sqlx::query_as(
             "SELECT version,timezone,task_list_id FROM google_task_connections WHERE user_id=$1 FOR UPDATE NOWAIT"
@@ -163,11 +163,11 @@ impl Store {
         let result: AppResult<()> = async {
             sqlx::query("SET LOCAL lock_timeout = '100ms'").execute(&mut *tx).await?;
             let acquired: bool = sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
-                .bind(format!("prosepect-sync:{user}")).fetch_one(&mut *tx).await?;
+                .bind(format!("tidewell-sync:{user}")).fetch_one(&mut *tx).await?;
             if !acquired { return Err(AppError::Conflict("Synchronization is active. Try again shortly.".into())); }
             let changed = sqlx::query("UPDATE google_task_links l SET resolution=$4,updated_at=NOW() FROM google_task_connections c, tasks t WHERE l.id=$1 AND l.user_id=$2 AND l.conflict->>'id'=$3 AND l.resolution IS NULL AND l.phase='linked' AND c.user_id=l.user_id AND c.enabled AND c.task_list_id=l.task_list_id AND t.id=l.task_id AND t.user_id=l.user_id AND t.version=(l.conflict->>'task_version')::INTEGER AND EXISTS(SELECT 1 FROM google_accounts g WHERE g.user_id=l.user_id AND $5=ANY(g.scopes))")
                 .bind(link).bind(user).bind(conflict.to_string())
-                .bind(match choice { TaskConflictChoice::Google => "google", TaskConflictChoice::Prosepect => "prosepect" })
+                .bind(match choice { TaskConflictChoice::Google => "google", TaskConflictChoice::Tidewell => "tidewell" })
                 .bind(TASKS_SCOPE).execute(&mut *tx).await.map_err(config_error)?;
             if changed.rows_affected() != 1 {
                 return Err(AppError::Conflict("This conflict changed or Tasks sync is disabled. Refresh before choosing.".into()));
@@ -215,7 +215,7 @@ impl Store {
         ).bind(date).bind(existing).bind(timezone).fetch_optional(&self.pool).await?;
         resolved.map(Some).ok_or_else(|| {
             AppError::Conflict(
-                "That date has no matching local deadline time. Choose a deadline in prosepect."
+                "That date has no matching local deadline time. Choose a deadline in Tidewell."
                     .into(),
             )
         })

@@ -21,7 +21,7 @@ import BrandLogo from './BrandLogo.vue'
         </RouterLink>
         <a
           class="hover:text-slate-950 dark:hover:text-white"
-          href="https://github.com/danarrigo/rakkio"
+          href="https://github.com/danarrigo/tidewell"
           rel="noreferrer"
           target="_blank"
         >

@@ -55,7 +55,7 @@ fn normalized_handle(value: &str) -> AppResult<String> {
         "here",
         "moderator",
         "owner",
-        "rakkio",
+        "tidewell",
         "root",
         "security",
         "support",
@@ -187,7 +187,7 @@ mod tests {
             "alice smith",
             "Ａlice",
             "@SUPPORT",
-            "rakkio",
+            "tidewell",
             "everyone",
             "alice\nsmith",
         ] {

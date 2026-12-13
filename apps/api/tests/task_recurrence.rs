@@ -1,5 +1,6 @@
 use chrono::{DateTime, Duration, Utc};
-use prosepect_api::{
+use sqlx::PgPool;
+use tidewell_api::{
     error::AppError,
     models::{
         CreateTaskRequest, Task, TaskPriority, TaskRecurrence, TaskStatus, UpdateTaskRequest,
@@ -7,7 +8,6 @@ use prosepect_api::{
     store::Store,
     task_recurrence::RecurrenceEditScope,
 };
-use sqlx::PgPool;
 use uuid::Uuid;
 
 async fn fixture(pool: &PgPool) -> anyhow::Result<(Store, Uuid, Task)> {

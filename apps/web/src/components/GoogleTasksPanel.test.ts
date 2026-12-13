@@ -42,7 +42,7 @@ beforeEach(() => {
   vi.mocked(api.getGoogleTasksStatus).mockResolvedValue(initial)
   vi.mocked(api.getGoogleTaskConflicts).mockResolvedValue([])
   vi.mocked(api.getGoogleTaskRecoveries).mockResolvedValue([])
-  vi.mocked(api.listGoogleTaskLists).mockResolvedValue([{ id: 'list', title: 'prosepect' }])
+  vi.mocked(api.listGoogleTaskLists).mockResolvedValue([{ id: 'list', title: 'tidewell' }])
 })
 afterEach(() => {
   for (const wrapper of wrappers.splice(0)) wrapper.unmount()
@@ -97,10 +97,10 @@ describe('Google Tasks settings', () => {
       list_create_attempted: true,
       version: 1,
     })
-    await button(wrapper, 'Create rakkio list').trigger('click')
+    await button(wrapper, 'Create Tidewell list').trigger('click')
     await flushPromises()
     expect(api.createGoogleTaskList).toHaveBeenCalledTimes(1)
-    expect(button(wrapper, 'Create rakkio list').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'Create Tidewell list').attributes('disabled')).toBeDefined()
     expect(wrapper.get('[role="alert"]').text()).toContain('may have created')
     expect(wrapper.text()).toContain('choose the existing list')
   })
@@ -147,11 +147,11 @@ describe('Google Tasks settings', () => {
     const wrapper = panel()
     await flushPromises()
     expect(wrapper.text()).toContain('Google rename')
-    await button(wrapper, 'Keep rakkio edits').trigger('click')
+    await button(wrapper, 'Keep Tidewell edits').trigger('click')
     await flushPromises()
     expect(api.resolveGoogleTaskConflict).toHaveBeenCalledWith('link', {
       conflict_id: 'snapshot',
-      choice: 'prosepect',
+      choice: 'tidewell',
     })
     expect(button(wrapper, 'Keep Google edits').attributes('disabled')).toBeDefined()
     expect(wrapper.get('[role="status"]').text()).toContain('checked again')

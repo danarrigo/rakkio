@@ -2,12 +2,12 @@
 # DESTRUCTIVE ONLY TO THIS SCRIPT'S RANDOM, SYNTHETIC CI PROJECTS.
 # Run on a disposable remote Docker runner, never an operator installation.
 set -euo pipefail
-[[ ${PROSEPECT_DISPOSABLE_CI:-} == yes ]] || { echo 'Requires PROSEPECT_DISPOSABLE_CI=yes on a disposable runner.' >&2; exit 1; }
+[[ ${TIDEWELL_DISPOSABLE_CI:-} == yes ]] || { echo 'Requires TIDEWELL_DISPOSABLE_CI=yes on a disposable runner.' >&2; exit 1; }
 cd "$(dirname "$0")/../.."
 umask 077
 work=$(mktemp -d)
-project="prosepect-ci-$(openssl rand -hex 6)"
-recovery="prosepect-rehearsal-$(openssl rand -hex 6)"
+project="tidewell-ci-$(openssl rand -hex 6)"
+recovery="tidewell-rehearsal-$(openssl rand -hex 6)"
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$PWD/scripts/personal"
 python3 - "$work" <<'PY'
@@ -19,8 +19,8 @@ p = Path(sys.argv[1])
 write_env(p / 'installation.env', synthetic())
 token, csrf = secrets.token_hex(32), secrets.token_hex(32)
 other_token = secrets.token_hex(32)
-(p / 'other.curl').write_text(f'header = "Cookie: prosepect_session={other_token}"\n')
-(p / 'auth.curl').write_text(f'header = "Cookie: prosepect_session={token}"\nheader = "x-csrf-token: {csrf}"\n')
+(p / 'other.curl').write_text(f'header = "Cookie: tidewell_session={other_token}"\n')
+(p / 'auth.curl').write_text(f'header = "Cookie: tidewell_session={token}"\nheader = "x-csrf-token: {csrf}"\n')
 (p / 'fixture.sql').write_text(f"""
 INSERT INTO users (id,email,display_name) VALUES
 ('00000000-0000-4000-8000-000000000001','owner@example.test','Synthetic recovery marker'),
@@ -31,7 +31,7 @@ INSERT INTO sessions (token_hash,user_id,csrf_token,expires_at) VALUES
 (decode('{hashlib.sha256(other_token.encode()).hexdigest()}','hex'),
 '00000000-0000-4000-8000-000000000003','{csrf}',NOW()+INTERVAL '1 hour');
 """)
-(p / 'payload.bin').write_bytes(b'prosepect synthetic recovery bytes\x00\x01\xff\n')
+(p / 'payload.bin').write_bytes(b'tidewell synthetic recovery bytes\x00\x01\xff\n')
 PY
 base=(docker compose --env-file "$work/installation.env" -p "$project" -f deploy/personal/compose.yaml)
 stack=("${base[@]}" -f deploy/personal/tests/compose.yaml)
@@ -69,7 +69,7 @@ PY
 "${stack[@]}" up -d --wait --wait-timeout 180 api
 python3 scripts/personal/invite.py --env "$work/installation.env" --project "$project"
 python3 scripts/personal/invite.py --env "$work/installation.env" --project "$project"
-sql() { "${stack[@]}" exec -T postgres psql -X -U prosepect -d prosepect -v ON_ERROR_STOP=1 -Atq; }
+sql() { "${stack[@]}" exec -T postgres psql -X -U tidewell -d tidewell -v ON_ERROR_STOP=1 -Atq; }
 [[ $(printf "SELECT COUNT(*) FROM account_invites WHERE email='owner@example.test';" | sql) == 1 ]]
 # No owner is created by the invite helper. Synthetic session ONLY in this CI DB.
 [[ $(printf 'SELECT COUNT(*) FROM users;' | sql) == 0 ]]
@@ -89,70 +89,70 @@ docker run -d --name "${project}-http-client" --network "${project}_default" \
   --user "$(id -u):$(id -g)" --volume "$work:$work" \
   --entrypoint sleep "$client_image" infinity >/dev/null
 http_client=(docker exec "${project}-http-client" curl)
-https=("${http_client[@]}" --silent --show-error --max-time 10 --noproxy '*' --cacert "$work/root.crt" --resolve "app.prosepect.test:443:$web_address")
+https=("${http_client[@]}" --silent --show-error --max-time 10 --noproxy '*' --cacert "$work/root.crt" --resolve "app.tidewell.test:443:$web_address")
 status() {
   local expected=$1; shift
   local actual
   actual=$("${https[@]}" -D "$work/headers" -o "$work/body" -w '%{http_code}' "$@")
   [[ "$actual" == "$expected" ]] || { echo "Expected HTTP $expected; got $actual" >&2; exit 1; }
 }
-status 200 https://app.prosepect.test/ready
+status 200 https://app.tidewell.test/ready
 grep -iq '^Strict-Transport-Security: max-age=31536000' "$work/headers"
 grep -iq '^X-Content-Type-Options: nosniff' "$work/headers"
-status 200 https://app.prosepect.test/health
-status 200 https://app.prosepect.test/api-doc/openapi.json
-status 200 https://app.prosepect.test/
+status 200 https://app.tidewell.test/health
+status 200 https://app.tidewell.test/api-doc/openapi.json
+status 200 https://app.tidewell.test/
 grep -q 'Plan what matters without scattering your attention.' "$work/body"
-grep -q 'rel="canonical" href="https://rakkio.com/"' "$work/body"
+grep -q 'rel="canonical" href="https://tidewell.example/"' "$work/body"
 for path in privacy terms delete-account; do
-  status 200 "https://app.prosepect.test/$path"
-  grep -q "rel=\"canonical\" href=\"https://rakkio.com/$path\"" "$work/body"
+  status 200 "https://app.tidewell.test/$path"
+  grep -q "rel=\"canonical\" href=\"https://tidewell.example/$path\"" "$work/body"
 done
-status 200 https://app.prosepect.test/robots.txt
+status 200 https://app.tidewell.test/robots.txt
 grep -iq '^Content-Type: text/plain' "$work/headers"
-grep -q 'Sitemap: https://rakkio.com/sitemap.xml' "$work/body"
-status 200 https://app.prosepect.test/sitemap.xml
+grep -q 'Sitemap: https://tidewell.example/sitemap.xml' "$work/body"
+status 200 https://app.tidewell.test/sitemap.xml
 grep -q '<urlset' "$work/body"
 for path in home home/; do
-  status 308 "https://app.prosepect.test/$path"
+  status 308 "https://app.tidewell.test/$path"
   grep -iq '^Location: /' "$work/headers"
 done
-status 308 https://app.prosepect.test/delete-account.html
+status 308 https://app.tidewell.test/delete-account.html
 grep -iq '^Location: /delete-account' "$work/headers"
-status 404 https://app.prosepect.test/blog.html
+status 404 https://app.tidewell.test/blog.html
 grep -q 'Page not found' "$work/body"
 grep -iq '^X-Robots-Tag: noindex, nofollow' "$work/headers"
-status 200 https://app.prosepect.test/settings
+status 200 https://app.tidewell.test/settings
 grep -iq '^X-Robots-Tag: noindex, nofollow' "$work/headers"
 ! grep -q 'rel="canonical"' "$work/body"
 grep -iq "^Content-Security-Policy: .*script-src 'self'.*frame-ancestors 'none'" "$work/headers"
 grep -iq '^X-Frame-Options: DENY' "$work/headers"
 grep -iq '^X-Content-Type-Options: nosniff' "$work/headers"
 grep -iq '^Referrer-Policy: strict-origin-when-cross-origin' "$work/headers"
-[[ $("${http_client[@]}" --silent --max-time 10 --noproxy '*' --resolve "app.prosepect.test:80:$web_address" -o /dev/null -w '%{http_code}' http://app.prosepect.test/ready) == 308 ]]
-status 401 https://app.prosepect.test/api/v1/session
-status 401 https://app.prosepect.test/api/v1/operations
-status 401 -X POST https://app.prosepect.test/api/v1/development/session
-status 401 -H 'x-prosepect-user-id: 00000000-0000-4000-8000-000000000001' https://app.prosepect.test/api/v1/session
-status 403 'https://app.prosepect.test/api/v1/auth/google/callback?error=access_denied'
-status 403 -X POST https://app.prosepect.test/webhooks/google/calendar
+[[ $("${http_client[@]}" --silent --max-time 10 --noproxy '*' --resolve "app.tidewell.test:80:$web_address" -o /dev/null -w '%{http_code}' http://app.tidewell.test/ready) == 308 ]]
+status 401 https://app.tidewell.test/api/v1/session
+status 401 https://app.tidewell.test/api/v1/operations
+status 401 -X POST https://app.tidewell.test/api/v1/development/session
+status 401 -H 'x-tidewell-user-id: 00000000-0000-4000-8000-000000000001' https://app.tidewell.test/api/v1/session
+status 403 'https://app.tidewell.test/api/v1/auth/google/callback?error=access_denied'
+status 403 -X POST https://app.tidewell.test/webhooks/google/calendar
 # Invalid consent is rejected before OAuth discovery. Changing spoofed XFF must
 # NOT evade the ten-attempt limiter: the eleventh request still returns 429.
 for attempt in {1..11}; do
   expected=422; [[ $attempt == 11 ]] && expected=429
   status "$expected" -H "X-Forwarded-For: 203.0.113.$attempt" -H "X-Real-IP: 192.0.2.$attempt" \
-    'https://app.prosepect.test/api/v1/auth/google/start?terms_version=invalid&privacy_version=invalid&age_confirmed=true'
+    'https://app.tidewell.test/api/v1/auth/google/start?terms_version=invalid&privacy_version=invalid&age_confirmed=true'
 done
-status 201 --config "$work/auth.curl" -F "file=@$work/payload.bin" https://app.prosepect.test/api/v1/files
+status 201 --config "$work/auth.curl" -F "file=@$work/payload.bin" https://app.tidewell.test/api/v1/files
 file_id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$work/body")
-status 200 --config "$work/auth.curl" "https://app.prosepect.test/api/v1/files/$file_id/download"
+status 200 --config "$work/auth.curl" "https://app.tidewell.test/api/v1/files/$file_id/download"
 cmp "$work/payload.bin" "$work/body"
-status 401 "https://app.prosepect.test/api/v1/files/$file_id/download"
-status 200 --config "$work/other.curl" https://app.prosepect.test/api/v1/session
-status 404 --config "$work/other.curl" "https://app.prosepect.test/api/v1/files/$file_id/download"
+status 401 "https://app.tidewell.test/api/v1/files/$file_id/download"
+status 200 --config "$work/other.curl" https://app.tidewell.test/api/v1/session
+status 404 --config "$work/other.curl" "https://app.tidewell.test/api/v1/files/$file_id/download"
 printf "SELECT object_key FROM files WHERE id='%s';" "$file_id" | sql > "$work/object-key"
 # No public static route may serve private volume bytes, even by known object key.
-status 404 "https://app.prosepect.test/data/files/$(cat "$work/object-key")"
+status 404 "https://app.tidewell.test/data/files/$(cat "$work/object-key")"
 ! cmp -s "$work/payload.bin" "$work/body"
 # Delete the direct DB-only second tenant fixture; normal registration still has cap=1.
 printf "DELETE FROM users WHERE id='00000000-0000-4000-8000-000000000003';" | sql
@@ -162,7 +162,7 @@ file_gid=$("${stack[@]}" exec -T api id -g)
 [[ $("${stack[@]}" exec -T api stat -c '%u:%g:%a' /data/files) == "$file_uid:$file_gid:700" ]]
 # Recreate the container, not just the process: bytes must live in the volume.
 "${stack[@]}" up -d --force-recreate --no-deps --wait --wait-timeout 180 api
-status 200 --config "$work/auth.curl" "https://app.prosepect.test/api/v1/files/$file_id/download"
+status 200 --config "$work/auth.curl" "https://app.tidewell.test/api/v1/files/$file_id/download"
 cmp "$work/payload.bin" "$work/body"
 # Prove a long-lived production worker persists a deterministic LOCAL failure.
 # With API stopped there is no dispatcher race; missing calendar fails before Google.
@@ -187,8 +187,8 @@ grep -q 'ALLOW_INSECURE_DEV_AUTH cannot be enabled in production' "$work/rejecte
 python3 scripts/personal/snapshot.py backup "$work/snapshot" --env "$work/installation.env" --project "$project"
 python3 scripts/personal/snapshot.py restore "$work/snapshot" "$work/restored" --project "$recovery"
 restored=(docker compose --env-file "$work/restored/installation.env" -p "$recovery" -f "$work/restored/compose.yaml")
-[[ $(printf "SELECT display_name FROM users WHERE id='00000000-0000-4000-8000-000000000001';" | "${restored[@]}" exec -T postgres psql -X -Atq -U prosepect -d prosepect) == 'Synthetic recovery marker' ]]
-[[ $(printf "SELECT status FROM sync_jobs WHERE idempotency_key='synthetic-worker';" | "${restored[@]}" exec -T postgres psql -X -Atq -U prosepect -d prosepect) == failed ]]
+[[ $(printf "SELECT display_name FROM users WHERE id='00000000-0000-4000-8000-000000000001';" | "${restored[@]}" exec -T postgres psql -X -Atq -U tidewell -d tidewell) == 'Synthetic recovery marker' ]]
+[[ $(printf "SELECT status FROM sync_jobs WHERE idempotency_key='synthetic-worker';" | "${restored[@]}" exec -T postgres psql -X -Atq -U tidewell -d tidewell) == failed ]]
 # Read restored bytes as the original API UID/GID, no network or production Compose.
 [[ $(docker network inspect "${recovery}_default" --format '{{.Internal}}') == true ]]
 restore_image=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["images"]["postgres"]["restore"])' "$work/snapshot/manifest.json")

@@ -9,24 +9,24 @@ describe('public indexing boundaries', () => {
   })
 
   it('changes canonical metadata across public and private navigation without leaking queries', () => {
-    updatePageMetadata('/', 'rakkio')
+    updatePageMetadata('/', 'tidewell')
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      'https://rakkio.com/',
+      'https://tidewell.example/',
     )
-    updatePageMetadata('/settings', 'Settings | rakkio')
+    updatePageMetadata('/settings', 'Settings | tidewell')
     expect(document.querySelector('link[rel="canonical"]')).toBeNull()
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
       'noindex, nofollow',
     )
-    updatePageMetadata('/privacy/', 'Privacy Policy | rakkio')
+    updatePageMetadata('/privacy/', 'Privacy Policy | tidewell')
     expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1)
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      'https://rakkio.com/privacy',
+      'https://tidewell.example/privacy',
     )
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
       'index, follow',
     )
-    updatePageMetadata('/join', 'Group invitation | rakkio')
+    updatePageMetadata('/join', 'Group invitation | tidewell')
     expect(document.querySelector('link[rel="canonical"]')).toBeNull()
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
       'noindex, nofollow',

@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use anyhow::{Context, bail};
-use prosepect_api::{
+use tidewell_api::{
     config::Config, file_storage::FileStorage, google_auth::GoogleOAuth, store::Store,
     sync_service::SyncService,
 };
@@ -12,7 +12,7 @@ async fn main() -> anyhow::Result<()> {
     tracing_subscriber::registry()
         .with(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "prosepect_api=info".into()),
+                .unwrap_or_else(|_| "tidewell_api=info".into()),
         )
         .with(tracing_subscriber::fmt::layer().json())
         .init();
@@ -44,7 +44,7 @@ async fn main() -> anyhow::Result<()> {
     let storage = FileStorage::new(&config.object_storage)?;
 
     loop {
-        prosepect_api::file_lifecycle::cleanup_pending_uploads(&store, &storage, None, 1).await?;
+        tidewell_api::file_lifecycle::cleanup_pending_uploads(&store, &storage, None, 1).await?;
         service.enqueue_periodic_work().await?;
         let processed = service.run_once().await?;
         if once {

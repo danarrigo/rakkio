@@ -1,11 +1,11 @@
 use chrono::{DateTime, Duration, Utc};
-use prosepect_api::{
+use sqlx::PgPool;
+use tidewell_api::{
     edunex::{self, EdunexAssignment, EdunexSyncSummary},
     error::AppError,
     models::TaskStatus,
     store::Store,
 };
-use sqlx::PgPool;
 use uuid::Uuid;
 
 async fn user(pool: &PgPool) -> anyhow::Result<Uuid> {

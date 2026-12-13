@@ -1,11 +1,11 @@
-name: prosepect-personal
+name: tidewell-personal
 
 x-runtime: &runtime
   APP_ENV: production
   ALLOW_INSECURE_DEV_AUTH: "false"
   INVITE_ONLY: "true"
   MAX_USER_ACCOUNTS: "1"
-  DATABASE_URL: postgres://prosepect:${POSTGRES_PASSWORD:?configure first}@postgres:5432/prosepect
+  DATABASE_URL: postgres://tidewell:${POSTGRES_PASSWORD:?configure first}@postgres:5432/tidewell
   APP_URL: https://${APP_HOST:?configure first}
   CORS_ALLOWED_ORIGIN: https://${APP_HOST:?configure first}
   TRUST_PROXY_HEADERS: "true"
@@ -20,20 +20,20 @@ x-runtime: &runtime
   MAX_FILE_SIZE_BYTES: "26214400"
   MAX_USER_FILE_STORAGE_BYTES: "1073741824"
   MAX_TOTAL_FILE_STORAGE_BYTES: "1073741824"
-  RUST_LOG: prosepect_api=info,tower_http=info
+  RUST_LOG: tidewell_api=info,tower_http=info
 
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: prosepect
-      POSTGRES_USER: prosepect
+      POSTGRES_DB: tidewell
+      POSTGRES_USER: tidewell
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?configure first}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U prosepect -d prosepect"]
+      test: [CMD-SHELL, "pg_isready -U tidewell -d tidewell"]
       interval: 5s
       timeout: 3s
       retries: 30
@@ -68,7 +68,7 @@ services:
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
-    entrypoint: [prosepect-worker]
+    entrypoint: [tidewell-worker]
     restart: unless-stopped
     environment:
       <<: *runtime

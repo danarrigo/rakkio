@@ -23,7 +23,7 @@ const ordinary = {
   id: 'ordinary',
   title: 'Ordinary conflict',
   canonical_event_id: null,
-  allowed_resolutions: ['google', 'prosepect', 'latest'],
+  allowed_resolutions: ['google', 'tidewell', 'latest'],
 } as SyncConflict
 beforeEach(() => {
   vi.resetAllMocks()
@@ -50,7 +50,7 @@ it('uses server capabilities, never null canonical identity, for special vs ordi
     .find((row) => row.element.textContent?.startsWith('Ordinary conflict'))!
   expect(ordinaryRow.findAll('button').map((button) => button.text())).toEqual([
     'Use Google',
-    'Use rakkio',
+    'Use Tidewell',
     'Use latest',
   ])
   wrapper.unmount()

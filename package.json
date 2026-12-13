@@ -1,5 +1,5 @@
 {
-  "name": "rakkio",
+  "name": "tidewell",
   "private": true,
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
@@ -21,14 +21,14 @@
     }
   },
   "scripts": {
-    "dev:web": "npm run dev --workspace @rakkio/web",
-    "build:web": "npm run build --workspace @rakkio/web",
-    "lint:web": "npm run lint --workspace @rakkio/web",
-    "test:web": "npm run test --workspace @rakkio/web",
-    "test:e2e": "npm run test:e2e --workspace @rakkio/web",
-    "typecheck:web": "npm run typecheck --workspace @rakkio/web",
-    "format:web": "npm run format --workspace @rakkio/web",
-    "format:check:web": "npm run format:check --workspace @rakkio/web",
-    "generate:api": "cargo run --quiet -p prosepect-api --bin export-openapi > openapi/openapi.json && npm run generate:api --workspace @rakkio/web && openapi-typescript openapi/openapi.json -o apps/mobile/src/api/schema.d.ts"
+    "dev:web": "npm run dev --workspace @tidewell/web",
+    "build:web": "npm run build --workspace @tidewell/web",
+    "lint:web": "npm run lint --workspace @tidewell/web",
+    "test:web": "npm run test --workspace @tidewell/web",
+    "test:e2e": "npm run test:e2e --workspace @tidewell/web",
+    "typecheck:web": "npm run typecheck --workspace @tidewell/web",
+    "format:web": "npm run format --workspace @tidewell/web",
+    "format:check:web": "npm run format:check --workspace @tidewell/web",
+    "generate:api": "cargo run --quiet -p tidewell-api --bin export-openapi > openapi/openapi.json && npm run generate:api --workspace @tidewell/web && openapi-typescript openapi/openapi.json -o apps/mobile/src/api/schema.d.ts"
   }
 }

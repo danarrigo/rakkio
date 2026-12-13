@@ -29,11 +29,11 @@ if (fragment) {
     <p v-if="error" role="alert">{{ error }}</p>
     <template v-if="!signedIn">
       <p>
-        Sign in through the normal rakkio account flow, then open Groups to review this invitation.
-        Your invitation is kept in this tab for up to 15 minutes. If browser storage is disabled,
-        reopen the original link after signing in.
+        Sign in through the normal Tidewell account flow, then open Groups to review this
+        invitation. Your invitation is kept in this tab for up to 15 minutes. If browser storage is
+        disabled, reopen the original link after signing in.
       </p>
-      <p><RouterLink to="/">Sign in to rakkio</RouterLink></p>
+      <p><RouterLink to="/">Sign in to Tidewell</RouterLink></p>
     </template>
     <p v-else-if="groups.loading && !groups.known" role="status">Checking group availability…</p>
     <template v-else-if="groups.enabled">
@@ -50,7 +50,7 @@ if (fragment) {
       >
         Refresh availability
       </button>
-      <p><RouterLink to="/">Return to rakkio</RouterLink></p>
+      <p><RouterLink to="/">Return to Tidewell</RouterLink></p>
     </template>
   </PublicPageShell>
 </template>

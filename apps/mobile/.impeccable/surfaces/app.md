@@ -5,7 +5,7 @@ primary_target: "app"
 related_targets: []
 ---
 
-# rakkio Android app
+# Tidewell Android app
 
 Scope: the whole Android app (Expo Router tree under `app/`). Mode: Operate.
 

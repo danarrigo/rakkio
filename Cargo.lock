@@ -1656,42 +1656,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "prosepect-api"
-version = "0.1.0"
-dependencies = [
- "aes-gcm",
- "anyhow",
- "aws-lc-rs",
- "axum",
- "base64 0.22.1",
- "bytes",
- "chrono",
- "futures-util",
- "http",
- "jsonwebtoken",
- "metrics",
- "metrics-exporter-prometheus",
- "mime",
- "oauth2",
- "object_store",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sqlx",
- "subtle",
- "thiserror 2.0.20",
- "tokio",
- "tower",
- "tower-http 0.7.0",
- "tracing",
- "tracing-subscriber",
- "utoipa",
- "utoipa-swagger-ui",
- "uuid",
-]
-
-[[package]]
 name = "quanta"
 version = "0.12.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2684,6 +2648,42 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ad99c4c6d32803332c548b1af0540b357b3f5fc0be8f6c6bfe8b2e6ae784070"
 dependencies = [
  "cfg-if",
+]
+
+[[package]]
+name = "tidewell-api"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "anyhow",
+ "aws-lc-rs",
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "futures-util",
+ "http",
+ "jsonwebtoken",
+ "metrics",
+ "metrics-exporter-prometheus",
+ "mime",
+ "oauth2",
+ "object_store",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlx",
+ "subtle",
+ "thiserror 2.0.20",
+ "tokio",
+ "tower",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+ "utoipa",
+ "utoipa-swagger-ui",
+ "uuid",
 ]
 
 [[package]]

@@ -67,7 +67,7 @@ import type {
 } from './types'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
-const USER_ID_KEY = 'prosepect.development-user-id'
+const USER_ID_KEY = 'tidewell.development-user-id'
 
 export function apiUrl(path: string, baseUrl = API_URL) {
   const normalizedBaseUrl = baseUrl.replace(/\/+$/, '')
@@ -87,7 +87,7 @@ interface ErrorEnvelope {
 client.use({
   onRequest({ request }) {
     const userId = localStorage.getItem(USER_ID_KEY)
-    if (userId) request.headers.set('x-prosepect-user-id', userId)
+    if (userId) request.headers.set('x-tidewell-user-id', userId)
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && csrfToken) {
       request.headers.set('x-csrf-token', csrfToken)
     }
@@ -452,7 +452,7 @@ export async function listSyncConflicts(signal?: AbortSignal): Promise<SyncConfl
 
 export async function resolveSyncConflict(
   conflictId: string,
-  resolution: 'google' | 'prosepect' | 'latest',
+  resolution: 'google' | 'tidewell' | 'latest',
 ): Promise<SyncConflict> {
   return unwrap(
     await client.POST('/api/v1/sync-conflicts/{conflict_id}/resolve', {
@@ -509,7 +509,7 @@ export async function uploadFile(
   const headers = new Headers()
   if (csrfToken) headers.set('x-csrf-token', csrfToken)
   const userId = localStorage.getItem(USER_ID_KEY)
-  if (userId) headers.set('x-prosepect-user-id', userId)
+  if (userId) headers.set('x-tidewell-user-id', userId)
   const response = await fetch(apiUrl('/api/v1/files'), {
     method: 'POST',
     body: form,

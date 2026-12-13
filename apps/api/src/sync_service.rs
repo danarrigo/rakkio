@@ -69,7 +69,7 @@ impl SyncService {
         };
         let mut user_lock = self.store.pool.begin().await?;
         sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
-            .bind(format!("prosepect-sync:{}", job.user_id))
+            .bind(format!("tidewell-sync:{}", job.user_id))
             .execute(&mut *user_lock)
             .await?;
         let status = sqlx::query_scalar::<_, String>("SELECT status FROM sync_jobs WHERE id = $1")
@@ -83,14 +83,14 @@ impl SyncService {
         let started = std::time::Instant::now();
         let result = self.execute(&job).await;
         metrics::histogram!(
-            "prosepect_synchronization_duration_seconds",
+            "tidewell_synchronization_duration_seconds",
             "kind" => job.kind.clone()
         )
         .record(started.elapsed().as_secs_f64());
         match result {
             Ok(()) => {
                 metrics::counter!(
-                    "prosepect_sync_jobs_total",
+                    "tidewell_sync_jobs_total",
                     "kind" => job.kind.clone(),
                     "status" => "succeeded"
                 )
@@ -105,13 +105,13 @@ impl SyncService {
             }
             Err(error) => {
                 metrics::counter!(
-                    "prosepect_sync_jobs_total",
+                    "tidewell_sync_jobs_total",
                     "kind" => job.kind.clone(),
                     "status" => "failed"
                 )
                 .increment(1);
                 metrics::counter!(
-                    "prosepect_sync_job_failures_total",
+                    "tidewell_sync_job_failures_total",
                     "kind" => job.kind.clone()
                 )
                 .increment(1);
@@ -597,7 +597,7 @@ impl SyncService {
                         .await?
                         .unwrap_or_else(|| "ask".to_owned())
                     };
-                    let keep_local = policy == "prosepect"
+                    let keep_local = policy == "tidewell"
                         || (policy == "latest"
                             && event.updated.zip(mapping.local_updated_at).is_some_and(
                                 |(remote_updated, local_updated)| local_updated >= remote_updated,
@@ -652,7 +652,7 @@ impl SyncService {
                     .await?
                     .unwrap_or_else(|| "ask".to_owned())
                 };
-                let keep_local = policy == "prosepect"
+                let keep_local = policy == "tidewell"
                     || (policy == "latest"
                         && event.updated.zip(mapping.local_updated_at).is_some_and(
                             |(remote_updated, local_updated)| local_updated >= remote_updated,
@@ -788,7 +788,7 @@ impl SyncService {
             self.record_activity(
                 user_id,
                 "local_event_created",
-                "Created a Google event from rakkio",
+                "Created a Google event from Tidewell",
             )
             .await?;
         }
@@ -839,7 +839,7 @@ impl SyncService {
                 self.record_activity(
                     user_id,
                     "local_event_deleted",
-                    "Deleted a Google event from rakkio",
+                    "Deleted a Google event from Tidewell",
                 )
                 .await?;
             } else {
@@ -861,7 +861,7 @@ impl SyncService {
                 self.record_activity(
                     user_id,
                     "local_event_updated",
-                    "Updated a Google event from rakkio",
+                    "Updated a Google event from Tidewell",
                 )
                 .await?;
             }
@@ -1542,7 +1542,7 @@ mod tests {
             .into_future(),
         );
         let pool = PgPoolOptions::new()
-            .connect_lazy("postgres://postgres@localhost/prosepect")
+            .connect_lazy("postgres://postgres@localhost/tidewell")
             .unwrap();
         let key = base64::engine::general_purpose::STANDARD.encode([7_u8; 32]);
         let google = GoogleOAuth::new(GoogleOAuthConfig {

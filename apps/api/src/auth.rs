@@ -6,15 +6,15 @@ use uuid::Uuid;
 
 use crate::{app::AppState, error::AppError};
 
-pub const DEVELOPMENT_USER_HEADER: &str = "x-prosepect-user-id";
-pub const SESSION_COOKIE: &str = "prosepect_session";
+pub const DEVELOPMENT_USER_HEADER: &str = "x-tidewell-user-id";
+pub const SESSION_COOKIE: &str = "tidewell_session";
 pub const CSRF_HEADER: &str = "x-csrf-token";
 
 pub fn oauth_cookie_name(secure: bool) -> &'static str {
     if secure {
-        "__Host-prosepect_oauth"
+        "__Host-tidewell_oauth"
     } else {
-        "prosepect_oauth"
+        "tidewell_oauth"
     }
 }
 

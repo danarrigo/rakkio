@@ -100,7 +100,7 @@ impl SyncService {
             let id = Uuid::now_v7();
             sqlx::query("INSERT INTO google_task_links(id,user_id,task_list_id,task_id,baseline,phase,create_reference) VALUES($1,$2,$3,$4,$5,'prepared',$6) ON CONFLICT(user_id,task_list_id,task_id) DO NOTHING")
                 .bind(id).bind(user).bind(&list).bind(task.id).bind(serde_json::to_value(fields)?)
-                .bind(format!("prosepect task reference: {id}")).execute(&self.store.pool).await?;
+                .bind(format!("tidewell task reference: {id}")).execute(&self.store.pool).await?;
         }
         let links: Vec<Link> = sqlx::query_as("SELECT id,task_id,external_task_id,baseline,phase,create_reference,conflict,resolution FROM google_task_links WHERE user_id=$1 AND task_list_id=$2 AND phase<>'detached' AND ($3::UUID IS NULL OR id>$3) ORDER BY id LIMIT $4")
             .bind(user).bind(&list).bind(batch.scan_link_cursor).bind((BATCH_SIZE + 1) as i64).fetch_all(&self.store.pool).await?;
@@ -346,14 +346,14 @@ impl SyncService {
                     None
                 };
                 match choice {
-                    Some("google" | "prosepect") => resolve_conflicting_fields(
+                    Some("google" | "tidewell") => resolve_conflicting_fields(
                         &baseline,
                         &local,
                         &remote_fields,
                         if choice == Some("google") {
                             TaskConflictChoice::Google
                         } else {
-                            TaskConflictChoice::Prosepect
+                            TaskConflictChoice::Tidewell
                         },
                     ),
                     _ => {

@@ -27,7 +27,7 @@ pub async fn export_json(
         .header(header::CONTENT_TYPE, "application/json; charset=utf-8")
         .header(
             header::CONTENT_DISPOSITION,
-            "attachment; filename=\"rakkio-export.json\"",
+            "attachment; filename=\"tidewell-export.json\"",
         )
         .body(Body::from_stream(
             state.store.export_json_stream(user_id).await?,
@@ -52,7 +52,7 @@ pub async fn export_tasks_csv(
     download(
         state.store.export_tasks_csv(user_id).await?,
         "text/csv; charset=utf-8",
-        "rakkio-tasks.csv",
+        "tidewell-tasks.csv",
     )
 }
 
@@ -70,7 +70,7 @@ pub async fn export_notes_markdown(
     download(
         state.store.export_notes_markdown(user_id).await?,
         "text/markdown; charset=utf-8",
-        "rakkio-notes.md",
+        "tidewell-notes.md",
     )
 }
 
@@ -88,7 +88,7 @@ pub async fn export_calendars_ics(
     download(
         state.store.export_calendars_ics(user_id).await?,
         "text/calendar; charset=utf-8",
-        "rakkio-calendars.ics",
+        "tidewell-calendars.ics",
     )
 }
 

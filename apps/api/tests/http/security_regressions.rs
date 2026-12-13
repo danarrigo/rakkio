@@ -82,7 +82,7 @@ async fn write_admission_is_charged_once_and_keeps_csrf_protected_logout_availab
     let store = Store::from_pool(pool);
     let user = store.ensure_development_user(DEVELOPMENT_USER_ID).await?;
     let session = store.create_session(user).await?;
-    let cookie = format!("prosepect_session={}", session.token);
+    let cookie = format!("tidewell_session={}", session.token);
     let csrf = session.response.csrf_token;
     let mut config = test_config();
     config.allow_insecure_dev_auth = false;
@@ -239,8 +239,8 @@ async fn oauth_callback_rejects_other_browsers_without_burning_the_attempt(
     assert_ne!(first_state, second_state);
     for supplied in [
         String::new(),
-        "prosepect_oauth=short".to_owned(),
-        format!("prosepect_oauth={}", "A".repeat(43)),
+        "tidewell_oauth=short".to_owned(),
+        format!("tidewell_oauth={}", "A".repeat(43)),
     ] {
         let response = router
             .clone()
@@ -307,7 +307,7 @@ async fn oauth_production_binding_uses_host_only_secure_cookie(pool: PgPool) -> 
         .await?;
     assert_eq!(response.status(), StatusCode::TEMPORARY_REDIRECT);
     let cookie = response.headers()[header::SET_COOKIE].to_str()?;
-    assert!(cookie.starts_with("__Host-prosepect_oauth="));
+    assert!(cookie.starts_with("__Host-tidewell_oauth="));
     assert!(cookie.contains("; Secure"));
     assert!(cookie.contains("; HttpOnly"));
     assert!(cookie.contains("; Path=/"));
@@ -331,7 +331,7 @@ async fn incremental_consent_rejects_changed_login_session_before_exchange(
             .oneshot(
                 Request::builder()
                     .uri(format!("/api/v1/auth/google/{purpose}/start"))
-                    .header(header::COOKIE, format!("prosepect_session={}", owner.token))
+                    .header(header::COOKIE, format!("tidewell_session={}", owner.token))
                     .body(Body::empty())?,
             )
             .await?;
@@ -346,7 +346,7 @@ async fn incremental_consent_rejects_changed_login_session_before_exchange(
                     ))
                     .header(
                         header::COOKIE,
-                        format!("{binding}; prosepect_session={}", other.token),
+                        format!("{binding}; tidewell_session={}", other.token),
                     )
                     .body(Body::empty())?,
             )
@@ -403,7 +403,7 @@ async fn oauth_start_sets_a_short_lived_browser_binding(pool: PgPool) -> anyhow:
         .get(header::SET_COOKIE)
         .expect("OAuth start must bind the receiving browser")
         .to_str()?;
-    assert!(cookie.starts_with("prosepect_oauth="));
+    assert!(cookie.starts_with("tidewell_oauth="));
     for required in ["HttpOnly", "SameSite=Lax", "Path=/", "Max-Age=600"] {
         assert!(cookie.contains(required));
     }

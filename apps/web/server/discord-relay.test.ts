@@ -8,7 +8,7 @@ const { privateKey, publicKey } = generateKeyPairSync('ed25519')
 const config: RelayConfig = {
   applicationId: '123456789012345678',
   publicKey: publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex'),
-  backendUrl: 'https://api.rakkio.test/webhooks/discord',
+  backendUrl: 'https://api.tidewell.test/webhooks/discord',
 }
 const payload = {
   application_id: config.applicationId,
@@ -21,7 +21,7 @@ const payload = {
 
 function request(body: string, timestamp = Math.floor(Date.now() / 1000).toString()) {
   const signature = sign(null, Buffer.from(timestamp + body), privateKey).toString('hex')
-  return new Request('https://rakkio.test/api/discord', {
+  return new Request('https://tidewell.test/api/discord', {
     method: 'POST',
     headers: { 'x-signature-timestamp': timestamp, 'x-signature-ed25519': signature },
     body,
@@ -57,7 +57,9 @@ describe('Discord fast acknowledgement', () => {
     expect(fetcher).toHaveBeenCalledTimes(1)
     expect(fetcher.mock.calls[0]?.[0]).toBe(config.backendUrl)
     expect(Buffer.from(fetcher.mock.calls[0]?.[1]?.body as Uint8Array).toString()).toBe(raw)
-    expect(fetcher.mock.calls[0]?.[1]?.headers).toMatchObject({ 'x-rakkio-discord-deferred': '1' })
+    expect(fetcher.mock.calls[0]?.[1]?.headers).toMatchObject({
+      'x-tidewell-discord-deferred': '1',
+    })
     finish?.(new Response(null, { status: 204 }))
     await Promise.all(work)
   })
@@ -318,7 +320,7 @@ describe('Discord fast acknowledgement', () => {
           status: 429,
           headers: {
             'retry-after': '1',
-            'x-rakkio-discord-provider-rate-limit': '1',
+            'x-tidewell-discord-provider-rate-limit': '1',
           },
         }),
       )
@@ -342,7 +344,7 @@ describe('Discord fast acknowledgement', () => {
 
   it('does not retry or send another provider message before a long or unknown cooldown', async () => {
     for (const delay of [null, '60', '-1', 'NaN']) {
-      const headers: Record<string, string> = { 'x-rakkio-discord-provider-rate-limit': '1' }
+      const headers: Record<string, string> = { 'x-tidewell-discord-provider-rate-limit': '1' }
       if (delay !== null) headers['retry-after'] = delay
       const fetcher = vi
         .fn<typeof fetch>()
@@ -367,7 +369,7 @@ describe('Discord fast acknowledgement', () => {
         status: 429,
         headers: {
           'retry-after': '3',
-          'x-rakkio-discord-provider-rate-limit': '1',
+          'x-tidewell-discord-provider-rate-limit': '1',
         },
       })
     const fetcher = vi
@@ -424,7 +426,7 @@ describe('Discord fast acknowledgement', () => {
       `https://discord.com/api/v10/webhooks/${config.applicationId}/${payload.token}/messages/@original`,
     )
     expect(update?.[1]?.headers).toMatchObject({
-      'User-Agent': 'DiscordBot (https://github.com/danarrigo/rakkio, 0.1.0)',
+      'User-Agent': 'DiscordBot (https://github.com/danarrigo/tidewell, 0.1.0)',
     })
     const message = JSON.parse(String(update?.[1]?.body))
     expect(message.content).toContain('may already have succeeded')
@@ -434,16 +436,17 @@ describe('Discord fast acknowledgement', () => {
   it('fails closed when disabled, misconfigured, or called with another method', async () => {
     const defer = vi.fn()
     for (const backendUrl of [
-      'http://api.rakkio.test/webhooks/discord',
-      'https://api.rakkio.test/other',
-      'https://user:secret@api.rakkio.test/webhooks/discord',
+      'http://api.tidewell.test/webhooks/discord',
+      'https://api.tidewell.test/other',
+      'https://user:secret@api.tidewell.test/webhooks/discord',
     ]) {
       expect((await receiveDiscord(request('{}'), { ...config, backendUrl }, defer)).status).toBe(
         503,
       )
     }
     expect(
-      (await receiveDiscord(new Request('https://rakkio.test/api/discord'), config, defer)).status,
+      (await receiveDiscord(new Request('https://tidewell.test/api/discord'), config, defer))
+        .status,
     ).toBe(405)
     expect(defer).not.toHaveBeenCalled()
   })
@@ -451,7 +454,7 @@ describe('Discord fast acknowledgement', () => {
 
 it('keeps Redocly’s callable minimatch interface while using the patched named API', () => {
   const require = createRequire(import.meta.url)
-  const legacy = require('@rakkio/minimatch-compat')
+  const legacy = require('@tidewell/minimatch-compat')
   expect(typeof legacy).toBe('function')
   expect(legacy('example.com/path', '*.com/**')).toBe(true)
   expect(new legacy.Minimatch('*.com').match('example.com')).toBe(true)

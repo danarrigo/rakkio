@@ -6,16 +6,16 @@ Code being present does not mean an installation has enabled or verified Discord
 
 ## Hosted versus self-hosted
 
-- **rakkio.com:** one official application, operated by the hosted service. Each person separately installs the Discord app and links their own existing rakkio account.
+- **tidewell.example:** one official application, operated by the hosted service. Each person separately installs the Discord app and links their own existing Tidewell account.
 - **Self-hosting:** create a separate Discord application for that installation and supply its own credentials. The official hosted app does not connect to arbitrary third-party servers.
 - Source, migrations, commands and setup instructions are public under AGPL-3.0. Credentials, account links and task data are not public. No production credentials belong in GitHub, client bundles, screenshots, issue reports or chat.
 
 ## User flow
 
 1. Open **Settings > Discord**, check the command timezone and accept the separate data-sharing notice.
-2. **Connect Discord** opens Discord's identity authorization. Return in the same browser while the initiating rakkio account is still signed in. Only `identify` is requested; not email, guilds or chat access. Access and refresh tokens are discarded after identity lookup.
+2. **Connect Discord** opens Discord's identity authorization. Return in the same browser while the initiating Tidewell account is still signed in. Only `identify` is requested; not email, guilds or chat access. Access and refresh tokens are discarded after identity lookup.
 3. Use **Install Discord app** and choose **Add to my apps**. Installation enables `applications.commands`, not server administration or the `bot` scope. Linking and installation are separate steps.
-4. Choose rakkio's commands in Discord's command picker:
+4. Choose Tidewell's commands in Discord's command picker:
    - `/add title:Finish report due:tomorrow`: create one unfinished, projectless Inbox task. `due` is optional and accepts `today`, `tomorrow`, or `YYYY-MM-DD`. A date becomes **23:59 in the linked command timezone**, not a Calendar work block. Titles are literal: `#project`, labels, priorities and natural-language capture syntax inside the title are not parsed.
    - `/today`: a daily agenda in the linked timezone: up to 10 selected calendar events and 25 unfinished focus, due, overdue or scheduled-start-today tasks. Events show only titles and start/end times (or All day), never descriptions, locations or attendees. This reads the same locally stored native/Google calendar data as the web app; it does not call Google or request additional provider scopes. Hidden calendars are excluded. This is a bounded summary, not the entire calendar or workspace.
    - `/done`: privately select one of up to 25 unfinished tasks, due tasks first. The menu expires after 15 minutes. Completion uses the version shown; changed/deleted tasks require a fresh selection. Recurring successors and saved forward defaults follow the normal task completion rules.
@@ -26,7 +26,7 @@ An already-open web workspace may need a refresh to show Discord changes; save a
 
 Responses are ephemeral/private to the invoking user, including when invoked in a server, but are still processed by Discord and transiently by the hosted relay. Explicitly requested task fields synchronized with Google Tasks or Calendar and calendar event titles/times can be included only under the corresponding sharing notice. Timed events use strict overlap with the linked local day, including overnight/multi-day spans; an event ending exactly at midnight is not shown the next day. Canonical date-only all-day events preserve their UTC-midnight date range with an exclusive end, without a timezone date shift. Recurring series appear at most once per day, preserve their event-zone wall time across DST, skip nonexistent month/leap dates and honor the final occurrence boundary. Legacy invalid event timezones use the linked timezone. Each series examines at most nine nearby periods, never its entire lifetime. Event/task titles are shortened to keep the combined message within 2,000 UTF-16 units and 8 KiB; overflow directs you to the web app. Descriptions, notes and attachments are not sent. Task titles are rendered as literal text, and automatic mentions are disabled.
 
-A rakkio account can have one Discord identity, and a Discord identity can belong to only one rakkio account per installation. Disconnect before changing either account or the command timezone. Delayed events from before a new connection are rejected rather than executed against the newly linked account.
+A Tidewell account can have one Discord identity, and a Discord identity can belong to only one Tidewell account per installation. Disconnect before changing either account or the command timezone. Delayed events from before a new connection are rejected rather than executed against the newly linked account.
 
 ## Operator setup
 
@@ -44,10 +44,10 @@ A bot token is **not required** for this command-only integration. Do not add `V
 
 ### Discord Developer Portal
 
-1. [Create an application](https://discord.com/developers/applications?new_application=true). For the hosted service, name it **rakkio**; self-hosters should identify their own installation clearly.
+1. [Create an application](https://discord.com/developers/applications?new_application=true). For the hosted service, name it **Tidewell**; self-hosters should identify their own installation clearly.
 2. **General Information:** copy Application ID and Public Key. These identify the same application on the relay and API.
 3. **OAuth2:** obtain its Client Secret privately and register the exact redirect URI:
-   - Hosted: `https://api.rakkio.com/api/v1/auth/discord/callback`.
+   - Hosted: `https://api.tidewell.example/api/v1/auth/discord/callback`.
    - Same-origin self-host: `https://YOUR_HOST/api/v1/auth/discord/callback`.
 4. **Installation:** enable **User Install**. This version registers user-install commands only; Guild Install is not needed. Set **Discord Provided Link** and the User Install default scope `applications.commands`.
 5. Leave privileged Gateway intents disabled. No server administrator, member-list or message-content permissions are needed.
@@ -60,13 +60,13 @@ For a hosted feature, obtain deployment approval **before** applying production 
 For the current Vercel/Render arrangement:
 
 - Set the four API values on the API service.
-- On the Vercel web project, set only `DISCORD_APPLICATION_ID`, `DISCORD_PUBLIC_KEY` and `DISCORD_BACKEND_URL=https://api.rakkio.com/webhooks/discord`.
-- Discord's Interactions Endpoint URL is `https://rakkio.com/api/discord`.
+- On the Vercel web project, set only `DISCORD_APPLICATION_ID`, `DISCORD_PUBLIC_KEY` and `DISCORD_BACKEND_URL=https://api.tidewell.example/webhooks/discord`.
+- Discord's Interactions Endpoint URL is `https://tidewell.example/api/discord`.
 - The supplied Node function verifies the original raw-body signature, timestamp and application, then returns a private deferred response. Backend work continues through `waitUntil`, bounded by the configured 120-second function duration.
 - The relay forwards the original signed bytes. The API independently verifies them again, looks up the actual invoking Discord identity, applies the account's normal limits and executes the command.
 - The API returns the bounded reply data after the transaction commits. The relay edits the original private Discord response from Vercel; Render makes no outbound Discord request for commands. The relay transiently processes the requested task reply, but has no database access, OAuth client secret or bot token. Forwarding retries reuse the exact interaction ID and bytes. Task changes and successful response receipts commit atomically, preventing duplicate creation/completion. Delivery retries edit the same original message without calling the task operation again.
 - Backend reply JSON is bounded to 8 KiB, content to 2,000 UTF-16 units, and only supported content/components are forwarded. Mentions are independently disabled by the relay. Older APIs returning 204 remain supported during rollout; direct self-hosted response envelopes are unchanged.
-- Failures are not turned into invented success. An uncertain delivery tells the user to inspect rakkio before submitting another command.
+- Failures are not turned into invented success. An uncertain delivery tells the user to inspect Tidewell before submitting another command.
 
 Discord requires an initial response within **three seconds** and permits interaction follow-ups for 15 minutes. The relay is designed to acknowledge without waiting for Render to wake; serverless cold starts, provider outages, quotas and networking can still cause failures. `waitUntil` is bounded background execution, **not a durable queue**. This is not an always-on or free-tier uptime guarantee.
 
@@ -88,7 +88,7 @@ python3 scripts/discord/register_commands.py --application-id YOUR_PUBLIC_APPLIC
 
 The script states the target and requires typing `REGISTER YOUR_PUBLIC_APPLICATION_ID` before sending requests. It then prompts for the **OAuth Client Secret** with hidden input. It obtains a short-lived `applications.commands.update` client-credentials token and registers only the three commands. It does not save or print credentials and refuses redirects.
 
-**This replaces that application's complete global command list.** Do not run it against another bot. It is an operator-requested provider write, not a CI step; CI runs only offline safety tests. Registration does not install the app or link any rakkio account. Discord command availability and installation permissions are controlled by Discord.
+**This replaces that application's complete global command list.** Do not run it against another bot. It is an operator-requested provider write, not a CI step; CI runs only offline safety tests. Registration does not install the app or link any Tidewell account. Discord command availability and installation permissions are controlled by Discord.
 
 ## Safety and capacity
 
@@ -108,7 +108,7 @@ OAuth token exchange uses [HTTP Basic client authentication supported by Discord
 
 A provider 429 during linking returns `integration_rate_limited` with HTTP 429, a safe cooldown hint when available, and a `Retry-After` header. The private warning records only the static stage, allowlisted scope and validated cooldown. Numeric or HTTP-date `Retry-After` and JSON `retry_after` are supported; the later hint is rounded up, never shortened. Invalid or over-one-day hints remain unknown. HTML, oversized or interrupted 429 bodies do not hide a known rate limit. There are no automatic token-exchange retries, especially after an ambiguous network failure. Wait for the indicated cooldown, then start a **fresh** connection from Settings: the previous owner/browser-bound attempt is already consumed. Never refresh/replay the callback. A shared-host restriction can still require a hosting/provider decision; do not rotate valid credentials or disable PKCE to address a 429.
 
-Command replies are sent by the Vercel relay, avoiding dependency on Render's outbound Discord delivery. This does not guarantee exemption from application, resource or provider limits. Safe Vercel warnings identify rejected/unavailable delivery or a 429 with allowlisted scope and validated cooldown; never share tokens, task content or full webhook URLs. If a committed command cannot be delivered, check rakkio before submitting a new command.
+Command replies are sent by the Vercel relay, avoiding dependency on Render's outbound Discord delivery. This does not guarantee exemption from application, resource or provider limits. Safe Vercel warnings identify rejected/unavailable delivery or a 429 with allowlisted scope and validated cooldown; never share tokens, task content or full webhook URLs. If a committed command cannot be delivered, check Tidewell before submitting a new command.
 
 The relay retries a provider 429 only after a known cooldown within its total five-second wait budget. Numeric/HTTP-date headers and JSON hints are supported, conservatively selecting and rounding up the later delay. Long/unknown cooldowns stop without an early fallback PATCH. Delivery never repeats the task operation; signed backend retries still use transactional receipts. Two 40-second backend attempts, two 10-second delivery attempts, one 10-second uncertain notice and at most five seconds of waits leave room for the initial one-second reader within the 120-second function budget. Invalid/over-limit backend messages produce only the private uncertain notice; 401/403/404 delivery failures stop instead of hammering an invalid token. Legacy backend provider-limit headers are honored during rolling deployment. This remains best-effort delivery, not a durable queue.
 
@@ -122,7 +122,7 @@ These tests do **not** prove a real Discord OAuth grant, account installation, c
 
 1. Verify the endpoint's PING in Discord.
 2. Complete a real account link and user installation.
-3. Run `/add`, check the same task in rakkio, run `/today`, then complete it with `/done`.
+3. Run `/add`, check the same task in Tidewell, run `/today`, then complete it with `/done`.
 4. Change a task in the web app after opening `/done`; the stale selection must not overwrite it.
 5. Verify private replies in the intended Discord contexts; no public task messages or unintended mentions.
 6. Disconnect and verify commands no longer access the workspace.

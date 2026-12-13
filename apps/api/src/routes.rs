@@ -213,8 +213,7 @@ pub async fn logout(
     tag = "system"
 )]
 pub async fn record_reminder_delivery(CurrentUser(_user_id): CurrentUser) -> StatusCode {
-    metrics::counter!("prosepect_notification_deliveries_total", "channel" => "in_app")
-        .increment(1);
+    metrics::counter!("tidewell_notification_deliveries_total", "channel" => "in_app").increment(1);
     StatusCode::NO_CONTENT
 }
 
@@ -564,7 +563,7 @@ pub async fn google_auth_callback(
 }
 
 /// Where the Android app listens for the result of a browser sign-in.
-const MOBILE_REDIRECT: &str = "rakkio://auth";
+const MOBILE_REDIRECT: &str = "tidewell://auth";
 
 #[utoipa::path(
     post,

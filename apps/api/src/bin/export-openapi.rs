@@ -1,4 +1,4 @@
-use prosepect_api::app::ApiDoc;
+use tidewell_api::app::ApiDoc;
 use utoipa::OpenApi;
 
 fn main() -> anyhow::Result<()> {

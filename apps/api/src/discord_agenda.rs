@@ -68,10 +68,10 @@ pub(crate) fn render(
             text.push('\n');
         }
         if events.more {
-            text.push_str("More events in rakkio.\n");
+            text.push_str("More events in tidewell.\n");
         }
     } else {
-        text.push_str("Events are not shared yet. Review the updated Discord sharing notice in rakkio Settings.\n");
+        text.push_str("Events are not shared yet. Review the updated Discord sharing notice in Tidewell Settings.\n");
     }
     text.push_str("\nTasks\n");
     if task_titles.is_empty() {
@@ -83,7 +83,7 @@ pub(crate) fn render(
             plain_title(title, if sharing_events { 30 } else { 60 })
         ));
     }
-    text.push_str("Use /done to complete a task. Open rakkio for the full plan.");
+    text.push_str("Use /done to complete a task. Open Tidewell for the full plan.");
     message(text)
 }
 

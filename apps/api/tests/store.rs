@@ -1,5 +1,6 @@
 use chrono::{Duration, NaiveDate, TimeZone, Utc};
-use prosepect_api::{
+use sqlx::PgPool;
+use tidewell_api::{
     error::AppError,
     google_auth::{GoogleLoginResult, GoogleLoginStart},
     models::{
@@ -12,7 +13,6 @@ use prosepect_api::{
     },
     store::Store,
 };
-use sqlx::PgPool;
 use uuid::Uuid;
 
 #[sqlx::test(migrations = "../../migrations")]
@@ -431,7 +431,7 @@ async fn daily_review_carries_unfinished_focus_forward(pool: PgPool) -> anyhow::
 
     assert!(matches!(
         completed.status,
-        prosepect_api::models::DailyReviewStatus::Completed
+        tidewell_api::models::DailyReviewStatus::Completed
     ));
     assert_eq!(
         store.daily_plan(user_id, today).await?.focus_tasks[0].id,
@@ -1305,7 +1305,7 @@ fn task_request(project_id: Uuid, title: &str) -> CreateTaskRequest {
     }
 }
 
-fn update_request(task: &prosepect_api::models::Task, status: TaskStatus) -> UpdateTaskRequest {
+fn update_request(task: &tidewell_api::models::Task, status: TaskStatus) -> UpdateTaskRequest {
     UpdateTaskRequest {
         project_id: task.project_id,
         parent_task_id: task.parent_task_id,

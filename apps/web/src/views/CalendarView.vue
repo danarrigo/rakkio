@@ -618,7 +618,7 @@ async function moveEvent(event: CalendarEvent, date: Date) {
 }
 
 function dropEvent(date: Date, event: DragEvent) {
-  const eventId = event.dataTransfer?.getData('text/prosepect-event')
+  const eventId = event.dataTransfer?.getData('text/tidewell-event')
   const calendarEvent = store.events.find((candidate) => candidate.id === eventId)
   if (calendarEvent) void moveEvent(calendarEvent, date)
 }
@@ -1530,7 +1530,7 @@ function monthDays(cursor: Date) {
             <option disabled value="">Choose a calendar</option>
             <option v-for="calendar in store.calendars" :key="calendar.id" :value="calendar.id">
               {{ calendar.name }} ·
-              {{ calendar.source === 'google' ? 'Google Calendar' : 'rakkio only' }}
+              {{ calendar.source === 'google' ? 'Google Calendar' : 'Tidewell only' }}
             </option>
           </select>
         </label>
@@ -1763,7 +1763,7 @@ function monthDays(cursor: Date) {
                 class="block cursor-grab truncate rounded px-1 text-[10px] leading-4 text-slate-700 dark:text-slate-200"
                 :style="{ borderLeft: `2px solid ${calendarFor(event)?.color ?? '#64748b'}` }"
                 draggable="true"
-                @dragstart="$event.dataTransfer?.setData('text/prosepect-event', event.id)"
+                @dragstart="$event.dataTransfer?.setData('text/tidewell-event', event.id)"
               >
                 {{ eventTime(event) }} {{ event.title }}
               </span>
@@ -1859,7 +1859,7 @@ function monthDays(cursor: Date) {
             :style="{ borderColor: calendarFor(event)?.color }"
             type="button"
             draggable="true"
-            @dragstart="$event.dataTransfer?.setData('text/prosepect-event', event.id)"
+            @dragstart="$event.dataTransfer?.setData('text/tidewell-event', event.id)"
             @click="openEventEditor(event)"
           >
             <span class="block truncate text-[10px] text-slate-400">{{ eventTime(event) }}</span>

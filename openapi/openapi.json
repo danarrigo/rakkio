@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "rakkio API",
-    "description": "Personal productivity API for rakkio",
+    "title": "Tidewell API",
+    "description": "Personal productivity API for Tidewell",
     "license": {
       "name": "AGPL-3.0-only",
       "identifier": "AGPL-3.0-only"
@@ -9644,7 +9644,7 @@
           "ask",
           "latest",
           "google",
-          "prosepect"
+          "tidewell"
         ]
       },
       "Synchronization": {
@@ -9812,7 +9812,7 @@
         "type": "string",
         "enum": [
           "google",
-          "prosepect"
+          "tidewell"
         ]
       },
       "TaskDeleteUndo": {
@@ -10490,13 +10490,13 @@
       "development_user": {
         "type": "apiKey",
         "in": "header",
-        "name": "x-prosepect-user-id",
+        "name": "x-tidewell-user-id",
         "description": "Development-only user identifier."
       },
       "session_cookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "prosepect_session",
+        "name": "tidewell_session",
         "description": "Secure HTTP-only user session cookie."
       }
     }

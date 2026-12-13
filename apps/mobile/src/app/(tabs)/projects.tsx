@@ -51,7 +51,7 @@ export default function ProjectsScreen() {
           ) : (
             <EmptyState
               title="No projects yet"
-              body="Group tasks and notes around an outcome. Create one on rakkio.com for now."
+              body="Group tasks and notes around an outcome. Create one on tidewell.example for now."
             />
           )
         }

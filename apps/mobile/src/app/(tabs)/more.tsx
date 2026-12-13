@@ -23,9 +23,9 @@ export default function MoreScreen() {
     (task) => task.status !== 'completed' && !task.project_id && !task.parent_task_id,
   ).length
   const user = session.data?.user
-  const web = (path: string) => void WebBrowser.openBrowserAsync(`https://rakkio.com${path}`)
+  const web = (path: string) => void WebBrowser.openBrowserAsync(`https://tidewell.example${path}`)
   const confirmSignOut = () =>
-    Alert.alert('Sign out of rakkio?', 'Your data stays in your account.', [
+    Alert.alert('Sign out of Tidewell?', 'Your data stays in your account.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', style: 'destructive', onPress: () => void signOut() },
     ])
@@ -46,7 +46,7 @@ export default function MoreScreen() {
         />
         <ListRow icon="search" title="Search" onPress={() => router.push('/search')} />
 
-        <SectionLabel>On rakkio.com</SectionLabel>
+        <SectionLabel>On tidewell.example</SectionLabel>
         <ListRow
           icon="group"
           title="Groups"
@@ -84,7 +84,7 @@ export default function MoreScreen() {
         <ListRow icon="shield" title="Privacy Policy" external onPress={() => web('/privacy')} />
 
         <Text style={[type.support, styles.version, { color: colors.onSurfaceVariant }]}>
-          rakkio {Constants.expoConfig?.version} · open source under AGPL-3.0
+          Tidewell {Constants.expoConfig?.version} · open source under AGPL-3.0
         </Text>
       </ScrollView>
     </View>

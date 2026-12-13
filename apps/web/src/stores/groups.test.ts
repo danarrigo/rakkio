@@ -153,7 +153,7 @@ describe('groups store', () => {
     expect(store.pendingCredential).toBe(credential)
     await vi.advanceTimersByTimeAsync(15 * 60 * 1000)
     expect(store.pendingCredential).toBeNull()
-    expect(sessionStorage.getItem('rakkio.pending-group-invite')).toBeNull()
+    expect(sessionStorage.getItem('tidewell.pending-group-invite')).toBeNull()
     store.rememberInvitation(credential)
     useWorkspaceStore().user = null
     expect(store.pendingCredential).toBeNull()

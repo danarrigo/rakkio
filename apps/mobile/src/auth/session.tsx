@@ -22,15 +22,15 @@ import {
   usesDevelopmentUser,
 } from '@/api/client'
 
-const TOKEN_KEY = 'rakkio.session'
-const REDIRECT = 'rakkio://auth'
+const TOKEN_KEY = 'tidewell.session'
+const REDIRECT = 'tidewell://auth'
 // Must match the versions the API currently requires (apps/api/src/routes.rs).
 const TERMS_VERSION = '2026-10-04'
 const PRIVACY_VERSION = '2026-11-04-groups'
 
 const SIGN_IN_ERRORS: Record<string, string> = {
-  invite_required: 'rakkio is invite-only right now, and this Google account has no invite.',
-  capacity_reached: 'rakkio has reached its account limit for now. Try again later.',
+  invite_required: 'Tidewell is invite-only right now, and this Google account has no invite.',
+  capacity_reached: 'Tidewell has reached its account limit for now. Try again later.',
   legal_acceptance_required: 'Accept the Terms and Privacy Policy to sign in.',
 }
 
@@ -103,7 +103,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setState('signed-in')
       return null
     } catch (cause) {
-      return cause instanceof ApiError ? cause.message : "Couldn't reach rakkio. Try again."
+      return cause instanceof ApiError ? cause.message : "Couldn't reach Tidewell. Try again."
     }
   }, [])
 

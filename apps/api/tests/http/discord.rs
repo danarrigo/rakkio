@@ -3,8 +3,8 @@ use aws_lc_rs::{
     rand::SystemRandom,
     signature::{Ed25519KeyPair, KeyPair},
 };
-use prosepect_api::discord::DiscordConfig;
 use serde_json::{Value, json};
+use tidewell_api::discord::DiscordConfig;
 use uuid::Uuid;
 
 fn hex(bytes: &[u8]) -> String {
@@ -75,7 +75,7 @@ async fn send_transport(
                 .header("x-signature-ed25519", hex(key.sign(&signed).as_ref()))
                 .header("content-type", "application/json")
                 .header(
-                    "x-rakkio-discord-deferred",
+                    "x-tidewell-discord-deferred",
                     if deferred { "1" } else { "0" },
                 )
                 .body(Body::from(raw))?,
@@ -134,8 +134,8 @@ async fn today_events_require_explicit_current_consent_and_stay_owner_scoped(
     assert!(!old.to_string().contains("meeting"));
     let accepted=router.clone().oneshot(Request::builder().method("POST")
         .uri("/api/v1/integrations/discord/consent")
-        .header("x-prosepect-user-id",DEVELOPMENT_USER_ID.to_string()).header("content-type","application/json")
-        .body(Body::from(json!({"expected_id":connection,"consent_version":prosepect_api::discord::CONSENT_VERSION,"share_calendar_events":true}).to_string()))?).await?;
+        .header("x-tidewell-user-id",DEVELOPMENT_USER_ID.to_string()).header("content-type","application/json")
+        .body(Body::from(json!({"expected_id":connection,"consent_version":tidewell_api::discord::CONSENT_VERSION,"share_calendar_events":true}).to_string()))?).await?;
     assert_eq!(accepted.status(), StatusCode::OK);
     let (_, agenda) = send(
         &router,
@@ -194,19 +194,19 @@ async fn consent_updates_are_owner_connection_and_notice_bound(pool: PgPool) -> 
     for (path, body) in [
         (
             "/api/v1/integrations/discord/connect",
-            json!({"timezone":"UTC","consent_version":prosepect_api::discord::CONSENT_VERSION}),
+            json!({"timezone":"UTC","consent_version":tidewell_api::discord::CONSENT_VERSION}),
         ),
         (
             "/api/v1/integrations/discord/consent",
-            json!({"expected_id":connection,"consent_version":prosepect_api::discord::CONSENT_VERSION}),
+            json!({"expected_id":connection,"consent_version":tidewell_api::discord::CONSENT_VERSION}),
         ),
         (
             "/api/v1/integrations/discord/connect",
-            json!({"timezone":"UTC","consent_version":prosepect_api::discord::CONSENT_VERSION,"share_calendar_events":false}),
+            json!({"timezone":"UTC","consent_version":tidewell_api::discord::CONSENT_VERSION,"share_calendar_events":false}),
         ),
         (
             "/api/v1/integrations/discord/consent",
-            json!({"expected_id":connection,"consent_version":prosepect_api::discord::CONSENT_VERSION,"share_calendar_events":false}),
+            json!({"expected_id":connection,"consent_version":tidewell_api::discord::CONSENT_VERSION,"share_calendar_events":false}),
         ),
     ] {
         let response = router
@@ -215,7 +215,7 @@ async fn consent_updates_are_owner_connection_and_notice_bound(pool: PgPool) -> 
                 Request::builder()
                     .method("POST")
                     .uri(path)
-                    .header("x-prosepect-user-id", DEVELOPMENT_USER_ID.to_string())
+                    .header("x-tidewell-user-id", DEVELOPMENT_USER_ID.to_string())
                     .header("content-type", "application/json")
                     .body(Body::from(body.to_string()))?,
             )
@@ -226,13 +226,13 @@ async fn consent_updates_are_owner_connection_and_notice_bound(pool: PgPool) -> 
         (
             other,
             connection,
-            prosepect_api::discord::CONSENT_VERSION,
+            tidewell_api::discord::CONSENT_VERSION,
             StatusCode::CONFLICT,
         ),
         (
             DEVELOPMENT_USER_ID,
             Uuid::now_v7(),
-            prosepect_api::discord::CONSENT_VERSION,
+            tidewell_api::discord::CONSENT_VERSION,
             StatusCode::CONFLICT,
         ),
         (
@@ -248,7 +248,7 @@ async fn consent_updates_are_owner_connection_and_notice_bound(pool: PgPool) -> 
                 Request::builder()
                     .method("POST")
                     .uri("/api/v1/integrations/discord/consent")
-                    .header("x-prosepect-user-id", user.to_string())
+                    .header("x-tidewell-user-id", user.to_string())
                     .header("content-type", "application/json")
                     .body(Body::from(
                         json!({"expected_id":id,"consent_version":notice,"share_calendar_events":true}).to_string(),
@@ -341,7 +341,7 @@ async fn signed_capture_is_private_literal_owner_bound_and_idempotent(
     assert!(tasks[0].scheduled_start.is_none());
     assert_eq!(
         tasks[0].priority,
-        prosepect_api::models::TaskPriority::Medium
+        tidewell_api::models::TaskPriority::Medium
     );
     let correct:bool=sqlx::query_scalar("SELECT (due_at AT TIME ZONE 'Asia/Jakarta')::time=TIME '23:59:00' AND (due_at AT TIME ZONE 'Asia/Jakarta')::date=(NOW() AT TIME ZONE 'Asia/Jakarta')::date+1 FROM tasks WHERE id=$1")
         .bind(tasks[0].id).fetch_one(&pool).await?;
@@ -444,7 +444,7 @@ async fn today_and_completion_never_cross_accounts_or_rebase_stale_versions(
             .await?
             .items[0]
             .status,
-        prosepect_api::models::TaskStatus::Todo
+        tidewell_api::models::TaskStatus::Todo
     );
     let (_, fresh) = send(
         &router,
@@ -471,7 +471,7 @@ async fn today_and_completion_never_cross_accounts_or_rebase_stale_versions(
             .await?
             .items[0]
             .status,
-        prosepect_api::models::TaskStatus::Completed
+        tidewell_api::models::TaskStatus::Completed
     );
     store
         .disconnect_discord(DEVELOPMENT_USER_ID, owner_link)
@@ -490,7 +490,7 @@ async fn today_and_completion_never_cross_accounts_or_rebase_stale_versions(
     );
     assert_eq!(
         store.list_tasks(other, None, None, 100).await?.items[0].status,
-        prosepect_api::models::TaskStatus::Todo
+        tidewell_api::models::TaskStatus::Todo
     );
     Ok(())
 }
@@ -606,7 +606,7 @@ async fn deferred_quota_rejection_is_private_durable_and_never_resurrected_on_re
 async fn concurrent_delivery_and_recurring_completion_keep_normal_task_semantics(
     pool: PgPool,
 ) -> anyhow::Result<()> {
-    use prosepect_api::{
+    use tidewell_api::{
         models::{CreateTaskRequest, TaskStatus},
         task_recurrence::RecurrenceEditScope,
     };
@@ -695,7 +695,7 @@ async fn concurrent_delivery_and_recurring_completion_keep_normal_task_semantics
 }
 
 #[sqlx::test(migrations = "../../migrations")]
-async fn delayed_command_cannot_move_to_a_newly_linked_rakkio_account(
+async fn delayed_command_cannot_move_to_a_newly_linked_tidewell_account(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let (router, store, key, other) = fixture(&pool).await?;
@@ -800,11 +800,11 @@ async fn linking_requires_csrf_explicit_consent_browser_and_current_owner(
         redirect_uri: "http://localhost:3000/api/v1/auth/discord/callback".into(),
     });
     let router = app::build(&config, store.clone())?;
-    let cookie = format!("prosepect_session={}", session.token);
-    let body = json!({"timezone":"Asia/Jakarta","consent_version":prosepect_api::discord::CONSENT_VERSION,"share_calendar_events":true}).to_string();
+    let cookie = format!("tidewell_session={}", session.token);
+    let body = json!({"timezone":"Asia/Jakarta","consent_version":tidewell_api::discord::CONSENT_VERSION,"share_calendar_events":true}).to_string();
     let consent_without_csrf=router.clone().oneshot(Request::builder().method("POST")
         .uri("/api/v1/integrations/discord/consent").header(header::COOKIE,&cookie).header(header::CONTENT_TYPE,"application/json")
-        .body(Body::from(json!({"expected_id":Uuid::now_v7(),"consent_version":prosepect_api::discord::CONSENT_VERSION,"share_calendar_events":true}).to_string()))?).await?;
+        .body(Body::from(json!({"expected_id":Uuid::now_v7(),"consent_version":tidewell_api::discord::CONSENT_VERSION,"share_calendar_events":true}).to_string()))?).await?;
     assert_eq!(consent_without_csrf.status(), StatusCode::FORBIDDEN);
     let rejected = router
         .clone()
@@ -866,7 +866,7 @@ async fn linking_requires_csrf_explicit_consent_browser_and_current_owner(
                 .uri(&callback)
                 .header(
                     header::COOKIE,
-                    format!("prosepect_session={}; {browser}", other_session.token),
+                    format!("tidewell_session={}; {browser}", other_session.token),
                 )
                 .body(Body::empty())?,
         )

@@ -201,8 +201,9 @@ onBeforeUnmount(() => {
   >
     <h2 id="google-tasks-heading" class="text-sm font-semibold">Google Tasks</h2>
     <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-      Sync titles, deadline dates, and completion both ways. Precise deadline times stay in rakkio;
-      scheduled work blocks still use Calendar. Deleting in either app keeps the other copy.
+      Sync titles, deadline dates, and completion both ways. Precise deadline times stay in
+      Tidewell; scheduled work blocks still use Calendar. Deleting in either app keeps the other
+      copy.
     </p>
     <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
       Google Tasks is optional. We use its data only for sync, not advertising or AI training.
@@ -252,7 +253,7 @@ onBeforeUnmount(() => {
             class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium disabled:opacity-50 dark:border-slate-700"
             @click="createList"
           >
-            Create rakkio list
+            Create Tidewell list
           </button>
         </div>
         <p class="text-sm text-slate-500 dark:text-slate-400">
@@ -312,7 +313,7 @@ onBeforeUnmount(() => {
       <h3 class="text-sm font-semibold">Unconfirmed task creation</h3>
       <p class="max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
         Google may already have created these tasks. Check again to find their existing copies
-        without creating duplicates. Or leave them unlinked to stop syncing them. Keep the rakkio
+        without creating duplicates. Or leave them unlinked to stop syncing them. Keep the Tidewell
         reference in Google task notes so existing copies can still be recognized.
       </p>
       <button
@@ -355,7 +356,7 @@ onBeforeUnmount(() => {
         <h4 class="break-words text-sm font-semibold">{{ conflict.local.title }}</h4>
         <dl class="mt-3 grid min-w-0 gap-3 text-sm sm:grid-cols-2">
           <div class="min-w-0">
-            <dt class="font-medium">rakkio</dt>
+            <dt class="font-medium">Tidewell</dt>
             <dd class="mt-1 break-words">{{ conflict.local.title }}</dd>
             <dd>Deadline date: {{ conflict.local.date ?? 'None' }}</dd>
             <dd>{{ conflict.local.completed ? 'Completed' : 'Not completed' }}</dd>
@@ -372,9 +373,9 @@ onBeforeUnmount(() => {
             type="button"
             class="secondary-button"
             :disabled="busy || !status.authorized || queuedChoices.has(conflict.id)"
-            @click="resolveConflict(conflict, 'prosepect')"
+            @click="resolveConflict(conflict, 'tidewell')"
           >
-            Keep rakkio edits
+            Keep Tidewell edits
           </button>
           <button
             type="button"

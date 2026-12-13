@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
           >
           <br />
           <a
-            href="https://github.com/danarrigo/rakkio/actions"
+            href="https://github.com/danarrigo/tidewell/actions"
             target="_blank"
             rel="noopener noreferrer"
             >Open workflow runs ↗</a

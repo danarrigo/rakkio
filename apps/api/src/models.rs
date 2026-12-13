@@ -621,7 +621,7 @@ pub enum SyncConflictPolicy {
     Ask,
     Latest,
     Google,
-    Prosepect,
+    Tidewell,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema, FromRow)]

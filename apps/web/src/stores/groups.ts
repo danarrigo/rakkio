@@ -26,7 +26,7 @@ export const useGroupsStore = defineStore('groups', () => {
     pendingCredential.value = null
     clearTimeout(invitationTimeout)
     try {
-      sessionStorage.removeItem('rakkio.pending-group-invite')
+      sessionStorage.removeItem('tidewell.pending-group-invite')
     } catch {
       /* Storage may be disabled. */
     }
@@ -40,7 +40,10 @@ export const useGroupsStore = defineStore('groups', () => {
       return false
     pendingCredential.value = credential
     try {
-      sessionStorage.setItem('rakkio.pending-group-invite', JSON.stringify({ credential, expires }))
+      sessionStorage.setItem(
+        'tidewell.pending-group-invite',
+        JSON.stringify({ credential, expires }),
+      )
     } catch {
       /* Keep only in memory if storage is disabled. */
     }
@@ -49,7 +52,7 @@ export const useGroupsStore = defineStore('groups', () => {
     return true
   }
   try {
-    const saved = JSON.parse(sessionStorage.getItem('rakkio.pending-group-invite') || 'null')
+    const saved = JSON.parse(sessionStorage.getItem('tidewell.pending-group-invite') || 'null')
     if (
       !saved ||
       typeof saved.credential !== 'string' ||

@@ -41,7 +41,7 @@ pub fn reconcile(
 #[serde(rename_all = "snake_case")]
 pub enum TaskConflictChoice {
     Google,
-    Prosepect,
+    Tidewell,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -64,7 +64,7 @@ pub fn resolve_conflicting_fields(
 ) -> TaskFields {
     let preferred = match choice {
         TaskConflictChoice::Google => remote,
-        TaskConflictChoice::Prosepect => local,
+        TaskConflictChoice::Tidewell => local,
     };
     TaskFields {
         title: merge(&baseline.title, &local.title, &remote.title)
@@ -87,7 +87,7 @@ fn merge<T: Clone + PartialEq>(baseline: &T, local: &T, remote: &T) -> Option<T>
 
 impl TaskFields {
     /// Validate before touching either app. Google allows longer titles than
-    /// prosepect; truncation would silently destroy the user's remote content.
+    /// Tidewell; truncation would silently destroy the user's remote content.
     pub fn valid(&self) -> bool {
         !self.title.trim().is_empty() && self.title.trim().chars().count() <= 240
     }

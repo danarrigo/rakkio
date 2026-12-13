@@ -1,5 +1,5 @@
-use prosepect_api::store::Store;
 use sqlx::PgPool;
+use tidewell_api::store::Store;
 use uuid::Uuid;
 
 #[sqlx::test(migrations = "../../migrations")]
@@ -16,10 +16,7 @@ async fn retired_reservations_are_bounded_without_blocking_personal_access(
         .await
         .err()
         .expect("registry must be bounded");
-    assert!(matches!(
-        error,
-        prosepect_api::error::AppError::Forbidden(_)
-    ));
+    assert!(matches!(error, tidewell_api::error::AppError::Forbidden(_)));
     assert!(store.own_handle(user).await?.handle.is_none());
     assert_eq!(store.user_profile(user).await?.id, user);
     Ok(())

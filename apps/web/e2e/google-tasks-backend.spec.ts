@@ -15,7 +15,7 @@ test('real backend: Tasks stays opt-in and refuses unauthorized copying', async 
   await expect(panel.getByRole('button', { name: 'Enable Tasks sync' })).toHaveCount(0)
   await expect(panel.getByRole('link', { name: 'Privacy Policy' })).toBeVisible()
 
-  const user = await page.evaluate(() => localStorage.getItem('prosepect.development-user-id'))
+  const user = await page.evaluate(() => localStorage.getItem('tidewell.development-user-id'))
   expect(user).toBeTruthy()
   const sessionResponse = await page.request.get('/api/v1/session')
   expect(sessionResponse.status()).toBe(200)
