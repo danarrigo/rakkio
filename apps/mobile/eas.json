@@ -6,13 +6,11 @@
   "build": {
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://api.rakkio.com" }
+      "android": { "buildType": "apk" }
     },
     "production": {
       "autoIncrement": true,
-      "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://api.rakkio.com" }
+      "android": { "buildType": "app-bundle" }
     }
   },
   "submit": {

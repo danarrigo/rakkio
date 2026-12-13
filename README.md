@@ -10,7 +10,6 @@
 </p>
 
 <p align="center">
-  <a href="https://rakkio.com">Open the app</a> ·
   <a href="#getting-started">Get started</a> ·
   <a href="docs/PERSONAL-SELF-HOSTING.md">Self-host</a> ·
   <a href="#documentation">Documentation</a>
@@ -26,7 +25,8 @@
 
 rakkio brings daily planning and longer-term work together. Capture an idea in your inbox, turn it into a task or project, and decide what deserves your attention today. Keep supporting notes and attachments alongside the work instead of scattered across apps.
 
-Use the [hosted beta](https://rakkio.com), or run your own installation. Hosted registration is capacity-limited; self-hosted installations use their own Google OAuth credentials and storage.
+> [!NOTE]
+> There is no hosted instance of rakkio. Run it locally or on your own server; each installation uses its own Google OAuth credentials and storage.
 
 ## Features
 
@@ -48,10 +48,8 @@ The responsive interface supports keyboard navigation, a command palette, and li
 
 | Your goal                         | Start here                                                                                                                                                  |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Use rakkio**                    | Open [rakkio.com](https://rakkio.com).                                                                                                                      |
 | **Run a private personal server** | Follow [Personal self-hosting](docs/PERSONAL-SELF-HOSTING.md): one owner, one Linux server, one HTTPS hostname, Google login, and persistent private files. |
 | **Develop locally**               | Follow the local setup below, or expand the development Compose instructions.                                                                               |
-| **Operate a hosted deployment**   | Read [Operations and deployment](docs/OPERATIONS.md) for configuration, workers, storage, and recovery.                                                     |
 
 ### Local development
 
@@ -147,15 +145,14 @@ Single-key shortcuts apply outside editable controls. Task ordering also has poi
 
 ## Under the hood
 
-| Layer               | Technology                                                                                                                              |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **API**             | Rust, Axum, Tokio, SQLx, REST, and OpenAPI                                                                                              |
-| **Frontend**        | Vue 3, TypeScript, Vite, Tailwind CSS, Pinia, and Reka UI                                                                               |
-| **Canonical state** | PostgreSQL for product data, jobs, conflicts, and activity                                                                              |
-| **Files**           | Local filesystem or S3-compatible storage, including R2 and MinIO                                                                       |
-| **Background work** | Portable long-running or one-shot worker, plus an authenticated API trigger for hosted scheduling                                       |
-| **Hosted app**      | Vercel frontend and optional Discord relay, Render Free API, GitHub Actions synchronization trigger, Neon PostgreSQL, and Cloudflare R2 |
-| **Personal server** | Docker Compose, PostgreSQL, persistent private files, API, worker, and HTTPS web entrypoint                                             |
+| Layer               | Technology                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| **API**             | Rust, Axum, Tokio, SQLx, REST, and OpenAPI                                                          |
+| **Frontend**        | Vue 3, TypeScript, Vite, Tailwind CSS, Pinia, and Reka UI                                           |
+| **Canonical state** | PostgreSQL for product data, jobs, conflicts, and activity                                          |
+| **Files**           | Local filesystem or S3-compatible storage, including R2 and MinIO                                   |
+| **Background work** | Portable long-running or one-shot worker, plus an authenticated API trigger for external scheduling |
+| **Personal server** | Docker Compose, PostgreSQL, persistent private files, API, worker, and HTTPS web entrypoint         |
 
 ```text
 apps/api/          API, synchronization service, and worker entrypoints
@@ -163,13 +160,13 @@ apps/web/          Vue application, prerendered public pages, and browser tests
 deploy/personal/   Private production self-hosting package
 migrations/        PostgreSQL migrations
 openapi/           Generated OpenAPI contract
-scripts/           Deployment, worker, and operational helpers
+scripts/           Self-hosting and operational helpers
 docs/              Feature guides and operator documentation
 PRD.md             Authoritative product requirements
 CONTEXT.md         Shared product terminology
 ```
 
-**Compatibility note:** the public name is rakkio. Legacy Rust crate, cookie, database, provider-provenance, and deployment-resource identifiers are deliberately retained. Existing data and Google mappings are not renamed or recreated.
+**Compatibility note:** the public name is rakkio. Legacy Rust crate, cookie, database, and provider-provenance identifiers are deliberately retained. Existing data and Google mappings are not renamed or recreated.
 
 ## Documentation
 
