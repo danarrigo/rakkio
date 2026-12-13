@@ -12,11 +12,11 @@ use axum::{
     http::{HeaderMap, StatusCode},
     routing::{get, patch, post},
 };
-use prosepect_api::{
+use serde_json::{Value, json};
+use tidewell_api::{
     google_tasks::TaskFields,
     google_tasks_client::{GoogleTask, GoogleTasksClient, TasksError},
 };
-use serde_json::{Value, json};
 use tokio::net::TcpListener;
 
 struct Fixture {
@@ -127,7 +127,7 @@ async fn failed_task_create_is_ambiguous_and_is_not_retried() {
     let hits = Arc::new(AtomicUsize::new(0));
     async fn create(State(hits): State<Arc<AtomicUsize>>, Json(body): Json<Value>) -> StatusCode {
         hits.fetch_add(1, Ordering::SeqCst);
-        assert_eq!(body["notes"], "prosepect task reference");
+        assert_eq!(body["notes"], "tidewell task reference");
         StatusCode::INTERNAL_SERVER_ERROR
     }
     let f = fixture(
@@ -142,7 +142,7 @@ async fn failed_task_create_is_ambiguous_and_is_not_retried() {
                 "fixture-token",
                 "list",
                 &fields(),
-                "prosepect task reference"
+                "tidewell task reference"
             )
             .await,
         Err(TasksError::AmbiguousCreate)
@@ -154,7 +154,7 @@ async fn failed_task_create_is_ambiguous_and_is_not_retried() {
 async fn incomplete_successful_create_response_is_also_ambiguous() {
     let f = fixture(Router::new().route(
         "/users/@me/lists",
-        post(|| async { Json(json!({"title":"prosepect"})) }),
+        post(|| async { Json(json!({"title":"tidewell"})) }),
     ))
     .await;
     assert!(matches!(

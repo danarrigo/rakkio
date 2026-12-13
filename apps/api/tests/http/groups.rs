@@ -787,7 +787,7 @@ async fn account_erasure_and_ownership_acceptance_have_one_safe_winner(
     } else {
         assert!(matches!(
             erasure,
-            Err(prosepect_api::error::AppError::Conflict(_))
+            Err(tidewell_api::error::AppError::Conflict(_))
         ));
         assert_eq!(status, StatusCode::OK, "{body}");
         assert_eq!(

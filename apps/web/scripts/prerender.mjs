@@ -45,8 +45,8 @@ try {
     ...PUBLIC_PAGES,
     {
       path: '/404',
-      title: 'Page not found | rakkio',
-      description: 'This address does not point to a current rakkio page.',
+      title: 'Page not found | tidewell',
+      description: 'This address does not point to a current Tidewell page.',
     },
   ]) {
     const indexable = page.path !== '/404'

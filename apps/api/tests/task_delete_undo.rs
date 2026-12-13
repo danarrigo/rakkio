@@ -1,11 +1,11 @@
 use chrono::NaiveDate;
-use prosepect_api::{
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use tidewell_api::{
     error::AppError,
     models::{Task, UpdateDailyFocusRequest},
     store::Store,
 };
-use serde_json::{Value, json};
-use sqlx::PgPool;
 use uuid::Uuid;
 
 async fn fixture(pool: &PgPool, scheduled: bool) -> anyhow::Result<(Store, Uuid, Task)> {
@@ -156,7 +156,7 @@ async fn task_delete_undo_restore_failure_rolls_back_every_insert(
     );
     let released: bool =
         sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
-            .bind(format!("prosepect-sync:{user}"))
+            .bind(format!("tidewell-sync:{user}"))
             .fetch_one(&mut *observer)
             .await?;
     assert!(
@@ -235,7 +235,7 @@ async fn rejected_task_deletions_release_owner_exclusion_before_return(
         ));
         let released: bool =
             sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
-                .bind(format!("prosepect-sync:{user}"))
+                .bind(format!("tidewell-sync:{user}"))
                 .fetch_one(&mut *observer)
                 .await?;
         assert!(
@@ -405,7 +405,7 @@ async fn task_delete_undo_locks_fail_promptly_and_single_connection_restores(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let (store, user, task) = fixture(&pool, true).await?;
-    for key in [format!("prosepect-sync:{user}"), user.to_string()] {
+    for key in [format!("tidewell-sync:{user}"), user.to_string()] {
         let mut lock = pool.begin().await?;
         sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
             .bind(key)

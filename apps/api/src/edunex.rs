@@ -1,8 +1,8 @@
-//! Owner-only import of Edunex (ITB LMS) assignments as rakkio tasks.
+//! Owner-only import of Edunex (ITB LMS) assignments as Tidewell tasks.
 //!
 //! Edunex has no public API or OAuth, and it refuses connections from hosted
 //! servers. The owner's browser fetches assignments with the Edunex token,
-//! which never reaches rakkio, and posts the normalized list here.
+//! which never reaches Tidewell, and posts the normalized list here.
 
 use axum::{extract::State, http::StatusCode, response::Json};
 use chrono::{DateTime, Utc};
@@ -96,7 +96,7 @@ fn validate(assignments: &[EdunexAssignment]) -> AppResult<()> {
 
 /// Applies assignments: new ones become tasks with the `edunex` label,
 /// Edunex-side title or deadline changes are copied, and a submission completes
-/// the task once. Deleted rakkio tasks stay deleted.
+/// the task once. Deleted Tidewell tasks stay deleted.
 pub async fn apply(
     store: &Store,
     user: Uuid,

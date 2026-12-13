@@ -21,10 +21,10 @@ test('production headers contain framing and script injection while preserving s
   await expect(page.getByRole('button', { name: /sign in with google/i })).toBeEnabled()
   await page.evaluate(() => {
     const script = document.createElement('script')
-    script.textContent = 'window.__prosepectInlineProbe = true'
+    script.textContent = 'window.__tidewellInlineProbe = true'
     document.body.append(script)
   })
-  expect(await page.evaluate('window.__prosepectInlineProbe')).toBeUndefined()
+  expect(await page.evaluate('window.__tidewellInlineProbe')).toBeUndefined()
   const framingBlocked = await page.evaluate(
     () =>
       new Promise<boolean>((resolve) => {

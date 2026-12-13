@@ -436,7 +436,7 @@ impl Store {
             r#"
             SELECT c.id, c.canonical_event_id, c.title, c.status, c.resolution, c.created_at, c.resolved_at,
                 CASE WHEN m.reversible_tombstone THEN ARRAY['google']::text[]
-                    ELSE ARRAY['google','prosepect','latest']::text[] END AS allowed_resolutions
+                    ELSE ARRAY['google','tidewell','latest']::text[] END AS allowed_resolutions
             FROM sync_conflicts c LEFT JOIN external_event_mappings m ON m.id=c.mapping_id AND m.user_id=c.user_id
             WHERE c.user_id = $1 AND c.status = 'unresolved'
             ORDER BY c.created_at DESC
@@ -454,9 +454,9 @@ impl Store {
         conflict_id: Uuid,
         resolution: &str,
     ) -> AppResult<SyncConflict> {
-        if !matches!(resolution, "google" | "prosepect" | "latest") {
+        if !matches!(resolution, "google" | "tidewell" | "latest") {
             return Err(AppError::Validation(
-                "resolution must be google, prosepect, or latest".to_owned(),
+                "resolution must be google, tidewell, or latest".to_owned(),
             ));
         }
         let mut transaction = self.pool.begin().await?;
@@ -469,7 +469,7 @@ impl Store {
             }
             let available: bool =
                 sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
-                    .bind(format!("prosepect-sync:{user_id}"))
+                    .bind(format!("tidewell-sync:{user_id}"))
                     .fetch_one(&mut *transaction)
                     .await?;
             if !available {
@@ -503,7 +503,7 @@ impl Store {
             WHERE id = $1 AND user_id = $2 AND status = 'unresolved'
             RETURNING id, canonical_event_id, title, status, resolution, created_at, resolved_at,
                 CASE WHEN $4 THEN ARRAY['google']::text[]
-                    ELSE ARRAY['google','prosepect','latest']::text[] END AS allowed_resolutions
+                    ELSE ARRAY['google','tidewell','latest']::text[] END AS allowed_resolutions
             "#,
         )
         .bind(conflict_id)

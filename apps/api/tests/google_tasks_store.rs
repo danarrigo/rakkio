@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
-use prosepect_api::{error::AppError, google_tasks::TASKS_SCOPE, store::Store};
 use sqlx::PgPool;
+use tidewell_api::{error::AppError, google_tasks::TASKS_SCOPE, store::Store};
 use uuid::Uuid;
 
 async fn user(pool: &PgPool) -> anyhow::Result<Uuid> {
@@ -65,7 +65,7 @@ async fn tasks_settings_exclude_active_sync_without_waiting(pool: PgPool) -> any
     let store = Store::from_pool(pool.clone());
     let mut lock = pool.begin().await?;
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
-        .bind(format!("prosepect-sync:{owner}"))
+        .bind(format!("tidewell-sync:{owner}"))
         .execute(&mut *lock)
         .await?;
     let result = tokio::time::timeout(

@@ -4,7 +4,7 @@ WORKDIR /workspace
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/minimatch-compat packages/minimatch-compat
-RUN npm ci --workspace @rakkio/web --include-workspace-root \
+RUN npm ci --workspace @tidewell/web --include-workspace-root \
     --fetch-timeout=600000 --fetch-retries=5
 
 COPY apps/web apps/web

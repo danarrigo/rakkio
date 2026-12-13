@@ -72,7 +72,7 @@ export default function NoteScreen() {
   })
 
   const confirmDelete = () =>
-    Alert.alert('Delete this note?', 'It is removed from rakkio everywhere.', [
+    Alert.alert('Delete this note?', 'It is removed from Tidewell everywhere.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => remove.mutate() },
     ])

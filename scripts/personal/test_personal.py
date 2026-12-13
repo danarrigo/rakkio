@@ -17,7 +17,7 @@ import snapshot
 
 def synthetic():
     return {
-        "APP_HOST": "app.prosepect.test",
+        "APP_HOST": "app.tidewell.test",
         "OWNER_EMAIL": "owner@example.test",
         "GOOGLE_CLIENT_ID": "synthetic.apps.googleusercontent.com",
         "GOOGLE_CLIENT_SECRET": "synthetic-never-google-secret",
@@ -80,7 +80,7 @@ class PersonalSafetyTests(unittest.TestCase):
             "DISCORD_APPLICATION_ID": str(123456789012345678),  # Synthetic public identifier, not a credential.
             "DISCORD_CLIENT_SECRET": "synthetic-discord-secret",
             "DISCORD_PUBLIC_KEY": "ab" * 32,
-            "DISCORD_REDIRECT_URI": "https://app.prosepect.test/api/v1/auth/discord/callback",
+            "DISCORD_REDIRECT_URI": "https://app.tidewell.test/api/v1/auth/discord/callback",
         })
         configure.validate(config)
         for key, value in [("DISCORD_CLIENT_SECRET", ""), ("DISCORD_PUBLIC_KEY", "bad"),
@@ -105,7 +105,7 @@ class PersonalSafetyTests(unittest.TestCase):
                     snapshot.check_tar(path)
 
     def test_stopped_container_collision_fails_before_restore_resources(self):
-        project = "prosepect-rehearsal-stopped"
+        project = "tidewell-rehearsal-stopped"
         for labeled in (True, False):
             with self.subTest(labeled=labeled), tempfile.TemporaryDirectory() as directory:
                 output = Path(directory) / "restored"

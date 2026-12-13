@@ -7,12 +7,14 @@ import PublicPageShell from '../components/PublicPageShell.vue'
   <PublicPageShell
     title="Delete your account"
     eyebrow="Account help"
-    summary="You can delete your rakkio account in Settings or contact the operator if you cannot sign in."
+    summary="You can delete your Tidewell account in Settings or contact the operator if you cannot sign in."
   >
     <section>
       <h2>Delete from Settings</h2>
       <ol>
-        <li><RouterLink to="/">Sign in</RouterLink> with the Google account you use for rakkio.</li>
+        <li>
+          <RouterLink to="/">Sign in</RouterLink> with the Google account you use for Tidewell.
+        </li>
         <li>Open Settings and find the Delete account section.</li>
         <li>Choose Delete account and type <strong>DELETE</strong> when prompted.</li>
       </ol>
@@ -25,7 +27,7 @@ import PublicPageShell from '../components/PublicPageShell.vue'
     <section>
       <h2>What deletion removes</h2>
       <p>
-        Account deletion removes your account and user-owned records from active rakkio systems,
+        Account deletion removes your account and user-owned records from active Tidewell systems,
         removes attachment objects and revokes stored Google authorization. Shared group definitions
         do not disappear simply because a former leader deletes their account.
       </p>

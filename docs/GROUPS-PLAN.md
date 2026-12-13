@@ -99,7 +99,7 @@ Reuse existing date/recurrence behavior through focused internal helpers where t
 - On leave/removal, purge the member's group-specific progress/sharing state and reject stale completion selections. Rejoining begins fresh unless a different retention policy is explicitly approved. Do not pretend previously downloaded/exported content can be recalled.
 - Group deletion needs clear impact confirmation and an explicit recovery/Undo policy. Use bounded, version/dependency-checked receipts consistent with existing deletion behavior; no silent destructive fallback.
 - A personal export includes the user's own progress and currently authorized shared definitions, never other members' private progress. Group export and account-erasure rules must be documented and tested separately.
-- Group content is native to rakkio initially. No automatic Google Tasks/Calendar copies, leader-account imports, email delivery, chat or file sharing.
+- Group content is native to Tidewell initially. No automatic Google Tasks/Calendar copies, leader-account imports, email delivery, chat or file sharing.
 
 ## 7. Delivery phases and acceptance gates
 

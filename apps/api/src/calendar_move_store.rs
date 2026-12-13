@@ -221,7 +221,7 @@ async fn lock_move(connection: &mut PgConnection, user_id: Uuid) -> AppResult<()
     // Same connection throughout. Never wait for provider HTTP or acquire a second pool connection.
     let available: bool =
         sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
-            .bind(format!("prosepect-sync:{user_id}"))
+            .bind(format!("tidewell-sync:{user_id}"))
             .fetch_one(&mut *connection)
             .await?;
     if !available {

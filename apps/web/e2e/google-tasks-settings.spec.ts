@@ -54,7 +54,7 @@ async function settings(page: Page, authorized = true) {
         writes.push(method + ' ' + path)
         expect(route.request().postDataJSON().expected_version).toBe(status.version)
         status = { ...status, list_create_attempted: true, version: status.version + 1 }
-        const list = { id: 'created', title: 'prosepect' }
+        const list = { id: 'created', title: 'tidewell' }
         lists.push(list)
         if (ambiguous) {
           await route.fulfill({
@@ -103,7 +103,7 @@ async function settings(page: Page, authorized = true) {
   return {
     writes,
     uncertain: () => {
-      lists.push({ id: 'list', title: 'prosepect' })
+      lists.push({ id: 'list', title: 'tidewell' })
       status = { ...status, enabled: true, task_list_id: 'list', timezone: 'UTC' }
       recoveries = [
         { link_id: 'uncertain', task_id: 'task', title: 'A task with a lost creation response' },
@@ -198,7 +198,7 @@ test('conflict choice is explicit, snapshot-bound and honestly queued', async ({
   await expect(panel.getByText('Revised Google proposal title', { exact: true })).toBeVisible()
   await panel.getByRole('button', { name: 'Keep Google edits' }).click()
   await expect(panel.getByRole('status')).toContainText('checked again')
-  await expect(panel.getByRole('button', { name: 'Keep rakkio edits' })).toBeDisabled()
+  await expect(panel.getByRole('button', { name: 'Keep Tidewell edits' })).toBeDisabled()
   expect(fixture.writes).toEqual(['POST /integrations/google/tasks/conflicts/link'])
   await page.setViewportSize({ width: 320, height: 900 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
@@ -237,7 +237,7 @@ test('create, select, enable, sync and disable Tasks without revoking Calendar',
   await page.goto('/settings')
   const panel = page.getByRole('region', { name: 'Google Tasks', exact: true })
   await expect(panel.getByRole('button', { name: 'Enable Tasks sync' })).toBeDisabled()
-  await panel.getByRole('button', { name: 'Create rakkio list' }).click()
+  await panel.getByRole('button', { name: 'Create Tidewell list' }).click()
   await expect(panel.getByRole('combobox', { name: 'Task list' })).toHaveValue('created')
   await panel.getByRole('button', { name: 'Enable Tasks sync' }).click()
   await expect(panel.getByRole('status')).toContainText('Initial synchronization is queued')
@@ -267,9 +267,9 @@ test('uncertain list creation requires discovery, not a duplicate POST', async (
   fixture.ambiguous()
   await page.goto('/settings')
   const panel = page.getByRole('region', { name: 'Google Tasks', exact: true })
-  await panel.getByRole('button', { name: 'Create rakkio list' }).click()
+  await panel.getByRole('button', { name: 'Create Tidewell list' }).click()
   await expect(panel.getByRole('alert')).toContainText('Refresh lists before retrying')
-  await expect(panel.getByRole('button', { name: 'Create rakkio list' })).toBeDisabled()
+  await expect(panel.getByRole('button', { name: 'Create Tidewell list' })).toBeDisabled()
   await panel.getByRole('button', { name: 'Refresh Tasks status and lists' }).click()
   await panel.getByRole('combobox', { name: 'Task list' }).selectOption('created')
   await panel.getByRole('button', { name: 'Enable Tasks sync' }).click()

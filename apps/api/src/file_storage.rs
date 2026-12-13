@@ -154,7 +154,7 @@ mod tests {
     #[tokio::test]
     async fn signed_download_urls_use_the_browser_facing_endpoint() {
         let storage = FileStorage::new(&ObjectStorageConfig::S3 {
-            bucket: "prosepect".to_owned(),
+            bucket: "tidewell".to_owned(),
             region: "us-east-1".to_owned(),
             endpoint: Some("http://minio:9000".to_owned()),
             public_endpoint: Some("http://localhost:9000".to_owned()),
@@ -171,12 +171,12 @@ mod tests {
             .expect("URL signing should succeed")
             .expect("S3 storage should produce a signed URL");
 
-        assert!(url.starts_with("http://localhost:9000/prosepect/test-object?"));
+        assert!(url.starts_with("http://localhost:9000/tidewell/test-object?"));
     }
 
     #[tokio::test]
     async fn deleting_an_absent_local_object_is_idempotent() {
-        let root = std::env::temp_dir().join(format!("rakkio-storage-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("tidewell-storage-{}", uuid::Uuid::now_v7()));
         let storage = FileStorage::new(&ObjectStorageConfig::Local {
             root: root.to_string_lossy().into_owned(),
         })
@@ -188,7 +188,7 @@ mod tests {
     #[tokio::test]
     async fn signed_download_urls_support_virtual_hosted_buckets() {
         let storage = FileStorage::new(&ObjectStorageConfig::S3 {
-            bucket: "prosepect-production".to_owned(),
+            bucket: "tidewell-production".to_owned(),
             region: "auto".to_owned(),
             endpoint: Some("https://storage.railway.app".to_owned()),
             public_endpoint: None,
@@ -206,7 +206,7 @@ mod tests {
             .expect("S3 storage should produce a signed URL");
 
         assert!(
-            url.starts_with("https://prosepect-production.storage.railway.app/test-object?"),
+            url.starts_with("https://tidewell-production.storage.railway.app/test-object?"),
             "unexpected signed URL: {url}"
         );
     }

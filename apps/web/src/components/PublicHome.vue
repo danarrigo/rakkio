@@ -48,9 +48,9 @@ function signIn() {
             Plan what matters without scattering your attention.
           </h1>
           <p class="mt-6 max-w-xl text-base leading-8 text-slate-500 dark:text-slate-400">
-            rakkio brings tasks, projects, notes, priorities, and calendars into one calm workspace.
-            Schedule work directly on your day and keep optional Google Calendar synchronization
-            under your control.
+            Tidewell brings tasks, projects, notes, priorities, and calendars into one calm
+            workspace. Schedule work directly on your day and keep optional Google Calendar
+            synchronization under your control.
           </p>
         </div>
 
@@ -105,8 +105,8 @@ function signIn() {
           </button>
           <p class="mt-5 text-xs leading-5 text-slate-400">
             Sign-in shares your Google account identifier, email, name, and profile image with
-            rakkio. Google Calendar access is optional and requested separately when you connect it
-            in Settings.
+            Tidewell. Google Calendar access is optional and requested separately when you connect
+            it in Settings.
           </p>
         </div>
       </section>

@@ -4,7 +4,7 @@ import type { EdunexAssignment, EdunexSyncReport } from './api/types'
 // Edunex refuses connections from hosted servers, so the owner's browser
 // fetches assignments directly. The token stays in this browser only.
 const API_BASE = 'https://api-edunex.cognisia.id/'
-const TOKEN_KEY = 'rakkio.edunex-token'
+const TOKEN_KEY = 'tidewell.edunex-token'
 // Matches the Edunex web app; larger pages are not guaranteed.
 const PAGE_SIZE = 10
 const MAX_PAGES = 200
@@ -147,7 +147,7 @@ export async function synchronize(token: string): Promise<EdunexSyncReport> {
   return api.importEdunexAssignments(await fetchAssignments(token))
 }
 
-/** Syncs quietly when rakkio opens, at most every few hours. */
+/** Syncs quietly when Tidewell opens, at most every few hours. */
 export async function autoSynchronize(): Promise<EdunexSyncReport | null> {
   const token = readToken()
   if (!token) return null

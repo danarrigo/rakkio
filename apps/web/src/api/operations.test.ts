@@ -24,19 +24,19 @@ describe('operations shared API client', () => {
     expect(request.method).toBe('GET')
     expect(request.credentials).toBe('include')
     expect(request.cache).toBe('no-store')
-    expect(request.headers.has('x-prosepect-user-id')).toBe(false)
+    expect(request.headers.has('x-tidewell-user-id')).toBe(false)
     controller.abort()
     expect(request.signal.aborted).toBe(true)
   })
 
   it('uses shared middleware for the local development identity', async () => {
-    localStorage.setItem('prosepect.development-user-id', 'development-uuid')
+    localStorage.setItem('tidewell.development-user-id', 'development-uuid')
     const fetch = vi.fn().mockResolvedValue(new Response('{}'))
     vi.stubGlobal('fetch', fetch)
     const { getOperationsSnapshot } = await import('./client')
     await getOperationsSnapshot()
     const request = fetch.mock.calls[0]![0] as Request
-    expect(request.headers.get('x-prosepect-user-id')).toBe('development-uuid')
+    expect(request.headers.get('x-tidewell-user-id')).toBe('development-uuid')
   })
 
   it.each([401, 403, 500])('sanitizes HTTP %i before parsing provider payloads', async (status) => {

@@ -16,7 +16,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ENV = ROOT / ".env.personal"
 COMPOSE = ROOT / "deploy/personal/compose.yaml"
-PROJECT = "prosepect-personal"
+PROJECT = "tidewell-personal"
 REQUIRED_KEYS = {"APP_HOST", "OWNER_EMAIL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET",
                  "POSTGRES_PASSWORD", "TOKEN_ENCRYPTION_KEY", "ADMIN_USER_IDS"}
 DISCORD_KEYS = {"DISCORD_APPLICATION_ID", "DISCORD_CLIENT_SECRET", "DISCORD_PUBLIC_KEY", "DISCORD_REDIRECT_URI"}

@@ -130,7 +130,7 @@ describe('Discord account controls', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(button(wrapper, 'Connect Discord').attributes('disabled')).toBeDefined()
-    expect(wrapper.text()).toContain('reload rakkio')
+    expect(wrapper.text()).toContain('reload Tidewell')
     expect(api.connectDiscord).not.toHaveBeenCalled()
   })
 

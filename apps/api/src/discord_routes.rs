@@ -209,7 +209,7 @@ fn provider_failure(error: anyhow::Error) -> Response {
         .map(|seconds| format!("Wait {seconds} seconds, then "))
         .unwrap_or_else(|| "Try again later: ".into());
     let message = format!(
-        "Discord is temporarily rate limiting account linking. {wait}start a fresh connection from rakkio Settings. Do not refresh this callback page."
+        "Discord is temporarily rate limiting account linking. {wait}start a fresh connection from Tidewell Settings. Do not refresh this callback page."
     );
     let mut response = (
         StatusCode::TOO_MANY_REQUESTS,
@@ -298,7 +298,7 @@ pub async fn interactions(State(state): State<AppState>, request: Request) -> Ap
         .actor()
         .ok_or(AppError::Forbidden("Invalid Discord user"))?;
     let response = match state.store.discord_owner(actor).await? {
-        None => message("Connect your Discord account in rakkio Settings before using commands."),
+        None => message("Connect your Discord account in Tidewell Settings before using commands."),
         Some(owner) => {
             let write = interaction.kind == 3
                 || interaction
@@ -319,7 +319,7 @@ pub async fn interactions(State(state): State<AppState>, request: Request) -> Ap
     };
     if parts
         .headers
-        .get("x-rakkio-discord-deferred")
+        .get("x-tidewell-discord-deferred")
         .is_some_and(|value| value == "1")
     {
         // Only a transport choice, never an authentication credential. The

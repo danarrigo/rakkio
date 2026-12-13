@@ -104,7 +104,7 @@ def snapshot(args):
     run(command + ["stop", "-t", "60", "web", "api", "worker"], stdout=subprocess.DEVNULL)
     # No writers remain. PostgreSQL stays up for the portable logical dump.
     with (args.directory / "database.dump").open("xb") as output:
-        run(command + ["exec", "-T", "postgres", "pg_dump", "-U", "prosepect", "-d", "prosepect", "--format=custom", "--no-owner", "--no-acl"], stdout=output)
+        run(command + ["exec", "-T", "postgres", "pg_dump", "-U", "tidewell", "-d", "tidewell", "--format=custom", "--no-owner", "--no-acl"], stdout=output)
     for name in VOLUMES:
         with (args.directory / (name + ".tar")).open("xb") as output:
             run(["docker", "run", "--rm", "--network", "none", "--user", "0", "--entrypoint", "tar",
@@ -129,9 +129,9 @@ def snapshot(args):
 
 def restore(args):
     manifest = verify(args.directory)  # All checks precede resources/extraction.
-    project = args.project or ("prosepect-rehearsal-" + uuid.uuid4().hex[:12])
-    if not re.fullmatch(r"prosepect-rehearsal-[a-z0-9-]{1,30}", project):
-        raise ValueError("restore project must start prosepect-rehearsal-")
+    project = args.project or ("tidewell-rehearsal-" + uuid.uuid4().hex[:12])
+    if not re.fullmatch(r"tidewell-rehearsal-[a-z0-9-]{1,30}", project):
+        raise ValueError("restore project must start tidewell-rehearsal-")
     for kind in ("container", "volume", "network"):
         ids = text(["docker", kind, "ls", *(["--all"] if kind == "container" else []),
                     "-q", "--filter", f"label=com.docker.compose.project={project}"])
@@ -169,7 +169,7 @@ def restore(args):
     run(command + ["up", "-d", "--wait", "--wait-timeout", "120"], stdout=subprocess.DEVNULL)
     with (args.directory / "database.dump").open("rb") as source:
         run(command + ["exec", "-T", "postgres", "pg_restore", "--exit-on-error", "--no-owner", "--no-acl",
-                       "-U", "prosepect", "-d", "prosepect"], stdin=source, stdout=subprocess.DEVNULL)
+                       "-U", "tidewell", "-d", "tidewell"], stdin=source, stdout=subprocess.DEVNULL)
     (args.output / "project.txt").write_text(project + "\n")
     print(f"Restored into isolated project {project}. NO API/worker/ingress. Verify database AND private file bytes/ownership before promotion.")
 

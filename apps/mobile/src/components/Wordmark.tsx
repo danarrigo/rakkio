@@ -13,7 +13,7 @@ export function Wordmark({ color, width = 90 }: { color: string; width?: number 
       viewBox={`${INK_X} 0 ${INK_WIDTH} 40`}
       width={width}
       height={(width * 40) / INK_WIDTH}
-      accessibilityLabel="rakkio"
+      accessibilityLabel="tidewell"
       accessibilityRole="image"
     >
       <Path

@@ -28,10 +28,10 @@ it('an aborted late development bootstrap cannot restore browser identity or CSR
   controller.abort()
   respond(new Response(JSON.stringify({ csrf_token: 'old-token', user: { id: 'old-account' } })))
   await rejected
-  expect(localStorage.getItem('prosepect.development-user-id')).toBeNull()
+  expect(localStorage.getItem('tidewell.development-user-id')).toBeNull()
   fetch.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'receipt' })))
   await api.deleteTaskWithUndo('task', 3)
   const request = fetch.mock.calls[1]![0] as Request
   expect(request.headers.has('x-csrf-token')).toBe(false)
-  expect(request.headers.has('x-prosepect-user-id')).toBe(false)
+  expect(request.headers.has('x-tidewell-user-id')).toBe(false)
 })

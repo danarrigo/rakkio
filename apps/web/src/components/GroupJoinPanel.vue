@@ -56,7 +56,7 @@ async function review(value?: GroupInviteReference) {
   const selected = value || enteredReference()
   reset()
   if (!selected) {
-    error.value = 'Enter a valid join code or a rakkio invitation link.'
+    error.value = 'Enter a valid join code or a Tidewell invitation link.'
     return
   }
   const owner = workspace.user.id

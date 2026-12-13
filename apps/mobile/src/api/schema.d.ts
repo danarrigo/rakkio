@@ -2343,7 +2343,7 @@ export interface components {
             items: components["schemas"]["SyncConflict"][];
         };
         /** @enum {string} */
-        SyncConflictPolicy: "ask" | "latest" | "google" | "prosepect";
+        SyncConflictPolicy: "ask" | "latest" | "google" | "tidewell";
         Synchronization: {
             /** Format: int32 */
             attempt_count: number;
@@ -2394,7 +2394,7 @@ export interface components {
             version: number;
         };
         /** @enum {string} */
-        TaskConflictChoice: "google" | "prosepect";
+        TaskConflictChoice: "google" | "tidewell";
         TaskDeleteUndo: {
             /** Format: date-time */
             expires_at: string;

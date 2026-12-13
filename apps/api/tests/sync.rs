@@ -19,7 +19,9 @@ use axum::{
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
 use chrono::{Duration, Utc};
-use prosepect_api::{
+use serde_json::json;
+use sqlx::PgPool;
+use tidewell_api::{
     config::GoogleOAuthConfig,
     google_auth::GoogleOAuth,
     models::{CreateTaskRequest, TaskPriority, TaskRecurrence, TaskStatus, UpdateTaskRequest},
@@ -27,8 +29,6 @@ use prosepect_api::{
     sync_dispatcher::SyncDispatcher,
     sync_service::SyncService,
 };
-use serde_json::json;
-use sqlx::PgPool;
 use tokio::net::TcpListener;
 use uuid::Uuid;
 
@@ -197,7 +197,7 @@ async fn scheduled_task_time_blocks_follow_the_google_event_lifecycle(
     assert_eq!(conflicts.len(), 1);
     assert_eq!(
         conflicts[0].allowed_resolutions,
-        ["google", "prosepect", "latest"]
+        ["google", "tidewell", "latest"]
     );
     let before_decision = store
         .list_tasks(user_id, None, None, 10)
@@ -210,7 +210,7 @@ async fn scheduled_task_time_blocks_follow_the_google_event_lifecycle(
         .await?;
     assert_eq!(
         resolved.allowed_resolutions,
-        ["google", "prosepect", "latest"]
+        ["google", "tidewell", "latest"]
     );
     assert!(service.run_once().await?);
     let after_deletion = store
@@ -303,7 +303,7 @@ async fn synchronization_creates_a_renewable_google_watch_channel(
     let service = SyncService::new(
         store.clone(),
         google,
-        Some("https://api.prosepect.test/webhooks/google/calendar".to_owned()),
+        Some("https://api.tidewell.test/webhooks/google/calendar".to_owned()),
     )?
     .with_api_base(format!("http://{address}"));
 
@@ -577,7 +577,7 @@ async fn mock_google_events(
 }
 
 fn update_task_request(
-    task: &prosepect_api::models::Task,
+    task: &tidewell_api::models::Task,
     status: TaskStatus,
     keep_schedule: bool,
 ) -> UpdateTaskRequest {
@@ -632,11 +632,11 @@ struct DispatcherFixture {
 
 impl DispatcherFixture {
     fn storage_root(&self) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("rakkio-dispatcher-{}", self.user_id))
+        std::env::temp_dir().join(format!("tidewell-dispatcher-{}", self.user_id))
     }
     fn start(&self) -> anyhow::Result<SyncDispatcher> {
-        let storage = prosepect_api::file_storage::FileStorage::new(
-            &prosepect_api::config::ObjectStorageConfig::Local {
+        let storage = tidewell_api::file_storage::FileStorage::new(
+            &tidewell_api::config::ObjectStorageConfig::Local {
                 root: self.storage_root().to_string_lossy().into_owned(),
             },
         )?;
@@ -1038,7 +1038,7 @@ struct UndoFixture {
     service: SyncService,
     user: Uuid,
     calendar: Uuid,
-    task: prosepect_api::models::Task,
+    task: tidewell_api::models::Task,
     state: UndoGoogle,
     api_base: String,
     server: tokio::task::JoinHandle<std::io::Result<()>>,
@@ -1175,7 +1175,7 @@ async fn task_delete_undo_google_refuses_uncertain_dirty_nonpreferred_and_incomp
     let f = undo_fixture(&pool).await?;
     assert!(matches!(
         f.store.delete_task_with_undo(f.user, f.task.id, 1).await,
-        Err(prosepect_api::error::AppError::Conflict(_))
+        Err(tidewell_api::error::AppError::Conflict(_))
     ));
     undo_initial_push(&f).await?;
     for update in [
@@ -1199,7 +1199,7 @@ async fn task_delete_undo_google_refuses_uncertain_dirty_nonpreferred_and_incomp
         assert!(
             matches!(
                 f.store.delete_task_with_undo(f.user, f.task.id, 1).await,
-                Err(prosepect_api::error::AppError::Conflict(_))
+                Err(tidewell_api::error::AppError::Conflict(_))
             ),
             "{update}"
         );
@@ -1215,7 +1215,7 @@ async fn task_delete_undo_google_refuses_uncertain_dirty_nonpreferred_and_incomp
         .await?;
     assert!(matches!(
         f.store.delete_task_with_undo(f.user, f.task.id, 1).await,
-        Err(prosepect_api::error::AppError::Conflict(_))
+        Err(tidewell_api::error::AppError::Conflict(_))
     ));
     assert_eq!(
         f.store
@@ -1233,7 +1233,7 @@ async fn task_delete_undo_google_refuses_uncertain_dirty_nonpreferred_and_incomp
 async fn task_delete_undo_google_pull_matrix_never_automatically_resurrects(
     pool: PgPool,
 ) -> anyhow::Result<()> {
-    for policy in ["ask", "google", "latest", "prosepect"] {
+    for policy in ["ask", "google", "latest", "tidewell"] {
         for cancelled in [false, true] {
             for expired in [false, true] {
                 let f = undo_fixture(&pool).await?;
@@ -1334,7 +1334,7 @@ async fn task_delete_undo_google_fresh_validation_fails_closed_without_consumpti
         .await;
     assert!(matches!(
         timed,
-        Err(prosepect_api::error::AppError::InvalidRequest {
+        Err(tidewell_api::error::AppError::InvalidRequest {
             status: StatusCode::SERVICE_UNAVAILABLE,
             ..
         })
@@ -1389,7 +1389,7 @@ async fn task_delete_undo_google_preflight_releases_single_pool_and_revalidates_
     changed?;
     assert!(matches!(
         result,
-        Err(prosepect_api::error::AppError::Conflict(_))
+        Err(tidewell_api::error::AppError::Conflict(_))
     ));
     assert_eq!(f.store.list_task_delete_undos(f.user).await?.items.len(), 1);
     assert!(f.state.writes.lock().await.is_empty());
@@ -1413,7 +1413,7 @@ async fn task_delete_undo_google_persistence_gap_is_not_treated_as_never_pushed(
     assert_eq!(count, 0);
     assert!(matches!(
         f.store.delete_task_with_undo(f.user, f.task.id, 1).await,
-        Err(prosepect_api::error::AppError::Conflict(_))
+        Err(tidewell_api::error::AppError::Conflict(_))
     ));
     assert_eq!(
         f.store
@@ -1437,7 +1437,7 @@ async fn task_delete_undo_sync_completion_releases_exclusion_before_return(
     undo_initial_push(&f).await?;
     let released: bool =
         sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1, 0))")
-            .bind(format!("prosepect-sync:{}", f.user))
+            .bind(format!("tidewell-sync:{}", f.user))
             .fetch_one(&mut *observer)
             .await?;
     assert!(
@@ -1508,12 +1508,12 @@ async fn task_delete_undo_google_explicit_keep_google_disarms_deletion_and_recon
         .bind(f.user)
         .fetch_one(&pool)
         .await?;
-        for refused in ["prosepect", "latest"] {
+        for refused in ["tidewell", "latest"] {
             assert!(matches!(
                 f.store
                     .resolve_sync_conflict(f.user, conflict.id, refused)
                     .await,
-                Err(prosepect_api::error::AppError::Conflict(_))
+                Err(tidewell_api::error::AppError::Conflict(_))
             ));
             let after: serde_json::Value = sqlx::query_scalar(
                 "SELECT to_jsonb(m) FROM external_event_mappings m WHERE user_id=$1",
@@ -1525,14 +1525,14 @@ async fn task_delete_undo_google_explicit_keep_google_disarms_deletion_and_recon
         }
         let mut sync = pool.begin().await?;
         sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
-            .bind(format!("prosepect-sync:{}", f.user))
+            .bind(format!("tidewell-sync:{}", f.user))
             .execute(&mut *sync)
             .await?;
         assert!(matches!(
             f.store
                 .resolve_sync_conflict(f.user, conflict.id, "google")
                 .await,
-            Err(prosepect_api::error::AppError::Conflict(_))
+            Err(tidewell_api::error::AppError::Conflict(_))
         ));
         sync.rollback().await?;
         let resolved = f
@@ -1580,8 +1580,8 @@ async fn task_delete_undo_google_explicit_keep_google_disarms_deletion_and_recon
 // Exercise the existing route/service wiring, so legacy repair is automatic on deletion.
 async fn delete_with_provider(
     f: &UndoFixture,
-) -> anyhow::Result<prosepect_api::models::TaskDeleteUndo> {
-    use prosepect_api::{
+) -> anyhow::Result<tidewell_api::models::TaskDeleteUndo> {
+    use tidewell_api::{
         app::AppState,
         auth::CurrentUser,
         extract::{ApiJson, ApiPath},
@@ -1602,9 +1602,9 @@ async fn delete_with_provider(
         app_url: "http://localhost".into(),
         google_oauth: None,
         discord: None,
-        file_storage: FileStorage::new(&prosepect_api::config::ObjectStorageConfig::Local {
+        file_storage: FileStorage::new(&tidewell_api::config::ObjectStorageConfig::Local {
             root: std::env::temp_dir()
-                .join("prosepect-sync-tests")
+                .join("tidewell-sync-tests")
                 .to_string_lossy()
                 .into_owned(),
         })?,
@@ -1616,9 +1616,9 @@ async fn delete_with_provider(
         worker_trigger_token: None,
         sync_service: Some(f.service.clone()),
         sync_dispatcher: dispatcher.clone(),
-        metrics: prosepect_api::observability::initialize_metrics(),
+        metrics: tidewell_api::observability::initialize_metrics(),
     };
-    let result = prosepect_api::task_delete_routes::delete_task_with_undo(
+    let result = tidewell_api::task_delete_routes::delete_task_with_undo(
         State(state),
         CurrentUser(f.user),
         ApiPath(f.task.id),
@@ -1633,7 +1633,7 @@ async fn delete_with_provider(
 async fn seed_legacy_fingerprint(pool: &PgPool, f: &UndoFixture) -> anyhow::Result<String> {
     use sha2::{Digest, Sha256};
     // Actual pre-Undo six-field format, including chrono Display and enum Debug.
-    let (title, description, start, end, location, recurrence): (String, String, chrono::DateTime<Utc>, chrono::DateTime<Utc>, String, prosepect_api::models::EventRecurrence) = sqlx::query_as(
+    let (title, description, start, end, location, recurrence): (String, String, chrono::DateTime<Utc>, chrono::DateTime<Utc>, String, tidewell_api::models::EventRecurrence) = sqlx::query_as(
         "SELECT title,description,starts_at,ends_at,location,recurrence FROM calendar_events WHERE linked_task_id=$1"
     ).bind(f.task.id).fetch_one(pool).await?;
     let legacy = format!(
@@ -1710,7 +1710,7 @@ async fn task_delete_undo_legacy_repair_refuses_remote_mismatch_and_unavailabili
                 f.store
                     .delete_task_with_undo_validated(f.user, f.task.id, 1, Some(&f.service))
                     .await,
-                Err(prosepect_api::error::AppError::Conflict(_))
+                Err(tidewell_api::error::AppError::Conflict(_))
             ),
             "{field}"
         );
@@ -1721,7 +1721,7 @@ async fn task_delete_undo_legacy_repair_refuses_remote_mismatch_and_unavailabili
         f.store
             .delete_task_with_undo_validated(f.user, f.task.id, 1, Some(&f.service))
             .await,
-        Err(prosepect_api::error::AppError::InvalidRequest {
+        Err(tidewell_api::error::AppError::InvalidRequest {
             status: StatusCode::SERVICE_UNAVAILABLE,
             ..
         })
@@ -1823,7 +1823,7 @@ async fn task_delete_undo_legacy_repair_revalidates_after_connection_free_get(
                 }
                 "synchronization" => {
                     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
-                        .bind(format!("prosepect-sync:{}", f.user))
+                        .bind(format!("tidewell-sync:{}", f.user))
                         .execute(&mut *sync)
                         .await?;
                 }
@@ -1835,7 +1835,7 @@ async fn task_delete_undo_legacy_repair_revalidates_after_connection_free_get(
         let (result, held) = tokio::join!(attempt, mutate);
         held?.rollback().await?;
         assert!(
-            matches!(result, Err(prosepect_api::error::AppError::Conflict(_))),
+            matches!(result, Err(tidewell_api::error::AppError::Conflict(_))),
             "{change}"
         );
         let baseline: String = sqlx::query_scalar(
@@ -1894,7 +1894,7 @@ async fn task_delete_undo_google_paused_preflight_crosses_real_deadline(
     let (result, ()) = tokio::join!(attempt, expire);
     assert!(matches!(
         result,
-        Err(prosepect_api::error::AppError::Conflict(_))
+        Err(tidewell_api::error::AppError::Conflict(_))
     ));
     let retained: chrono::DateTime<Utc> =
         sqlx::query_scalar("SELECT expires_at FROM task_delete_undos WHERE id=$1")
@@ -1969,17 +1969,14 @@ async fn sync_conflict_capabilities_do_not_infer_tombstones_from_missing_canonic
         .await?;
     let listed = f.store.list_sync_conflicts(f.user).await?.items.remove(0);
     assert_eq!(listed.canonical_event_id, None);
-    assert_eq!(
-        listed.allowed_resolutions,
-        ["google", "prosepect", "latest"]
-    );
+    assert_eq!(listed.allowed_resolutions, ["google", "tidewell", "latest"]);
     let resolved = f
         .store
-        .resolve_sync_conflict(f.user, conflict, "prosepect")
+        .resolve_sync_conflict(f.user, conflict, "tidewell")
         .await?;
     assert_eq!(
         resolved.allowed_resolutions,
-        ["google", "prosepect", "latest"]
+        ["google", "tidewell", "latest"]
     );
     assert!(f.state.writes.lock().await.is_empty());
     Ok(())

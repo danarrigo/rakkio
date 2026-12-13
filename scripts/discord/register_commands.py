@@ -10,10 +10,10 @@ import urllib.parse
 import urllib.request
 
 API = "https://discord.com/api/v10"
-USER_AGENT = "DiscordBot (https://github.com/danarrigo/rakkio, 0.1.0)"
+USER_AGENT = "DiscordBot (https://github.com/danarrigo/tidewell, 0.1.0)"
 COMMANDS = [
     {
-        "name": "add", "description": "Add a task to your rakkio Inbox", "type": 1,
+        "name": "add", "description": "Add a task to your Tidewell Inbox", "type": 1,
         "integration_types": [1], "contexts": [0, 1, 2],
         "options": [
             {"name": "title", "description": "Literal task title (capture syntax is not parsed)",
@@ -79,7 +79,7 @@ def main():
         raise ValueError("run interactively; do not pipe credentials")
     print(f"Target Discord application: {args.application_id}")
     print("This REPLACES its complete global command list with /add, /today, /done.")
-    print("Use a dedicated application for this rakkio installation, not another existing bot.")
+    print("Use a dedicated application for this Tidewell installation, not another existing bot.")
     if input(f"Type REGISTER {args.application_id} to continue: ").strip() != f"REGISTER {args.application_id}":
         print("Cancelled. No requests sent.")
         return

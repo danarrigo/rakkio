@@ -1,5 +1,5 @@
-use prosepect_api::store::{DEVELOPMENT_USER_ID, Store};
 use sqlx::PgPool;
+use tidewell_api::store::{DEVELOPMENT_USER_ID, Store};
 use uuid::Uuid;
 
 async fn insert_note(pool: &PgPool, owner: Uuid, markdown: &str) -> Result<(), sqlx::Error> {

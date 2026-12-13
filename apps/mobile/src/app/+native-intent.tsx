@@ -1,4 +1,4 @@
-// Google sign-in returns to rakkio://auth. openAuthSessionAsync reads that URL itself, but
+// Google sign-in returns to tidewell://auth. openAuthSessionAsync reads that URL itself, but
 // Android also hands it to the router, which has no /auth page and would show Unmatched Route.
 const AUTH_RETURN = /(^|\/)auth([?#]|$)/
 

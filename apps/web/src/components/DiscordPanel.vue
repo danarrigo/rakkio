@@ -38,7 +38,7 @@ const needsSharingReview = computed(
   () => !!status.value?.connection && status.value.connection.consent_version !== noticeVersion,
 )
 const sharingNotice =
-  'I agree to share task titles, deadlines, selections and completion actions, plus calendar event titles and start/end times requested through commands with Discord. This can include tasks synchronized with Google Tasks or Calendar and events from selected Google calendars. Descriptions, locations and attendees are not shared. rakkio stores my Discord identity and command timezone; Discord processes command content under its own privacy policy. Disconnecting does not remove messages already sent.'
+  'I agree to share task titles, deadlines, selections and completion actions, plus calendar event titles and start/end times requested through commands with Discord. This can include tasks synchronized with Google Tasks or Calendar and events from selected Google calendars. Descriptions, locations and attendees are not shared. Tidewell stores my Discord identity and command timezone; Discord processes command content under its own privacy policy. Disconnecting does not remove messages already sent.'
 
 function cancel() {
   generation++
@@ -253,7 +253,7 @@ onBeforeUnmount(() => {
         role="status"
         class="mt-4 text-sm text-slate-500"
       >
-        The Discord sharing notice changed. Save any drafts, then reload rakkio to review it.
+        The Discord sharing notice changed. Save any drafts, then reload Tidewell to review it.
       </p>
       <template v-if="status.connection">
         <p class="mt-4 break-words text-sm">

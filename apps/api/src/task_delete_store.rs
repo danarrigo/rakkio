@@ -558,7 +558,7 @@ async fn lock(connection: &mut PgConnection, user: Uuid) -> AppResult<()> {
     sqlx::query("SET LOCAL lock_timeout='100ms'")
         .execute(&mut *connection)
         .await?;
-    for namespace in [format!("prosepect-sync:{user}"), user.to_string()] {
+    for namespace in [format!("tidewell-sync:{user}"), user.to_string()] {
         let available: bool =
             sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))")
                 .bind(namespace)

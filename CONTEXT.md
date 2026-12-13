@@ -1,6 +1,6 @@
-# rakkio
+# Tidewell
 
-Language for rakkio's personal planning and shared groups. These definitions describe the product concepts, not which features are already implemented.
+Language for Tidewell's personal planning and shared groups. These definitions describe the product concepts, not which features are already implemented.
 
 ## Groups
 

@@ -1,5 +1,5 @@
 use anyhow::Context;
-use prosepect_api::{app, config::Config, store::Store};
+use tidewell_api::{app, config::Config, store::Store};
 use tokio::{net::TcpListener, signal};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -19,7 +19,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!(
         address = %config.bind_address,
         environment = ?config.environment,
-        "rakkio API listening"
+        "Tidewell API listening"
     );
 
     axum::serve(
@@ -33,7 +33,7 @@ async fn main() -> anyhow::Result<()> {
 
 fn init_tracing() {
     let filter = tracing_subscriber::EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| "prosepect_api=debug,tower_http=info".into());
+        .unwrap_or_else(|_| "tidewell_api=debug,tower_http=info".into());
     tracing_subscriber::registry()
         .with(filter)
         .with(tracing_subscriber::fmt::layer())

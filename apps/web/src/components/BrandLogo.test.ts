@@ -24,7 +24,7 @@ function asset(path: string) {
   return new DOMParser().parseFromString(assetContents(path), 'image/svg+xml').documentElement
 }
 
-describe('BrandLogo rakkio artwork', () => {
+describe('BrandLogo Tidewell artwork', () => {
   it('ships the original Inter attribution and OFL license', () => {
     const license = assetContents('../../public/brand/Inter-OFL.txt')
     expect(createHash('sha256').update(license).digest('hex')).toBe(
@@ -32,7 +32,7 @@ describe('BrandLogo rakkio artwork', () => {
     )
   })
 
-  it('preserves the outlined rakkio geometry and inherits its foreground', () => {
+  it('preserves the outlined Tidewell geometry and inherits its foreground', () => {
     const wrapper = mount(BrandLogo)
     expect(wrapper.attributes('viewBox')).toBe('0 0 97 40')
     // Fingerprint of the reviewed six-letter outlined Inter wordmark.
@@ -53,7 +53,7 @@ describe('BrandLogo rakkio artwork', () => {
     })
     for (const logo of wrapper.findAll('svg')) {
       expect(logo.attributes('role')).toBe('img')
-      expect(logo.attributes('aria-label')).toBe('rakkio')
+      expect(logo.attributes('aria-label')).toBe('tidewell')
       expect(logo.attributes('focusable')).toBe('false')
       expect(logo.findAll('title, text, [id]')).toHaveLength(0)
     }
@@ -61,7 +61,7 @@ describe('BrandLogo rakkio artwork', () => {
     wrapper.unmount()
   })
 
-  it('keeps the standalone export and adaptive favicon on the rakkio icon geometry', () => {
+  it('keeps the standalone export and adaptive favicon on the Tidewell icon geometry', () => {
     const icon = asset('../../public/brand/icon.svg')
     const favicon = asset('../../public/favicon.svg')
     for (const svg of [icon, favicon]) {

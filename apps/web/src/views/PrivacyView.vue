@@ -5,26 +5,26 @@ import PublicPageShell from '../components/PublicPageShell.vue'
 <template>
   <PublicPageShell
     title="Privacy Policy"
-    summary="How rakkio collects, uses, stores, and protects personal data, including information received through Google APIs."
+    summary="How Tidewell collects, uses, stores, and protects personal data, including information received through Google APIs."
     last-updated="November 4, 2026"
   >
     <section>
-      <h2>1. Who operates rakkio</h2>
+      <h2>1. Who operates Tidewell</h2>
       <p>
-        rakkio is an independently operated productivity service based in Indonesia. The data
-        controller is Daniel, the independent operator of rakkio. Questions and personal-data
+        Tidewell is an independently operated productivity service based in Indonesia. The data
+        controller is Daniel, the independent operator of Tidewell. Questions and personal-data
         requests can be sent to
         <a href="mailto:daniel.manurung.dev@gmail.com">daniel.manurung.dev@gmail.com</a>.
       </p>
     </section>
 
     <section>
-      <h2>2. Data rakkio collects</h2>
+      <h2>2. Data Tidewell collects</h2>
       <h3>Account information</h3>
       <p>
-        When you sign in with Google, rakkio receives your Google account identifier, email address,
-        display name, and profile image. This information creates and secures your account. rakkio
-        also records the accepted Terms and Privacy Policy versions, acceptance time, and
+        When you sign in with Google, Tidewell receives your Google account identifier, email
+        address, display name, and profile image. This information creates and secures your account.
+        Tidewell also records the accepted Terms and Privacy Policy versions, acceptance time, and
         confirmation that the account holder meets the stated age requirement.
       </p>
 
@@ -42,7 +42,7 @@ import PublicPageShell from '../components/PublicPageShell.vue'
 
       <h3>Workspace content</h3>
       <p>
-        rakkio stores content you choose to create or import, including tasks, projects, notes,
+        Tidewell stores content you choose to create or import, including tasks, projects, notes,
         labels, schedules, reminders, daily plans, calendar events, recurrence information,
         attendees, locations, time zones, comments, and attachments. Content may include personal
         data about other people if you enter it.
@@ -64,20 +64,20 @@ import PublicPageShell from '../components/PublicPageShell.vue'
         Direct invitations are addressed to existing user identities, not email addresses. Invite
         links and codes are stored as one-way hashes, expire after seven days and can be revoked.
         They never sign you in, bypass account admission or grant leader privileges. Group content
-        is native to rakkio initially; it is not automatically synchronized to Google or sent to
+        is native to Tidewell initially; it is not automatically synchronized to Google or sent to
         Discord. Any group inclusion in Discord requires its own explicit sharing choice.
       </p>
 
       <h3>Google Calendar data</h3>
       <p>
-        Connecting Google Calendar is optional. If you connect it, rakkio receives your calendar
+        Connecting Google Calendar is optional. If you connect it, Tidewell receives your calendar
         list and access roles and reads, creates, updates, and deletes calendar events as needed to
         provide the synchronization features you request. This can include event titles,
         descriptions, dates and times, recurrence, attendees, locations, time zones, calendar
         identifiers, and synchronization metadata.
       </p>
       <p>
-        rakkio stores encrypted Google access and refresh credentials, provider identifiers, and
+        Tidewell stores encrypted Google access and refresh credentials, provider identifiers, and
         synchronization state so synchronization can continue while you are not actively using the
         site. Raw Google API responses are processed transiently rather than retained as duplicate
         payloads.
@@ -86,27 +86,27 @@ import PublicPageShell from '../components/PublicPageShell.vue'
       <h3>Google Tasks data</h3>
       <p>
         Google Tasks is a separate, optional connection. Granting its permission does not start
-        copying tasks: you choose a list and enable synchronization in Settings. rakkio reads your
+        copying tasks: you choose a list and enable synchronization in Settings. Tidewell reads your
         task-list names and identifiers to let you select a list, then reads and synchronizes task
-        titles, calendar dates, and completion states in that list. It may create the rakkio list
+        titles, calendar dates, and completion states in that list. It may create the Tidewell list
         and task copies you request. Exact deadline times and scheduled Calendar work blocks remain
         separate.
       </p>
       <p>
-        rakkio stores task identifiers, synchronization baselines, recovery references, and
+        Tidewell stores task identifiers, synchronization baselines, recovery references, and
         conflicting versions of these shared fields to avoid duplicate creation and unintended
-        overwrites. Google task notes are read transiently to recognize recovery references; rakkio
-        adds a reference to newly created copies but does not synchronize your private descriptions,
-        notes, or attachments to Google Tasks. These data are used only for the synchronization you
-        enable, not advertising, sale, or AI training.
+        overwrites. Google task notes are read transiently to recognize recovery references;
+        Tidewell adds a reference to newly created copies but does not synchronize your private
+        descriptions, notes, or attachments to Google Tasks. These data are used only for the
+        synchronization you enable, not advertising, sale, or AI training.
       </p>
 
       <h3>Discord integration</h3>
       <p>
         Discord is optional and requires a separate account connection and data-sharing notice in
-        Settings. rakkio requests only your Discord identity, stores your Discord user identifier,
+        Settings. Tidewell requests only your Discord identity, stores your Discord user identifier,
         username, chosen command time zone, connection time, and notice version, and links them to
-        your existing rakkio account. It does not request access to your chat history or retain
+        your existing Tidewell account. It does not request access to your chat history or retain
         Discord access or refresh tokens after checking your identity.
       </p>
       <p>
@@ -124,16 +124,16 @@ import PublicPageShell from '../components/PublicPageShell.vue'
 
       <h3>Technical and security information</h3>
       <p>
-        rakkio and its hosting providers process request information needed to deliver and secure
+        Tidewell and its hosting providers process request information needed to deliver and secure
         the service, such as network address, browser and device metadata, request route, response
-        status, timestamps, and diagnostic errors. rakkio uses short-lived network identifiers for
+        status, timestamps, and diagnostic errors. Tidewell uses short-lived network identifiers for
         rate limiting and records limited account activity for synchronization and security
         visibility. It does not use third-party advertising or behavioral analytics.
       </p>
 
       <h3>Browser storage</h3>
       <p>
-        rakkio uses a secure session cookie for authentication and browser storage for interface
+        Tidewell uses a secure session cookie for authentication and browser storage for interface
         preferences, dismissed reminders, and development-only authentication when running a local
         development build. A group invitation credential may be kept in this tab's session storage
         for up to 15 minutes so you can review it after signing in. Invitation credentials are
@@ -143,8 +143,8 @@ import PublicPageShell from '../components/PublicPageShell.vue'
     </section>
 
     <section>
-      <h2>3. Why rakkio processes data</h2>
-      <p>rakkio processes personal data to:</p>
+      <h2>3. Why Tidewell processes data</h2>
+      <p>Tidewell processes personal data to:</p>
       <ul>
         <li>authenticate you and maintain your account;</li>
         <li>
@@ -170,9 +170,9 @@ import PublicPageShell from '../components/PublicPageShell.vue'
     <section>
       <h2>4. How Google user data is used</h2>
       <p>
-        rakkio uses Google user data only to provide prominent, user-facing account, calendar, and
-        task functionality. rakkio's use and transfer to any other app of information received from
-        Google APIs adheres to the
+        Tidewell uses Google user data only to provide prominent, user-facing account, calendar, and
+        task functionality. Tidewell's use and transfer to any other app of information received
+        from Google APIs adheres to the
         <a href="https://developers.google.com/terms/api-services-user-data-policy"
           >Google API Services User Data Policy</a
         >, including the Limited Use requirements.
@@ -193,17 +193,18 @@ import PublicPageShell from '../components/PublicPageShell.vue'
 
     <section>
       <h2>5. When data is shared</h2>
-      <p>rakkio does not sell personal data. Data is shared only:</p>
+      <p>Tidewell does not sell personal data. Data is shared only:</p>
       <ul>
         <li>
-          with Google when you sign in or direct rakkio to synchronize calendar or task information;
+          with Google when you sign in or direct Tidewell to synchronize calendar or task
+          information;
         </li>
         <li>
           with infrastructure providers that host or deliver the service: Vercel for the web
           application and Discord command relay, Render for the API, Neon for PostgreSQL, and
           Cloudflare R2 for attachments;
         </li>
-        <li>when you direct rakkio to place information on a shared Google calendar;</li>
+        <li>when you direct Tidewell to place information on a shared Google calendar;</li>
         <li>
           with group members when you explicitly publish group content or confirm membership; only
           the public identity and authorized group fields described above are exposed. Personal
@@ -219,9 +220,9 @@ import PublicPageShell from '../components/PublicPageShell.vue'
         <li>when required by applicable law.</li>
       </ul>
       <p>
-        These providers may process data outside Indonesia. rakkio uses provider terms and
+        These providers may process data outside Indonesia. Tidewell uses provider terms and
         safeguards intended to protect data transferred across borders. Where applicable law
-        requires additional consent for a transfer, rakkio will request it before that transfer.
+        requires additional consent for a transfer, Tidewell will request it before that transfer.
       </p>
     </section>
 
@@ -256,22 +257,22 @@ import PublicPageShell from '../components/PublicPageShell.vue'
         Disconnect Google in Settings revokes the shared Google authorization once the queued
         disconnection completes. This stops both Calendar and Tasks access and removes stored Google
         credentials and Google-sourced calendar records. It does not delete your Google Tasks copies
-        or imported rakkio tasks. You can also revoke access from your Google Account. Retained task
-        mappings and recovery data are removed when your rakkio account is deleted.
+        or imported Tidewell tasks. You can also revoke access from your Google Account. Retained
+        task mappings and recovery data are removed when your Tidewell account is deleted.
       </p>
       <p>
         Disconnecting Discord stops future commands and removes the local identity link and command
-        receipts; existing rakkio tasks remain. Account deletion also removes the link. Temporary
+        receipts; existing Tidewell tasks remain. Account deletion also removes the link. Temporary
         command receipts expire after 15 minutes and are removed by bounded maintenance or on
-        disconnect. Incomplete connection attempts expire after ten minutes. Disconnecting rakkio
+        disconnect. Incomplete connection attempts expire after ten minutes. Disconnecting Tidewell
         cannot remove messages or other records already processed by Discord; manage those under
         Discord's controls and retention policy. You can also remove the app from Discord's
         settings.
       </p>
       <p>
-        You can delete your rakkio account from Settings. Account deletion revokes stored Google
+        You can delete your Tidewell account from Settings. Account deletion revokes stored Google
         authorization, removes attachment objects, and deletes your account and user-owned records
-        from active rakkio systems. Limited security or provider records may remain until their
+        from active Tidewell systems. Limited security or provider records may remain until their
         normal retention period expires or when retention is legally required. The handle
         reservation described above remains solely to prevent identity reuse, without retaining the
         plaintext handle or account link.
@@ -290,7 +291,7 @@ import PublicPageShell from '../components/PublicPageShell.vue'
         <li>raise a complaint with the competent personal-data protection authority.</li>
       </ul>
       <p>
-        rakkio provides JSON, CSV, Markdown, and iCalendar exports in Settings. For requests not
+        Tidewell provides JSON, CSV, Markdown, and iCalendar exports in Settings. For requests not
         available in the interface, email the address above from your account email. Identity may
         need to be verified before a request is completed.
       </p>
@@ -299,7 +300,7 @@ import PublicPageShell from '../components/PublicPageShell.vue'
     <section>
       <h2>8. Security</h2>
       <p>
-        rakkio uses HTTPS, tenant-scoped database access, opaque hashed sessions, CSRF protection,
+        Tidewell uses HTTPS, tenant-scoped database access, opaque hashed sessions, CSRF protection,
         encrypted Google credentials, private object storage, signed download links, rate limiting,
         and restricted production configuration. No service can guarantee absolute security. Please
         report suspected security problems privately using the contact address above rather than
@@ -310,7 +311,7 @@ import PublicPageShell from '../components/PublicPageShell.vue'
     <section>
       <h2>9. Children</h2>
       <p>
-        rakkio is not directed to children under 18 and does not knowingly collect their personal
+        Tidewell is not directed to children under 18 and does not knowingly collect their personal
         data. If you believe a child has provided personal data, contact the operator so it can be
         investigated and removed where required.
       </p>

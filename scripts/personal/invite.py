@@ -34,7 +34,7 @@ INSERT INTO account_invites (id, email)
 VALUES (gen_random_uuid(), '{email}') ON CONFLICT (LOWER(email)) DO NOTHING;
 COMMIT;
 """
-    subprocess.run(command + ["exec", "-T", "postgres", "psql", "-X", "-q", "-U", "prosepect", "-d", "prosepect", "-v", "ON_ERROR_STOP=1"],
+    subprocess.run(command + ["exec", "-T", "postgres", "psql", "-X", "-q", "-U", "tidewell", "-d", "tidewell", "-v", "ON_ERROR_STOP=1"],
                    input=sql, text=True, env=docker_env(), check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print("Configured owner invite is present; cap remains one. No Operations permission granted.")
 

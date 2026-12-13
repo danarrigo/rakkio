@@ -1,4 +1,4 @@
-# rakkio operations
+# Tidewell operations
 
 For one owner on one private Linux VPS, follow [Personal self-hosting](PERSONAL-SELF-HOSTING.md): its separate production Compose package includes one HTTPS hostname, a private persistent local files volume, owner invite bootstrap and matched backup/isolated restore procedures. The root `compose.yaml` remains development-only.
 
@@ -67,7 +67,7 @@ Migration `0026_workspace_content_limits.sql` adds transactional logical-content
 
 Existing content is backfilled, not removed. Growth over budget returns an actionable `content_quota_exceeded` error; deletion and shrinking remain possible. Private per-transaction deltas are applied to shared counters only at commit, preserving unrelated writers during an open deletion or Undo; failed commits roll back content and counters together. Backfill holds a brief write lock while installing triggers (a ten-second lock-acquisition timeout fails the migration safely instead of silently missing writes). Future migrations changing tracked row shapes must recount the derived counters in the same migration. Database serialization/deadlock aborts return 409 rather than exposing internal errors; preserve drafts and refresh, never blindly replay a write.
 
-Google authorization uses a ten-minute HttpOnly browser-binding cookie (`__Host-prosepect_oauth` with Secure in production). Keep the API hostname stable through authorization; do not strip its cookies at a proxy. In-flight authorizations started before migration `0025` must be restarted. Existing login sessions are not invalidated. Incremental consent also requires the originating account to remain signed in.
+Google authorization uses a ten-minute HttpOnly browser-binding cookie (`__Host-tidewell_oauth` with Secure in production). Keep the API hostname stable through authorization; do not strip its cookies at a proxy. In-flight authorizations started before migration `0025` must be restarted. Existing login sessions are not invalidated. Incremental consent also requires the originating account to remain signed in.
 
 Vercel and the supplied Caddy frontends apply CSP, framing, MIME and referrer protections. Vite production preview uses the Vercel policy for browser regression tests. If deploying a separate custom API origin, update CSP `connect-src` alongside `VITE_API_URL` and CORS. The default personal Caddy deployment uses same-origin API paths. Inline scripts and framing are denied; inline styles remain allowed for existing dynamic layouts, and HTTPS Markdown images remain supported. API responses are non-cacheable, use `no-referrer`, and add HSTS in production. Spreadsheet exports prefix potentially executable cells with an apostrophe; canonical task content and JSON exports remain unchanged.
 
@@ -86,13 +86,13 @@ The webhook has four dedicated admission slots, a 64 KiB signed raw-body cap and
 
 Important metrics include:
 
-- `prosepect_http_requests_total`
-- `prosepect_http_request_duration_seconds`
-- `prosepect_api_errors_total`
-- `prosepect_synchronization_duration_seconds`
-- `prosepect_sync_jobs_total`
-- `prosepect_sync_job_failures_total`
-- `prosepect_notification_deliveries_total`
+- `tidewell_http_requests_total`
+- `tidewell_http_request_duration_seconds`
+- `tidewell_api_errors_total`
+- `tidewell_synchronization_duration_seconds`
+- `tidewell_sync_jobs_total`
+- `tidewell_sync_job_failures_total`
+- `tidewell_notification_deliveries_total`
 
 Alert on sustained readiness failure, API 5xx responses, failed synchronization jobs, and a growing `sync_jobs` pending/failed backlog. PostgreSQL contains job errors, synchronization conflicts, and tenant-scoped activity history.
 
@@ -129,7 +129,7 @@ Unset or whitespace-only `ADMIN_USER_IDS` denies everyone. Malformed members, in
 
 The page polls every 60 seconds after a request finishes, only while mounted and visible. Requests do not overlap; hiding/unmounting cancels in-flight requests, and late results are ignored. Requests time out after 15 seconds. Failures retain the previous snapshot with a stale warning and a retry button; authorization denial clears it. A degraded response replaces old numbers with unknowns. Last successful refresh records receipt of a snapshot (which can itself be degraded), not overall service health.
 
-An independent **External uptime monitoring** panel displays the owner-configured public UptimeRobot badge for the hosted rakkio website/API and links to its uptime/outage history: <https://stats.uptimerobot.com/xz23PeH80u>. It uses the badge's SVG image, not third-party scripts or a secret API key. Its public identifiers live in `apps/web/src/components/OperationsUptime.vue`; self-hosted installations must replace them with their own monitor before treating the panel as their installation's uptime. The badge refreshes every 60 seconds while visible, follows the provider's actual check/cache intervals and switches with the app theme. A failed/15-second-timed-out image reports unknown, never Up inferred from a healthy snapshot. Receipt time is not monitor-check time. The panel remains independent of snapshot failures for an already-authorized owner; if authentication/API failure prevents Operations opening, use the external status-page link directly. External monitoring continues while this page is closed; configuring the panel does not verify email alert delivery or guarantee uptime. No monitor creation, pause, billing or provider-write controls are added.
+An independent **External uptime monitoring** panel displays the owner-configured public UptimeRobot badge for the hosted Tidewell website/API and links to its uptime/outage history: <https://stats.uptimerobot.com/xz23PeH80u>. It uses the badge's SVG image, not third-party scripts or a secret API key. Its public identifiers live in `apps/web/src/components/OperationsUptime.vue`; self-hosted installations must replace them with their own monitor before treating the panel as their installation's uptime. The badge refreshes every 60 seconds while visible, follows the provider's actual check/cache intervals and switches with the app theme. A failed/15-second-timed-out image reports unknown, never Up inferred from a healthy snapshot. Receipt time is not monitor-check time. The panel remains independent of snapshot failures for an already-authorized owner; if authentication/API failure prevents Operations opening, use the external status-page link directly. External monitoring continues while this page is closed; configuring the panel does not verify email alert delivery or guarantee uptime. No monitor creation, pause, billing or provider-write controls are added.
 
 For final failures or persistent waiting work, inspect worker logs through your normal authorized operational workflow and verify Google integration configuration. Do not share raw provider errors or tokens. For capacity issues, review the relevant provider console before changing limits. This page has no job controls and sends no alerts when closed.
 
@@ -139,7 +139,7 @@ Known static links (authentication and provider permissions still apply):
 - Hosted database and recovery settings: <https://console.neon.tech/>
 - Cloudflare/R2 storage and billing: <https://dash.cloudflare.com/>
 - Google integration configuration and quotas: <https://console.cloud.google.com/>
-- Worker workflow runs: <https://github.com/danarrigo/rakkio/actions>
+- Worker workflow runs: <https://github.com/danarrigo/tidewell/actions>
 - Independent public uptime and outage history: <https://stats.uptimerobot.com/xz23PeH80u>
 
 No historical metrics pipeline, billing integration, backup verification or custom control plane is included. Aggregate scans may need revisiting if retained job volume grows substantially; this first slice intentionally adds no schema/index migration.
@@ -168,7 +168,7 @@ The API uses the same durable queue immediately after local calendar or schedule
 Run one claim for diagnostics:
 
 ```bash
-cargo run -p prosepect-api --bin worker -- --once
+cargo run -p tidewell-api --bin worker -- --once
 ```
 
 Run the long-lived worker without `--once` for Docker Compose or a future always-on database server. That standalone mode actively polls; do not run it against a serverless free database if idle suspension is required. Jobs are idempotent per tenant. The API dispatcher instead wakes on startup, authenticated mutations, provider notifications, external worker calls and known durable retry/cleanup deadlines, processing at most 32 jobs per drain. After a drain, one query determines the next deadline relative to PostgreSQL's clock. An empty queue with no expiring records waits without database traffic. Due rows temporarily locked elsewhere retry after five seconds; infrastructure failures back off from five seconds to five minutes. Future retries and cleanup remain automatic without a manual Sync now action. Long jobs and backlog can delay them. The dispatcher does not keep Render Free awake or guarantee cron timing.
@@ -185,16 +185,16 @@ Back up both persistent storage classes together:
 Example local backup commands:
 
 ```bash
-docker compose exec -T postgres pg_dump -U prosepect -Fc prosepect > rakkio-postgres.dump
+docker compose exec -T postgres pg_dump -U tidewell -Fc tidewell > tidewell-postgres.dump
 docker compose run --rm --entrypoint /bin/sh -v "$PWD/backups:/backup" minio-init -c \
-  'mc alias set local http://minio:9000 "$S3_ACCESS_KEY_ID" "$S3_SECRET_ACCESS_KEY" && mc mirror local/prosepect /backup/objects'
+  'mc alias set local http://minio:9000 "$S3_ACCESS_KEY_ID" "$S3_SECRET_ACCESS_KEY" && mc mirror local/tidewell /backup/objects'
 ```
 
 For a managed PostgreSQL and S3-compatible deployment, use `pg_dump` and copy the bucket to an independent encrypted disk or storage account. A provider's point-in-time recovery window and the bucket itself are not independent backups. Example direct commands are:
 
 ```bash
-pg_dump "$DATABASE_URL" --format=custom --file=rakkio-postgres.dump
-aws s3 sync "s3://$S3_BUCKET" rakkio-r2-backup \
+pg_dump "$DATABASE_URL" --format=custom --file=tidewell-postgres.dump
+aws s3 sync "s3://$S3_BUCKET" tidewell-r2-backup \
   --endpoint-url "$S3_ENDPOINT" \
   --region auto
 ```

@@ -137,7 +137,7 @@ interface Reply {
 
 const UNCERTAIN_REPLY: Reply = {
   content:
-    'Could not confirm this command. Check rakkio before submitting it again; it may already have succeeded.',
+    'Could not confirm this command. Check Tidewell before submitting it again; it may already have succeeded.',
   components: [],
   allowed_mentions: { parse: [] },
 }
@@ -213,7 +213,7 @@ async function deliver(
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
-            'User-Agent': 'DiscordBot (https://github.com/danarrigo/rakkio, 0.1.0)',
+            'User-Agent': 'DiscordBot (https://github.com/danarrigo/tidewell, 0.1.0)',
           },
           body: JSON.stringify(reply),
           redirect: 'error',
@@ -274,7 +274,7 @@ async function forward(
           'Content-Type': 'application/json',
           'x-signature-timestamp': timestamp,
           'x-signature-ed25519': signature,
-          'x-rakkio-discord-deferred': '1',
+          'x-tidewell-discord-deferred': '1',
         },
         body: Buffer.from(raw),
         redirect: 'error',
@@ -302,7 +302,7 @@ async function forward(
       await result.body?.cancel()
       if (result.status === 204) return // Older API already delivered: rolling-deploy compatibility.
       if (result.status === 429) {
-        const providerLimited = result.headers.get('x-rakkio-discord-provider-rate-limit') === '1'
+        const providerLimited = result.headers.get('x-tidewell-discord-provider-rate-limit') === '1'
         if (await waitForCooldown(cooldown(result), budget)) continue
         if (providerLimited) return // Legacy API: do not issue an early fallback.
         break

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-28T12:26:37+00:00",
-  "title": "Design System: rakkio for Android",
+  "title": "Design System: Tidewell for Android",
   "extensions": {
     "colorMeta": {
       "shell": {
@@ -797,7 +797,7 @@
       "kind": "card",
       "refersTo": "list-row",
       "description": "Material list row: teal leading icon, chevron in-app, open-in-new when it leaves the app.",
-      "html": "<div class=\"ds-row\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Inbox</span><span class=\"ds-row-meta\">3 unsorted tasks</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12.6 12 8 7.4 9.4 6l6 6-6 6L8 16.6z\"/></svg></div><div class=\"ds-row\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Groups</span><span class=\"ds-row-meta\">Opens rakkio.com</span></span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M5 21q-.8 0-1.4-.6T3 19V5q0-.8.6-1.4T5 3h7v2H5v14h14v-7h2v7q0 .8-.6 1.4T19 21zm4.7-5.3-1.4-1.4L17.6 5H14V3h7v7h-2V6.4z\"/></svg></div>",
+      "html": "<div class=\"ds-row\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Inbox</span><span class=\"ds-row-meta\">3 unsorted tasks</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12.6 12 8 7.4 9.4 6l6 6-6 6L8 16.6z\"/></svg></div><div class=\"ds-row\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Groups</span><span class=\"ds-row-meta\">Opens tidewell.example</span></span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M5 21q-.8 0-1.4-.6T3 19V5q0-.8.6-1.4T5 3h7v2H5v14h14v-7h2v7q0 .8-.6 1.4T19 21zm4.7-5.3-1.4-1.4L17.6 5H14V3h7v7h-2V6.4z\"/></svg></div>",
       "css": ".ds-row { display: flex; align-items: center; min-height: 60px; padding: 8px 16px 8px 20px; background: #F4F7F7; border-bottom: 1px solid #CBD9DB; color: #4F6873; font-family: Roboto, system-ui, sans-serif; cursor: pointer; } .ds-row:hover { background: #E7EEEE; } .ds-row:focus-visible { outline: 2px solid #1F5D73; outline-offset: -2px; } .ds-row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; } .ds-row-title { color: #13303F; font-size: 16px; line-height: 22px; } .ds-row-meta { font-size: 14px; line-height: 20px; }"
     },
     {

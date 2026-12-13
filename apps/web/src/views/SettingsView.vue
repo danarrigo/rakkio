@@ -51,8 +51,8 @@ async function save() {
       sync_conflict_policy: conflictPolicy.value,
       sidebar_visible: sidebarVisible.value,
     })
-    if (theme.value === 'system') localStorage.removeItem('prosepect.theme')
-    else localStorage.setItem('prosepect.theme', theme.value)
+    if (theme.value === 'system') localStorage.removeItem('tidewell.theme')
+    else localStorage.setItem('tidewell.theme', theme.value)
     const dark =
       theme.value === 'dark' ||
       (theme.value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -153,7 +153,7 @@ async function deleteAccount() {
             <option value="ask">Always ask</option>
             <option value="latest">Keep most recently edited</option>
             <option value="google">Prefer Google</option>
-            <option value="prosepect">Prefer rakkio</option>
+            <option value="tidewell">Prefer Tidewell</option>
           </select>
         </label>
       </div>
@@ -286,7 +286,7 @@ async function deleteAccount() {
     <section class="border-b border-slate-200 py-8 dark:border-slate-800">
       <h2 class="text-sm font-semibold">Legal and privacy</h2>
       <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-        Review how rakkio handles your data and the terms for using the hosted service.
+        Review how Tidewell handles your data and the terms for using the hosted service.
       </p>
       <div class="mt-4 flex gap-4 text-sm">
         <RouterLink class="underline underline-offset-4" to="/privacy">Privacy Policy</RouterLink>

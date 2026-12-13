@@ -75,7 +75,7 @@ function connect() {
 }
 
 async function disconnect() {
-  if (!window.confirm('Disconnect Edunex? Imported tasks stay in rakkio.')) return
+  if (!window.confirm('Disconnect Edunex? Imported tasks stay in Tidewell.')) return
   busy.value = true
   error.value = ''
   message.value = ''
@@ -111,7 +111,7 @@ onMounted(load)
       Imports your Edunex assignments as tasks with their deadlines and the
       <code>edunex</code> label. Deadline changes on Edunex are copied, and submitting an assignment
       marks its task done. Tasks you delete here are not imported again. This browser syncs when you
-      open rakkio, at most every few hours.
+      open Tidewell, at most every few hours.
     </p>
 
     <p v-if="loading && !status" role="status" class="mt-4 text-sm text-slate-500">
@@ -171,7 +171,7 @@ onMounted(load)
           </ol>
           <p class="mt-2">
             The token acts as your Edunex login, so treat it like a password. It stays in this
-            browser and is sent only to Edunex, never to rakkio's server.
+            browser and is sent only to Edunex, never to Tidewell's server.
           </p>
         </details>
       </form>

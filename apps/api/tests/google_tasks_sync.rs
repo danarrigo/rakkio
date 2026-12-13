@@ -16,7 +16,9 @@ use axum::{
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
 use chrono::{Duration, Utc};
-use prosepect_api::{
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use tidewell_api::{
     config::GoogleOAuthConfig,
     google_auth::GoogleOAuth,
     google_tasks::TASKS_SCOPE,
@@ -24,8 +26,6 @@ use prosepect_api::{
     store::Store,
     sync_service::SyncService,
 };
-use serde_json::{Value, json};
-use sqlx::PgPool;
 use tokio::{net::TcpListener, sync::Mutex};
 use uuid::Uuid;
 
@@ -87,7 +87,7 @@ async fn update(
 
 async fn create_list(State(provider): State<Provider>) -> Json<Value> {
     provider.list_creates.fetch_add(1, Ordering::SeqCst);
-    Json(json!({"id":"new-list","title":"prosepect"}))
+    Json(json!({"id":"new-list","title":"tidewell"}))
 }
 
 struct Fixture {
@@ -108,7 +108,7 @@ async fn fixture(pool: &PgPool) -> anyhow::Result<Fixture> {
     let app = Router::new()
         .route(
             "/users/@me/lists",
-            get(|| async { Json(json!({"items":[{"id":"list","title":"prosepect"}]})) })
+            get(|| async { Json(json!({"items":[{"id":"list","title":"tidewell"}]})) })
                 .post(create_list),
         )
         .route("/lists/list/tasks", get(list).post(create))
@@ -193,12 +193,12 @@ fn edit(task: &Task) -> UpdateTaskRequest {
     }
 }
 
-fn app_state(f: &Fixture) -> anyhow::Result<prosepect_api::app::AppState> {
-    use prosepect_api::{
+fn app_state(f: &Fixture) -> anyhow::Result<tidewell_api::app::AppState> {
+    use tidewell_api::{
         config::ObjectStorageConfig, file_storage::FileStorage, rate_limit::LoginRateLimiter,
         sync_dispatcher::SyncDispatcher,
     };
-    Ok(prosepect_api::app::AppState {
+    Ok(tidewell_api::app::AppState {
         store: f.store.clone(),
         allow_insecure_dev_auth: true,
         invite_only: false,
@@ -213,7 +213,7 @@ fn app_state(f: &Fixture) -> anyhow::Result<prosepect_api::app::AppState> {
         discord: None,
         file_storage: FileStorage::new(&ObjectStorageConfig::Local {
             root: std::env::temp_dir()
-                .join("prosepect-tasks-fixture")
+                .join("tidewell-tasks-fixture")
                 .to_string_lossy()
                 .into_owned(),
         })?,
@@ -225,7 +225,7 @@ fn app_state(f: &Fixture) -> anyhow::Result<prosepect_api::app::AppState> {
         worker_trigger_token: None,
         sync_service: Some(f.service.clone()),
         sync_dispatcher: SyncDispatcher::default(),
-        metrics: prosepect_api::observability::initialize_metrics(),
+        metrics: tidewell_api::observability::initialize_metrics(),
     })
 }
 
@@ -234,7 +234,7 @@ async fn tasks_settings_routes_verify_provider_list_and_claim_creation_once(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     use axum::extract::State;
-    use prosepect_api::{
+    use tidewell_api::{
         auth::CurrentUser,
         extract::ApiJson,
         google_tasks_routes::{self, GoogleTasksCreateListRequest, GoogleTasksSettingsRequest},
@@ -258,7 +258,7 @@ async fn tasks_settings_routes_verify_provider_list_and_claim_creation_once(
     .await;
     assert!(matches!(
         rejected,
-        Err(prosepect_api::error::AppError::Forbidden(_))
+        Err(tidewell_api::error::AppError::Forbidden(_))
     ));
     assert_eq!(f.store.google_tasks_status(f.user).await?.version, 0);
     let (status, created) = google_tasks_routes::create_list(
@@ -301,7 +301,7 @@ async fn tasks_settings_routes_verify_provider_list_and_claim_creation_once(
     .await;
     assert!(matches!(
         repeated,
-        Err(prosepect_api::error::AppError::Conflict(_))
+        Err(tidewell_api::error::AppError::Conflict(_))
     ));
     assert_eq!(f.provider.list_creates.load(Ordering::SeqCst), 1);
     Ok(())
@@ -311,7 +311,7 @@ async fn tasks_settings_routes_verify_provider_list_and_claim_creation_once(
 async fn list_creation_after_saving_disabled_settings_is_claimed_once(
     pool: PgPool,
 ) -> anyhow::Result<()> {
-    use prosepect_api::{
+    use tidewell_api::{
         auth::CurrentUser,
         extract::ApiJson,
         google_tasks_routes::{self, GoogleTasksCreateListRequest, GoogleTasksSettingsRequest},
@@ -646,7 +646,7 @@ async fn tasks_sync_preserves_same_field_conflicts_and_conditional_write_rejecti
 async fn conflict_choices_merge_independent_edits_and_reject_stale_snapshots(
     pool: PgPool,
 ) -> anyhow::Result<()> {
-    use prosepect_api::google_tasks::TaskConflictChoice;
+    use tidewell_api::google_tasks::TaskConflictChoice;
     let f = fixture(&pool).await?;
     sync(&f, "initial").await?;
     let mut request = edit(&current(&f).await?);
@@ -673,7 +673,7 @@ async fn conflict_choices_merge_independent_edits_and_reject_stale_snapshots(
                 Uuid::now_v7(),
                 conflict.link_id,
                 conflict.id,
-                TaskConflictChoice::Prosepect
+                TaskConflictChoice::Tidewell
             )
             .await
             .is_err()
@@ -683,7 +683,7 @@ async fn conflict_choices_merge_independent_edits_and_reject_stale_snapshots(
             f.user,
             conflict.link_id,
             conflict.id,
-            TaskConflictChoice::Prosepect,
+            TaskConflictChoice::Tidewell,
         )
         .await?;
     assert!(
@@ -829,7 +829,7 @@ async fn uncertain_creation_can_be_left_unlinked_without_writes_or_reimport(
     );
     let mut worker = pool.begin().await?;
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
-        .bind(format!("prosepect-sync:{}", f.user))
+        .bind(format!("tidewell-sync:{}", f.user))
         .execute(&mut *worker)
         .await?;
     assert!(

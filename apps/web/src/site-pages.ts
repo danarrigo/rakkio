@@ -1,26 +1,26 @@
-export const SITE_ORIGIN = 'https://rakkio.com'
+export const SITE_ORIGIN = 'https://tidewell.example'
 
 export const PUBLIC_PAGES = [
   {
     path: '/',
-    title: 'rakkio',
+    title: 'tidewell',
     description:
-      'rakkio combines tasks, projects, notes, and calendars into one calm daily command center.',
+      'Tidewell combines tasks, projects, notes, and calendars into one calm daily command center.',
   },
   {
     path: '/privacy',
-    title: 'Privacy Policy | rakkio',
-    description: 'How rakkio collects, uses, stores, and protects personal data.',
+    title: 'Privacy Policy | tidewell',
+    description: 'How Tidewell collects, uses, stores, and protects personal data.',
   },
   {
     path: '/terms',
-    title: 'Terms of Service | rakkio',
-    description: 'The rules for accessing and using the hosted rakkio service.',
+    title: 'Terms of Service | tidewell',
+    description: 'The rules for accessing and using the hosted Tidewell service.',
   },
   {
     path: '/delete-account',
-    title: 'Delete your account | rakkio',
-    description: 'How to delete your rakkio account and request removal of your personal data.',
+    title: 'Delete your account | tidewell',
+    description: 'How to delete your Tidewell account and request removal of your personal data.',
   },
 ]
 

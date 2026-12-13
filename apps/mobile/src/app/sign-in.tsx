@@ -26,7 +26,7 @@ export default function SignInScreen() {
       setBusy(false)
     }
   }
-  const open = (path: string) => void WebBrowser.openBrowserAsync(`https://rakkio.com${path}`)
+  const open = (path: string) => void WebBrowser.openBrowserAsync(`https://tidewell.example${path}`)
 
   return (
     <View
@@ -45,7 +45,7 @@ export default function SignInScreen() {
           Your day in one place: plans, tasks, notes and calendars.
         </Text>
         <Text style={[type.body, { color: colors.onShellMuted }]}>
-          Public beta. Sign in with Google to start planning. If you already use rakkio.com,
+          Public beta. Sign in with Google to start planning. If you already use tidewell.example,
           everything is here too.
         </Text>
       </View>
@@ -104,9 +104,9 @@ export default function SignInScreen() {
         </View>
 
         <Text style={[type.support, { color: colors.onShellMuted }]}>
-          Sign-in shares your Google account identifier, email, name, and profile image with rakkio.
-          Google Calendar access is optional and requested separately when you connect it in
-          Settings.
+          Sign-in shares your Google account identifier, email, name, and profile image with
+          Tidewell. Google Calendar access is optional and requested separately when you connect it
+          in Settings.
         </Text>
       </View>
     </View>

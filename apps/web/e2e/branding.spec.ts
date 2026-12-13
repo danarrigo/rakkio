@@ -119,11 +119,32 @@ async function noOverflow(page: Page) {
   }
 }
 
+const FORMER_NAMES = ['rak' + 'kio', 'prose' + 'pect']
+
+async function noFormerName(page: Page) {
+  const shown = await page.evaluate(() =>
+    [
+      document.title,
+      document.body.innerText,
+      ...Array.from(
+        document.querySelectorAll('[aria-label], [alt], [title], meta[content]'),
+        (el) =>
+          ['aria-label', 'alt', 'title', 'content']
+            .map((name) => el.getAttribute(name) ?? '')
+            .join(' '),
+      ),
+    ]
+      .join('\n')
+      .toLowerCase(),
+  )
+  for (const name of FORMER_NAMES) expect(shown).not.toContain(name)
+}
+
 async function checkLogo(link: Locator, dark: boolean) {
-  await expect(link).toHaveAccessibleName('rakkio')
+  await expect(link).toHaveAccessibleName('tidewell')
   await expect(link).toHaveAttribute('href', '/')
   await expect(link).toBeInViewport()
-  const logo = link.getByRole('img', { name: 'rakkio', exact: true })
+  const logo = link.getByRole('img', { name: 'tidewell', exact: true })
   await expect(logo).toHaveCount(1)
   await expect(logo).toBeVisible()
   await expect(logo).toHaveAttribute('viewBox', '0 0 97 40')
@@ -156,14 +177,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await expect(page.locator('h1')).toHaveText(
             path === '/privacy' ? 'Privacy Policy' : 'Terms of Service',
           )
-        const home = page.getByRole('link', { name: 'rakkio', exact: true })
+        const home = page.getByRole('link', { name: 'tidewell', exact: true })
         await expect(home).toHaveCount(1)
         await checkLogo(home, colorScheme === 'dark')
         await expect(page).toHaveTitle(
           path === '/'
-            ? 'rakkio'
-            : `${path === '/privacy' ? 'Privacy Policy' : 'Terms of Service'} | rakkio`,
+            ? 'tidewell'
+            : `${path === '/privacy' ? 'Privacy Policy' : 'Terms of Service'} | tidewell`,
         )
+        await noFormerName(page)
         await noOverflow(page)
         await screenshot(page, testInfo, 'brand')
         if (testInfo.project.use.isMobile) {
@@ -187,17 +209,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('heading', { name: 'Notes', exact: true })).toBeVisible()
         const sidebar = page.getByRole('complementary', { name: 'Primary navigation' })
         const header = page.locator('header')
-        const home = page.getByRole('link', { name: 'rakkio', exact: true })
+        const home = page.getByRole('link', { name: 'tidewell', exact: true })
         await expect(home).toHaveCount(1)
         await checkLogo(home, colorScheme === 'dark')
         if (sidebarVisible && !testInfo.project.use.isMobile) {
           await expect(sidebar).toBeVisible()
-          await expect(sidebar.getByRole('link', { name: 'rakkio', exact: true })).toBeVisible()
-          await expect(header.getByRole('link', { name: 'rakkio', exact: true })).toHaveCount(0)
+          await expect(sidebar.getByRole('link', { name: 'tidewell', exact: true })).toBeVisible()
+          await expect(header.getByRole('link', { name: 'tidewell', exact: true })).toHaveCount(0)
         } else {
           await expect(sidebar).toHaveCount(0)
-          await expect(header.getByRole('link', { name: 'rakkio', exact: true })).toBeVisible()
+          await expect(header.getByRole('link', { name: 'tidewell', exact: true })).toBeVisible()
         }
+        await noFormerName(page)
         await noOverflow(page)
         await screenshot(page, testInfo, 'brand')
         await home.click()
@@ -220,7 +243,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await expect(sidebar).toBeVisible()
           await expect(page.getByRole('button', { name: 'Close navigation' })).toBeFocused()
           await checkLogo(
-            sidebar.getByRole('link', { name: 'rakkio', exact: true }),
+            sidebar.getByRole('link', { name: 'tidewell', exact: true }),
             colorScheme === 'dark',
           )
           await screenshot(page, testInfo, 'brand-navigation-open')
@@ -232,7 +255,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await expect(page).toHaveURL('/notes')
           await expect(toggle).toBeFocused()
           await toggle.click()
-          await sidebar.getByRole('link', { name: 'rakkio', exact: true }).click()
+          await sidebar.getByRole('link', { name: 'tidewell', exact: true }).click()
           await expect(page).toHaveURL('/')
           await expect(toggle).toBeFocused()
           await expect(sidebar).toHaveCount(0)
@@ -295,7 +318,7 @@ for (const sidebarVisible of [true, false]) {
         await expect(search).toHaveCSS('width', '256px')
       }
       await noOverflow(page)
-      const brand = page.getByRole('link', { name: 'rakkio', exact: true })
+      const brand = page.getByRole('link', { name: 'tidewell', exact: true })
       await expect(brand).toHaveCount(1)
       await expect(brand).toBeInViewport()
       if (width === 320 || width === 640)

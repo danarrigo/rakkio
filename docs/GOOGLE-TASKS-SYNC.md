@@ -4,12 +4,12 @@ This integration is not enabled or deployed yet. Existing Google Calendar sync i
 
 ## Agreed behavior
 
-- One-time additional Google Tasks permission, then automatic two-way title, date and completion synchronization in a dedicated prosepect list.
-- A prosepect deadline's date is projected onto Google's task calendar date. Google does **not** expose a true deadline or time through this API. Exact deadline times remain in prosepect; a remote date change must preserve an existing deadline's local time.
+- One-time additional Google Tasks permission, then automatic two-way title, date and completion synchronization in a dedicated Tidewell list.
+- A Tidewell deadline's date is projected onto Google's task calendar date. Google does **not** expose a true deadline or time through this API. Exact deadline times remain in Tidewell; a remote date change must preserve an existing deadline's local time.
 - Scheduled work blocks continue through Google Calendar, independently of Google Tasks.
-- Deletion in either app unlinks the copies and preserves the other app's task. It never automatically recreates the missing copy. An active prosepect deletion Undo receipt pauses the link until restoration or expiry.
+- Deletion in either app unlinks the copies and preserves the other app's task. It never automatically recreates the missing copy. An active Tidewell deletion Undo receipt pauses the link until restoration or expiry.
 - Merge changes to different fields. If both sides change the same field differently, retain both versions and require resolution instead of silently choosing a winner.
-- Do not silently truncate Google's longer titles to prosepect's 240-character limit.
+- Do not silently truncate Google's longer titles to Tidewell's 240-character limit.
 - Never import other Google lists, assigned tasks or unrelated Google account data automatically.
 
 ## Implementation gates

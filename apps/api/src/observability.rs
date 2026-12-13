@@ -41,19 +41,19 @@ pub async fn track_http_metrics(request: Request, next: Next) -> Response {
     let response = next.run(request).await;
     let status = response.status().as_u16().to_string();
     metrics::counter!(
-        "prosepect_http_requests_total",
+        "tidewell_http_requests_total",
         "method" => method,
         "path" => path,
         "status" => status.clone()
     )
     .increment(1);
     metrics::histogram!(
-        "prosepect_http_request_duration_seconds",
+        "tidewell_http_request_duration_seconds",
         "status" => status.clone()
     )
     .record(started.elapsed().as_secs_f64());
     if response.status().is_server_error() {
-        metrics::counter!("prosepect_api_errors_total", "status" => status).increment(1);
+        metrics::counter!("tidewell_api_errors_total", "status" => status).increment(1);
     }
     response
 }

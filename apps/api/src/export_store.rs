@@ -119,7 +119,7 @@ impl Store {
         .bind(user_id)
         .fetch_all(&self.pool)
         .await?;
-        let mut markdown = String::from("# rakkio notes\n\n");
+        let mut markdown = String::from("# Tidewell notes\n\n");
         for note in notes {
             markdown.push_str(&format!(
                 "## {}\n\n{}\n\n---\n\n",
@@ -142,11 +142,11 @@ impl Store {
         .fetch_all(&self.pool)
         .await?;
         let mut ics = String::from(
-            "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//rakkio//EN\r\nCALSCALE:GREGORIAN\r\n",
+            "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//tidewell//EN\r\nCALSCALE:GREGORIAN\r\n",
         );
         for event in events {
             ics.push_str("BEGIN:VEVENT\r\n");
-            ics.push_str(&format!("UID:{}@prosepect\r\n", event.id));
+            ics.push_str(&format!("UID:{}@tidewell\r\n", event.id));
             ics.push_str(&format!("DTSTAMP:{}\r\n", ics_time(event.updated_at)));
             ics.push_str(&format!("DTSTART:{}\r\n", ics_time(event.starts_at)));
             ics.push_str(&format!("DTEND:{}\r\n", ics_time(event.ends_at)));

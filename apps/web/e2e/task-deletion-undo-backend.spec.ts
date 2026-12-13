@@ -21,14 +21,14 @@ async function checkedJson(response: APIResponse) {
 async function sessionHeaders(page: Page) {
   await page.goto('/projects')
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible()
-  const id = await page.evaluate(() => localStorage.getItem('prosepect.development-user-id'))
+  const id = await page.evaluate(() => localStorage.getItem('tidewell.development-user-id'))
   expect(id).toBeTruthy()
   const response = await page.request.get('/api/v1/session', {
-    headers: { 'x-prosepect-user-id': id! },
+    headers: { 'x-tidewell-user-id': id! },
   })
   expect(response.ok()).toBe(true)
   const session = await response.json()
-  return { 'x-prosepect-user-id': id!, 'x-csrf-token': session.csrf_token as string }
+  return { 'x-tidewell-user-id': id!, 'x-csrf-token': session.csrf_token as string }
 }
 
 async function deleteThroughUI(page: Page, task: Task) {

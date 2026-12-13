@@ -300,7 +300,7 @@ async fn render_identity_ignores_xff_and_uses_only_overwritten_cf_ip(
 ) -> anyhow::Result<()> {
     let mut config = test_config();
     config.trust_proxy_headers = true;
-    config.trusted_proxy_ip_header = prosepect_api::rate_limit::ProxyIpHeader::CfConnectingIp;
+    config.trusted_proxy_ip_header = tidewell_api::rate_limit::ProxyIpHeader::CfConnectingIp;
     let router = app::build(&config, Store::from_pool(pool))?;
     for n in 0..11 {
         let response=router.clone().oneshot(Request::builder().uri("/api/v1/auth/google/start?terms_version=outdated&privacy_version=outdated&age_confirmed=true").header("x-forwarded-for",format!("198.51.100.{n}")).header("cf-connecting-ip","203.0.113.7").body(Body::empty())?).await?;

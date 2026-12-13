@@ -5,7 +5,7 @@
     viewBox="0 0 97 40"
     class="brand-logo"
     role="img"
-    aria-label="rakkio"
+    aria-label="tidewell"
     focusable="false"
   >
     <path

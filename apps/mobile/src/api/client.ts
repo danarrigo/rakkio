@@ -11,7 +11,7 @@ export type UserProfile = Schemas['UserProfile']
 export type CreateTaskRequest = Schemas['CreateTaskRequest']
 export type UpdateTaskRequest = Schemas['UpdateTaskRequest']
 
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'https://api.rakkio.com').replace(
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'https://api.tidewell.example').replace(
   /\/+$/,
   '',
 )
@@ -47,7 +47,7 @@ export const client = createClient<paths>({ baseUrl: API_URL })
 client.use({
   onRequest({ request }) {
     if (bearer) request.headers.set('Authorization', `Bearer ${bearer}`)
-    else if (DEV_USER_ID) request.headers.set('x-prosepect-user-id', DEV_USER_ID)
+    else if (DEV_USER_ID) request.headers.set('x-tidewell-user-id', DEV_USER_ID)
     return request
   },
   onResponse({ response }) {
@@ -74,7 +74,7 @@ export function describeError(cause: unknown) {
     if (cause.status === 409) return 'This changed somewhere else. Showing the latest version.'
     return cause.message
   }
-  return "Couldn't reach rakkio. Check your connection and try again."
+  return "Couldn't reach Tidewell. Check your connection and try again."
 }
 
 export async function listAllTasks(): Promise<Task[]> {

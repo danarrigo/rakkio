@@ -31,7 +31,7 @@ const disabled = computed(() => loading.value || busy.value || disconnecting.val
 function disconnectGoogle() {
   if (
     !window.confirm(
-      'Disconnect Google? This revokes both Calendar and Tasks access. Existing Google Tasks copies and rakkio tasks are kept.',
+      'Disconnect Google? This revokes both Calendar and Tasks access. Existing Google Tasks copies and Tidewell tasks are kept.',
     )
   )
     return
@@ -100,7 +100,7 @@ function deletionConflict(conflict: SyncConflict) {
   return conflict.allowed_resolutions.length === 1 && conflict.allowed_resolutions[0] === 'google'
 }
 
-async function resolve(conflict: SyncConflict, resolution: 'google' | 'prosepect' | 'latest') {
+async function resolve(conflict: SyncConflict, resolution: 'google' | 'tidewell' | 'latest') {
   if (disabled.value || !conflict.allowed_resolutions.includes(resolution)) return
   clearTimeout(timer)
   busy.value = true
@@ -192,8 +192,8 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <p class="mt-4 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-      Connecting lets rakkio view your Google calendar list and access roles and read, create,
-      update, or delete events on calendars allowed by your Google permissions. rakkio stores
+      Connecting lets Tidewell view your Google calendar list and access roles and read, create,
+      update, or delete events on calendars allowed by your Google permissions. Tidewell stores
       synchronized event fields and encrypted OAuth credentials only to provide calendar and
       scheduled-task synchronization. It does not use Google data for advertising, sale, or AI
       training. You can disconnect at any time. See the
@@ -257,13 +257,13 @@ onBeforeUnmount(() => {
           {{ deletionConflict(conflict) ? 'Keep Google' : 'Use Google' }}
         </button>
         <button
-          v-if="conflict.allowed_resolutions.includes('prosepect')"
+          v-if="conflict.allowed_resolutions.includes('tidewell')"
           class="secondary-button !h-8 !text-xs"
           type="button"
           :disabled="disabled"
-          @click="resolve(conflict, 'prosepect')"
+          @click="resolve(conflict, 'tidewell')"
         >
-          Use rakkio
+          Use Tidewell
         </button>
         <button
           v-if="conflict.allowed_resolutions.includes('latest')"

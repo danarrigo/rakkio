@@ -64,12 +64,12 @@ test('publishes a descriptive signed-out homepage and legal policies', async ({ 
   await expect(page.getByRole('alert')).toContainText('registrations are temporarily paused')
 
   await page.goto('/privacy')
-  await expect(page).toHaveTitle('Privacy Policy | rakkio')
+  await expect(page).toHaveTitle('Privacy Policy | tidewell')
   await expect(page.getByRole('heading', { name: 'Privacy Policy', level: 1 })).toBeVisible()
   await expect(page.getByText('Google API Services User Data Policy')).toBeVisible()
 
   await page.goto('/terms')
-  await expect(page).toHaveTitle('Terms of Service | rakkio')
+  await expect(page).toHaveTitle('Terms of Service | tidewell')
   await expect(page.getByRole('heading', { name: 'Terms of Service', level: 1 })).toBeVisible()
   await expect(page.getByText('laws of the Republic of Indonesia')).toBeVisible()
 })
@@ -78,7 +78,7 @@ test('does not render demo identity or unfinished feature placeholders', async (
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Make today count.' })).toBeVisible()
   await expect(page.locator('body')).not.toContainText(
-    /Soon|Calendar foundation comes next|rakkio Developer/i,
+    /Soon|Calendar foundation comes next|tidewell Developer/i,
   )
 })
 
@@ -672,11 +672,11 @@ async function removeTestTask(page: Page, taskName: string) {
 
 async function removeTestTasks(page: Page, taskNames: string[]) {
   const userId = await page
-    .evaluate(() => localStorage.getItem('prosepect.development-user-id'))
+    .evaluate(() => localStorage.getItem('tidewell.development-user-id'))
     .catch(() => null)
   if (!userId) return
 
-  const headers = { 'x-prosepect-user-id': userId }
+  const headers = { 'x-tidewell-user-id': userId }
   const tasksResponse = await page.request.get('/api/v1/tasks?limit=100', { headers })
   if (!tasksResponse.ok()) return
   const body = (await tasksResponse.json()) as {
@@ -698,11 +698,11 @@ async function removeTestTasks(page: Page, taskNames: string[]) {
 
 async function removeTestProject(page: Page, projectName: string) {
   const userId = await page
-    .evaluate(() => localStorage.getItem('prosepect.development-user-id'))
+    .evaluate(() => localStorage.getItem('tidewell.development-user-id'))
     .catch(() => null)
   if (!userId) return
 
-  const headers = { 'x-prosepect-user-id': userId }
+  const headers = { 'x-tidewell-user-id': userId }
   const projectsResponse = await page.request.get('/api/v1/projects?limit=100', { headers })
   if (!projectsResponse.ok()) return
   const projects = (await projectsResponse.json()) as {

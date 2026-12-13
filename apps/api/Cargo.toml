@@ -1,5 +1,5 @@
 [package]
-name = "prosepect-api"
+name = "tidewell-api"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

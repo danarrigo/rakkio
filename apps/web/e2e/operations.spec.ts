@@ -4,7 +4,7 @@ import type { OperationsSnapshot } from '../src/api/types'
 
 const badgePattern = 'https://badge.uptimerobot.com/psp/*.svg?*'
 const badgeSvg =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="181" height="24"><rect width="181" height="24" fill="#15803d"/><text x="8" y="17" fill="white">prosepect status: Up</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="181" height="24"><rect width="181" height="24" fill="#15803d"/><text x="8" y="17" fill="white">tidewell status: Up</text></svg>'
 test.beforeEach(async ({ page }) => {
   await page.route(badgePattern, (route) =>
     route.fulfill({ contentType: 'image/svg+xml', body: badgeSvg }),

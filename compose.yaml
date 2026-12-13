@@ -1,14 +1,14 @@
-name: prosepect
+name: tidewell
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: prosepect
-      POSTGRES_USER: prosepect
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prosepect}
+      POSTGRES_DB: tidewell
+      POSTGRES_USER: tidewell
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tidewell}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U prosepect -d prosepect"]
+      test: ["CMD-SHELL", "pg_isready -U tidewell -d tidewell"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -19,8 +19,8 @@ services:
     image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-prosepect}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-prosepect-development-secret}
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-tidewell}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-tidewell-development-secret}
     ports:
       - "127.0.0.1:9000:9000"
     volumes:
@@ -31,12 +31,12 @@ services:
     depends_on:
       - minio
     environment:
-      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-prosepect}
-      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-prosepect-development-secret}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-tidewell}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-tidewell-development-secret}
     entrypoint: >-
       /bin/sh -c '
-      until mc alias set local http://minio:9000 $${S3_ACCESS_KEY_ID:-prosepect} $${S3_SECRET_ACCESS_KEY:-prosepect-development-secret}; do sleep 1; done;
-      mc mb --ignore-existing local/prosepect;
+      until mc alias set local http://minio:9000 $${S3_ACCESS_KEY_ID:-tidewell} $${S3_SECRET_ACCESS_KEY:-tidewell-development-secret}; do sleep 1; done;
+      mc mb --ignore-existing local/tidewell;
       '
 
   api:
@@ -46,7 +46,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-development}
       BIND_ADDRESS: 0.0.0.0:3000
-      DATABASE_URL: postgres://prosepect:${POSTGRES_PASSWORD:-prosepect}@postgres:5432/prosepect
+      DATABASE_URL: postgres://tidewell:${POSTGRES_PASSWORD:-tidewell}@postgres:5432/tidewell
       DATABASE_MAX_CONNECTIONS: 10
       CORS_ALLOWED_ORIGIN: ${APP_URL:-http://localhost:8080}
       APP_URL: ${APP_URL:-http://localhost:8080}
@@ -54,12 +54,12 @@ services:
       INVITE_ONLY: ${INVITE_ONLY:-false}
       MAX_USER_ACCOUNTS: ${MAX_USER_ACCOUNTS:-}
       TRUST_PROXY_HEADERS: "true"
-      S3_BUCKET: prosepect
+      S3_BUCKET: tidewell
       S3_REGION: us-east-1
       S3_ENDPOINT: http://minio:9000
       S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
-      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-prosepect}
-      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-prosepect-development-secret}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-tidewell}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-tidewell-development-secret}
       S3_ALLOW_HTTP: "true"
       S3_VIRTUAL_HOSTED_STYLE: "false"
       DISCORD_APPLICATION_ID: ${DISCORD_APPLICATION_ID:-}
@@ -74,7 +74,7 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       GOOGLE_CALENDAR_WEBHOOK_URL: ${GOOGLE_CALENDAR_WEBHOOK_URL:-}
       TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
-      RUST_LOG: prosepect_api=info,tower_http=info
+      RUST_LOG: tidewell_api=info,tower_http=info
     depends_on:
       postgres:
         condition: service_healthy
@@ -90,10 +90,10 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    entrypoint: ["prosepect-worker"]
+    entrypoint: ["tidewell-worker"]
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: postgres://prosepect:${POSTGRES_PASSWORD:-prosepect}@postgres:5432/prosepect
+      DATABASE_URL: postgres://tidewell:${POSTGRES_PASSWORD:-tidewell}@postgres:5432/tidewell
       DATABASE_MAX_CONNECTIONS: 5
       ALLOW_INSECURE_DEV_AUTH: ${ALLOW_INSECURE_DEV_AUTH:-true}
       INVITE_ONLY: ${INVITE_ONLY:-false}
@@ -102,7 +102,7 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       GOOGLE_CALENDAR_WEBHOOK_URL: ${GOOGLE_CALENDAR_WEBHOOK_URL:-}
       TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
-      RUST_LOG: prosepect_api=info
+      RUST_LOG: tidewell_api=info
     depends_on:
       postgres:
         condition: service_healthy

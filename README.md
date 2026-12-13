@@ -2,7 +2,7 @@
   <img src="apps/web/public/favicon.svg" alt="" width="64" height="64">
 </p>
 
-<h1 align="center">rakkio</h1>
+<h1 align="center">Tidewell</h1>
 
 <p align="center">
   <strong>A calmer place to plan your day.</strong><br>
@@ -16,17 +16,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/danarrigo/rakkio/actions/workflows/ci.yml"><img src="https://github.com/danarrigo/rakkio/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="https://github.com/danarrigo/rakkio/actions/workflows/security.yml"><img src="https://github.com/danarrigo/rakkio/actions/workflows/security.yml/badge.svg?branch=main" alt="Dependency security status"></a>
+  <a href="https://github.com/danarrigo/tidewell/actions/workflows/ci.yml"><img src="https://github.com/danarrigo/tidewell/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/danarrigo/tidewell/actions/workflows/security.yml"><img src="https://github.com/danarrigo/tidewell/actions/workflows/security.yml/badge.svg?branch=main" alt="Dependency security status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-475569" alt="License: AGPL-3.0"></a>
 </p>
 
 ---
 
-rakkio brings daily planning and longer-term work together. Capture an idea in your inbox, turn it into a task or project, and decide what deserves your attention today. Keep supporting notes and attachments alongside the work instead of scattered across apps.
+Tidewell brings daily planning and longer-term work together. Capture an idea in your inbox, turn it into a task or project, and decide what deserves your attention today. Keep supporting notes and attachments alongside the work instead of scattered across apps.
 
 > [!NOTE]
-> There is no hosted instance of rakkio. Run it locally or on your own server; each installation uses its own Google OAuth credentials and storage.
+> There is no hosted instance of Tidewell. Run it locally or on your own server; each installation uses its own Google OAuth credentials and storage.
 
 ## Features
 
@@ -67,8 +67,8 @@ Create a local PostgreSQL database, then configure the API's process environment
 
 ```bash
 # Example local credentials only. Adjust for your PostgreSQL installation.
-export DATABASE_URL='postgres://postgres:postgres@localhost:5432/prosepect'
-cargo run -p prosepect-api --bin prosepect-api
+export DATABASE_URL='postgres://postgres:postgres@localhost:5432/tidewell'
+cargo run -p tidewell-api --bin tidewell-api
 ```
 
 **Terminal 2: frontend**
@@ -82,7 +82,7 @@ Open the app at **<http://localhost:5173>** and Swagger UI at **<http://localhos
 When Google synchronization is configured, start the worker in another terminal with the same API environment:
 
 ```bash
-cargo run -p prosepect-api --bin worker
+cargo run -p tidewell-api --bin worker
 ```
 
 Add `--once` to claim at most one synchronization job for diagnostics.
@@ -165,8 +165,6 @@ docs/              Feature guides and operator documentation
 PRD.md             Authoritative product requirements
 CONTEXT.md         Shared product terminology
 ```
-
-**Compatibility note:** the public name is rakkio. Legacy Rust crate, cookie, database, and provider-provenance identifiers are deliberately retained. Existing data and Google mappings are not renamed or recreated.
 
 ## Documentation
 

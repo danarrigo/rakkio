@@ -103,29 +103,29 @@ async function closeSidebar() {
 }
 
 function applyTheme() {
-  const preference = localStorage.getItem('prosepect.theme')
+  const preference = localStorage.getItem('tidewell.theme')
   dark.value = preference ? preference === 'dark' : media.matches
   document.documentElement.classList.toggle('dark', dark.value)
 }
 
 function toggleTheme() {
-  localStorage.setItem('prosepect.theme', dark.value ? 'light' : 'dark')
+  localStorage.setItem('tidewell.theme', dark.value ? 'light' : 'dark')
   applyTheme()
 }
 
 function handleSystemTheme() {
-  if (!localStorage.getItem('prosepect.theme')) applyTheme()
+  if (!localStorage.getItem('tidewell.theme')) applyTheme()
 }
 
 function dismissReminder(taskId: string, remindAt: string) {
   dismissedReminders.value = [...dismissedReminders.value, reminderKey(taskId, remindAt)].slice(
     -500,
   )
-  localStorage.setItem('prosepect.dismissed-reminders', JSON.stringify(dismissedReminders.value))
+  localStorage.setItem('tidewell.dismissed-reminders', JSON.stringify(dismissedReminders.value))
 }
 
 function loadDismissedReminders() {
-  return parseDismissedReminders(localStorage.getItem('prosepect.dismissed-reminders'))
+  return parseDismissedReminders(localStorage.getItem('tidewell.dismissed-reminders'))
 }
 
 function setAwaitingGo(value: boolean) {
@@ -208,7 +208,7 @@ watch(
     try {
       if (await autoSynchronizeEdunex()) await store.refresh()
     } catch (cause) {
-      // Settings shows Edunex problems; opening rakkio stays quiet.
+      // Settings shows Edunex problems; opening Tidewell stays quiet.
       console.warn('Edunex sync skipped', cause)
     }
   },

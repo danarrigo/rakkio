@@ -23,7 +23,7 @@ test('public pages have unique canonical URLs and useful HTML without JavaScript
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(1)
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         'href',
-        `https://rakkio.com${path === '/' ? '/' : path}`,
+        `https://tidewell.example${path === '/' ? '/' : path}`,
       )
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow')
     }
@@ -36,7 +36,7 @@ test('crawl files have real formats and list only public canonical pages', async
   const robots = await request.get('/robots.txt')
   expect(robots.status()).toBe(200)
   expect(robots.headers()['content-type']).toContain('text/plain')
-  expect(await robots.text()).toContain('Sitemap: https://rakkio.com/sitemap.xml')
+  expect(await robots.text()).toContain('Sitemap: https://tidewell.example/sitemap.xml')
   expect(await robots.text()).not.toContain('<html')
   const sitemap = await request.get('/sitemap.xml')
   expect(sitemap.status()).toBe(200)
@@ -44,7 +44,7 @@ test('crawl files have real formats and list only public canonical pages', async
   const xml = await sitemap.text()
   const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])
   expect(locations).toEqual(
-    publicPages.map(([path]) => `https://rakkio.com${path === '/' ? '/' : path}`),
+    publicPages.map(([path]) => `https://tidewell.example${path === '/' ? '/' : path}`),
   )
 })
 
@@ -163,9 +163,9 @@ test('client navigation updates metadata and unknown routes stay on a real not-f
   await page.getByRole('link', { name: 'Privacy', exact: true }).first().click()
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://rakkio.com/privacy',
+    'https://tidewell.example/privacy',
   )
-  await expect(page).toHaveTitle('Privacy Policy | rakkio')
+  await expect(page).toHaveTitle('Privacy Policy | tidewell')
   const response = await page.goto('/blog.html')
   expect(response!.status()).toBe(404)
   await expect(page).toHaveURL(/\/blog\.html$/)
