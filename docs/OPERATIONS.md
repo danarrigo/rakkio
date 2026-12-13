@@ -2,7 +2,7 @@
 
 For one owner on one private Linux VPS, follow [Personal self-hosting](PERSONAL-SELF-HOSTING.md): its separate production Compose package includes one HTTPS hostname, a private persistent local files volume, owner invite bootstrap and matched backup/isolated restore procedures. The root `compose.yaml` remains development-only.
 
-This guide also covers development Docker Compose and the hosted Vercel/Render deployment. TLS must terminate at the hosting platform or a trusted reverse proxy.
+This guide also covers development Docker Compose. There is no official hosted instance; the former Vercel/Render/Neon/R2 deployment has been shut down. TLS must terminate at the hosting platform or a trusted reverse proxy.
 
 ## Production configuration
 
@@ -16,7 +16,7 @@ Production startup intentionally fails unless these invariants hold:
 - `MAX_USER_FILE_STORAGE_BYTES` is positive and does not exceed `MAX_TOTAL_FILE_STORAGE_BYTES`
 - `MAX_TOTAL_FILE_STORAGE_BYTES` is set below the provider's free storage allowance
 - `MAX_USER_ACCOUNTS` is a positive hard capacity when configured
-- `WORKER_TRIGGER_TOKEN` contains at least 32 random characters when hosted cron is enabled
+- `WORKER_TRIGGER_TOKEN` contains at least 32 random characters when an external scheduler calls the worker trigger endpoint
 - `DATABASE_URL`, `APP_URL`, and `CORS_ALLOWED_ORIGIN` point at production services
 
 Generate the credential-encryption key with:
@@ -32,88 +32,9 @@ INSERT INTO account_invites (id, email)
 VALUES (gen_random_uuid(), LOWER('person@example.com'));
 ```
 
-Render Blueprint service names identify resources, not just display labels. Keep `render.yaml` aligned with the existing `rakkio-api` service, whose legacy hostname remains `prosepect-api.onrender.com`. Renaming the service in the dashboard without updating the Blueprint can cause the next YAML sync to create a duplicate. Removing a resource from YAML does not delete that resource; inspect it separately before any manual cleanup, and never delete the original service or its database/storage to resolve a duplicate.
-
 Only set `TRUST_PROXY_HEADERS=true` when untrusted clients cannot bypass the hosting platform or configured reverse proxy. `TRUSTED_PROXY_IP_HEADER` selects exactly one ingress-overwritten IP header: `cf-connecting-ip` on Render, or `x-forwarded-for` behind the supplied Caddy configuration. Render appends to XFF, so its leftmost entry is not trusted. The default automatically selects CF on Render (`RENDER=true`) and sanitized single-IP XFF elsewhere. Forwarded chains, duplicate/invalid selected headers and `X-Real-IP` are not trusted; missing/invalid identity falls back to the socket peer. Do not pass an attacker-controlled selected header through your proxy.
 
 For public registration, keep `INVITE_ONLY=true` until the Privacy Policy and Terms are live, Google OAuth production verification is complete, backup restoration has been tested, alerts are enabled, and production smoke tests pass. Then set `INVITE_ONLY=false` while retaining `MAX_USER_ACCOUNTS`. The account limit is checked under a PostgreSQL advisory transaction lock: new registrations are rejected at capacity, while existing users remain able to sign in. Hosted sign-in requires affirmative acceptance of the current Terms and Privacy Policy and stores the accepted versions and age confirmation in `legal_acceptances`.
-
-## Hosted free-tier deployment
-
-The supported hosted-beta topology is:
-
-- Vercel serves the Vue application at `https://rakkio.com`.
-- Render Free runs the Axum API at `https://api.rakkio.com`.
-- Local mutations wake an in-process synchronization dispatcher and Google webhooks enqueue inbound changes.
-- GitHub Actions is configured to call an authenticated recovery and watch-renewal endpoint hourly, conserving serverless database compute. Execution is best-effort and can be delayed by hours.
-- Neon PostgreSQL stores all canonical and operational state. Its production project display name is `rakkio`; existing database/role names, endpoint hostnames and IDs are retained for compatibility.
-- A private Cloudflare R2 bucket stores attachments through presigned URLs.
-
-This topology does not require a Google Cloud billing account. Render Free is suitable for a personal beta, not a production SLA. The hourly synchronization trigger does not keep the API continuously awake. Render Free sleeps after 15 idle minutes and can take about one minute to wake. Frequent external HTTP checks can keep the API awake, even if database-free liveness checks still allow Neon to suspend. Free services can be suspended when monthly allowances are exhausted. GitHub schedules can be delayed and public-repository schedules are disabled after 60 days without repository activity.
-
-### Guided setup
-
-Run the checked-in wizard from the repository root:
-
-```bash
-./scripts/deploy-render.sh
-```
-
-The wizard opens each required dashboard, captures secrets with hidden input, stores resumable values in ignored `.env.deploy`, configures the scheduled worker's GitHub secrets, and guides the Render Blueprint and Vercel deployments. Do not commit `.env.deploy`.
-
-### Render API
-
-`render.yaml` defines one Singapore-region Docker web service on the Free plan. Render builds `apps/api/Dockerfile` with the repository root as its build context, checks database-free `/health`, and deploys changes from the default branch. The Blueprint prompts for PostgreSQL, Google, encryption, and R2 credentials rather than storing them in Git.
-
-Render must receive these canonical public values:
-
-```text
-APP_URL                         https://rakkio.com
-CORS_ALLOWED_ORIGIN             https://rakkio.com,https://prosepect.com
-GOOGLE_REDIRECT_URI             https://api.rakkio.com/api/v1/auth/google/callback
-GOOGLE_CALENDAR_WEBHOOK_URL     https://api.rakkio.com/webhooks/google/calendar
-BIND_ADDRESS                    0.0.0.0:10000
-MAX_USER_ACCOUNTS               100
-MAX_USER_FILE_STORAGE_BYTES     104857600
-MAX_TOTAL_FILE_STORAGE_BYTES    5368709120
-```
-
-Generate `WORKER_TRIGGER_TOKEN` with `openssl rand -hex 32`, store the same value in Render and the GitHub secret `PROSEPECT_WORKER_TRIGGER_TOKEN`, and never put it in source control.
-
-Attach `api.rakkio.com` as a Render custom domain and add the DNS record Render displays. Managed TLS provisioning can take time.
-
-### Scheduled worker
-
-`.github/workflows/worker.yml` calls `POST /internal/synchronization/run` at minute 7 of each hour to avoid the busiest start-of-hour scheduling window. The API verifies a bearer token, enqueues stale calendar synchronization and expiring webhook watches, and processes at most one claim. This remains the durable recovery path when an immediate dispatch or Google notification is missed. Overlapping runs are serialized. Scheduled runs use `scripts/worker_request.py` (Python standard library plus `curl`): they do not compile Rust and do not start a worker container. The job remains skipped until `PROSEPECT_WORKER_ENABLED=true` and `PROSEPECT_WORKER_TRIGGER_TOKEN` is configured.
-
-Worker POST requests retry only explicit HTTP429 responses, with 30/60/120-second backoff and a 360-second total request/retry budget (at most four attempts, each at most 180 seconds). `Retry-After` can extend a delay but cannot exceed the remaining budget. Ambiguous POST network failures/timeouts and 5xx responses are not replayed because work may already have started. Readiness GET requests also retry transient network/408/5xx errors within a separate 150-second budget. Redirects are not followed. Each attempt logs status, curl exit code and only allowlisted diagnostic headers (Retry-After, hosting/request IDs, server and content type), never credentials, cookies or response bodies. Local HTTP regression tests run in CI. Persistent throttling, exhausted budgets, malformed success responses, network, authentication, enqueue, or worker infrastructure failures still fail the workflow. A separate bounded `GET /ready` in the same job also verifies the API's PostgreSQL readiness response, even when the trigger fails. A successful trigger does **not** prove Google synchronization succeeded: `SyncService::run_once` records provider failures for retry and can still return `processed: true` with HTTP 200. Inspect the Operations queue/final-failure snapshot and authorized worker logs separately.
-
-The repository is public, so standard GitHub-hosted runners are free. Actual recovery schedules have been observed delayed by hours; the configured hourly cadence is not a timing guarantee. Neither this job nor Render's health check is independent uptime monitoring, and neither verifies alert delivery. Enable Actions failure notifications and manually run the workflow after changing synchronization configuration. Before public beta, configure an independent free HTTP monitor for the frontend and `/health`, a missed-recovery-run check, and a tested alert destination. See [the public-beta checklist](PUBLIC-BETA-CHECKLIST.md) for owner-only release gates.
-
-### Domains and OAuth
-
-Use these canonical values:
-
-```text
-Frontend                  https://rakkio.com
-API                       https://api.rakkio.com
-Google redirect           https://api.rakkio.com/api/v1/auth/google/callback
-Google Calendar webhook   https://api.rakkio.com/webhooks/google/calendar
-CORS allowed origins      https://rakkio.com,https://prosepect.com
-```
-
-The Google OAuth client must use the redirect URI exactly. The Vercel production environment must set `VITE_API_URL=https://api.rakkio.com`.
-
-A public Google OAuth application must configure:
-
-```text
-Application homepage     https://rakkio.com
-Privacy Policy           https://rakkio.com/privacy
-Terms of Service         https://rakkio.com/terms
-Authorized domain        rakkio.com
-```
-
-Verify domain ownership using a Google Cloud project owner or editor in Google Search Console. Submit brand and sensitive-scope verification with an English-language video showing the full OAuth consent screen, the exact requested Calendar scopes, and the user-facing synchronization workflow. Keep production in Testing and `INVITE_ONLY=true` until Google approves it.
 
 ## Docker Compose (development)
 
@@ -134,7 +55,7 @@ Do not publish PostgreSQL directly. For S3 deployments a production reverse prox
 
 ## Request and content budgets
 
-The hosted beta has bounded API capacity (`apps/api/src/request_limits.rs`): 32 active API requests and two large operations (uploads, imports, exports, note-list reads and downloads). Each account has eight active requests, at most four writes and one large operation, plus 240 writes/600 reads per minute. Existing narrower action limits still apply. Normal request bursts wait briefly for capacity; saturation returns 429, never an automatic mutation replay. Public authentication has four separate slots so a slow provider does not occupy normal account capacity. Health/readiness remain independent of API capacity; CSRF-protected logout remains available at an account's write cap. A 50-task batch and its independent Undo operations fit within the write budget.
+The API has bounded capacity (`apps/api/src/request_limits.rs`): 32 active API requests and two large operations (uploads, imports, exports, note-list reads and downloads). Each account has eight active requests, at most four writes and one large operation, plus 240 writes/600 reads per minute. Existing narrower action limits still apply. Normal request bursts wait briefly for capacity; saturation returns 429, never an automatic mutation replay. Public authentication has four separate slots so a slow provider does not occupy normal account capacity. Health/readiness remain independent of API capacity; CSRF-protected logout remains available at an account's write cap. A 50-task batch and its independent Undo operations fit within the write budget.
 
 Ordinary JSON bodies are limited to 1 MiB; Todoist imports have an 8 MiB encoded-body limit as well as their existing task-count limit. Upload requests allow only the configured file maximum plus 16 KiB of multipart overhead. File bytes and UUID metadata are bounded as they stream in, before storage reservation; duplicate/unknown fields are rejected. JSON and multipart body reading each have a 60-second deadline before mutation processing. Oversized bodies return 413. The configured attachment-storage quotas are unchanged.
 
@@ -252,14 +173,6 @@ cargo run -p prosepect-api --bin worker -- --once
 
 Run the long-lived worker without `--once` for Docker Compose or a future always-on database server. That standalone mode actively polls; do not run it against a serverless free database if idle suspension is required. Jobs are idempotent per tenant. The API dispatcher instead wakes on startup, authenticated mutations, provider notifications, external worker calls and known durable retry/cleanup deadlines, processing at most 32 jobs per drain. After a drain, one query determines the next deadline relative to PostgreSQL's clock. An empty queue with no expiring records waits without database traffic. Due rows temporarily locked elsewhere retry after five seconds; infrastructure failures back off from five seconds to five minutes. Future retries and cleanup remain automatic without a manual Sync now action. Long jobs and backlog can delay them. The dispatcher does not keep Render Free awake or guarantee cron timing.
 
-### Serverless compute allowance
-
-Neon's default idle-suspension timeout is five minutes. Small repetitive queries can consume the compute allowance even when CPU usage and database size are low. Use `/health` for Render and external liveness monitors, including existing UptimeRobot monitors; a monitor merely named `/health` is not proof its target URL was changed. Keep `/ready` dependency-based rather than returning a cached or fabricated success. This trades continuous database-health monitoring for idle suspension; the hourly worker still checks PostgreSQL and fails on dependency errors.
-
-The hosted hourly schedule reduces idle recovery frequency, not manual sync or Google webhook dispatch. Data changes and scheduled retries remain durable. Cleanup still honors expiry and upload grace periods, and storage reservations stay charged until deletion is acknowledged. A suspended API resumes deadline discovery on startup; expiry authorization never depends on background cleanup having run.
-
-Check usage and the reset date in Neon after deployment, without probing the database repeatedly during the observation window. Observe compute state through Neon's control-plane API instead. Already-consumed CU-hours are not refunded by this fix. Active app tabs, real user work, provider retries, external `/ready` probes and standalone workers can still use the remaining allowance; this is not a promise of uninterrupted free hosting. Do not raise the plan, billing limits or resource sizes automatically.
-
 Interrupted jobs left in `running` status are not automatically reclaimed, even after their lease expires. Safe recovery requires live-worker exclusion and claim fencing; lease expiry alone does not prove that processing stopped. Do not bulk-reset these rows or replay exhausted jobs without inspecting their state.
 
 ## Backups and migration to a server
@@ -277,7 +190,7 @@ docker compose run --rm --entrypoint /bin/sh -v "$PWD/backups:/backup" minio-ini
   'mc alias set local http://minio:9000 "$S3_ACCESS_KEY_ID" "$S3_SECRET_ACCESS_KEY" && mc mirror local/prosepect /backup/objects'
 ```
 
-For the hosted beta, use `pg_dump` against Neon and copy R2 objects to an independent encrypted disk or storage account. The database provider's short point-in-time recovery window and R2 itself are not independent backups. Example direct commands are:
+For a managed PostgreSQL and S3-compatible deployment, use `pg_dump` and copy the bucket to an independent encrypted disk or storage account. A provider's point-in-time recovery window and the bucket itself are not independent backups. Example direct commands are:
 
 ```bash
 pg_dump "$DATABASE_URL" --format=custom --file=rakkio-postgres.dump
@@ -288,9 +201,7 @@ aws s3 sync "s3://$S3_BUCKET" rakkio-r2-backup \
 
 These examples are not an encrypted backup procedure by themselves. Run them only inside an approved encrypted destination, with authorized credentials supplied securely, and arrange a consistent database/object capture (for example, an owner-approved write pause). Do not put credentials in command history or commit dumps. Retain independently protected recovery keys, including `TOKEN_ENCRYPTION_KEY` if restoring stored integration credentials, with access separate from the encrypted backup.
 
-Readiness review: the saved `DATABASE_URL` is missing, so no database backup can be made from the available configuration. No independent encrypted destination or isolated restore target has been approved. No secrets were read and no backup was attempted. The [public-beta checklist](PUBLIC-BETA-CHECKLIST.md) records the prerequisites and restore evidence required.
-
-For a migration, disable the GitHub synchronization workflow, restore PostgreSQL and objects to the approved destination, configure the same environment contract, and switch DNS only after reviewed validation. For a restore rehearsal, keep outbound Google access, webhook registration, notifications, and all workers/dispatchers disabled or blocked. A restored production database contains live integration state: never start it with unrestricted production-provider access. Validate attachment contents and tenant isolation without contacting real users or calendars before deciding whether a real migration may enable synchronization.
+For a migration, restore PostgreSQL and objects to the approved destination, configure the same environment contract, and switch DNS only after reviewed validation. For a restore rehearsal, keep outbound Google access, webhook registration, notifications, and all workers/dispatchers disabled or blocked. A restored production database contains live integration state: never start it with unrestricted production-provider access. Validate attachment contents and tenant isolation without contacting real users or calendars before deciding whether a real migration may enable synchronization.
 
 ## Google integration recovery
 
