@@ -17,10 +17,25 @@ interface MovePair {
 }
 
 export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const container = containerRef.current;
+    if (!container) return;
+    const active = activeRef.current;
+    if (activePly === 0 || !active) {
+      container.scrollTop = 0;
+      return;
+    }
+    const box = container.getBoundingClientRect();
+    const cell = active.getBoundingClientRect();
+    const margin = cell.height;
+    if (cell.top - margin < box.top) {
+      container.scrollTop += cell.top - margin - box.top;
+    } else if (cell.bottom + margin > box.bottom) {
+      container.scrollTop += cell.bottom + margin - box.bottom;
+    }
   }, [activePly]);
 
   const pairs: MovePair[] = [];
@@ -37,16 +52,8 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
     }
   }
 
-  if (moves.length === 0) {
-    return (
-      <div className="flex h-40 items-center justify-center text-sm text-[var(--muted)]">
-        Load a game to inspect moves.
-      </div>
-    );
-  }
-
   const renderMoveCell = (move: MoveAnalysis | undefined) => {
-    if (!move) return <div className="h-8" />;
+    if (!move) return <span />;
     const isActive = move.ply === activePly;
     const meta = move.label ? LABEL_META[move.label] : null;
 
@@ -54,22 +61,20 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
       <button
         ref={isActive ? activeRef : null}
         type="button"
+        aria-current={isActive ? "true" : undefined}
         onClick={() => onSelectPly(move.ply)}
-        className={`flex h-8 w-full items-center justify-between gap-1.5 rounded px-2 text-left font-mono text-sm tabular-nums transition-colors ${
-          isActive
-            ? "bg-[var(--accent)]/20 text-[var(--fg)] ring-1 ring-[var(--accent)]"
-            : "text-[var(--fg)] hover:bg-white/5"
+        className={`flex h-full min-w-0 items-center justify-between gap-2 rounded px-2 text-left font-mono text-sm -outline-offset-2 transition-colors ${
+          isActive ? "bg-cell font-semibold text-gold" : "hover:bg-lifted"
         }`}
       >
-        <span className="truncate font-medium">{move.san}</span>
-        {meta ? (
+        <span className="truncate">{move.san}</span>
+        {meta && (
           <span
-            className={`shrink-0 rounded border px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none ${meta.bgClass} ${meta.textClass} ${meta.borderClass}`}
+            className="shrink-0 font-sans text-xs font-medium"
+            style={{ color: meta.color }}
           >
             {meta.display}
           </span>
-        ) : (
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/15" />
         )}
       </button>
     );
@@ -77,25 +82,32 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
 
   return (
     <div
-      className="max-h-[340px] overflow-y-auto pr-1"
+      ref={containerRef}
+      data-testid="move-list"
+      className="max-h-80 overflow-y-auto overscroll-contain px-3 py-2 lg:max-h-none lg:min-h-36 lg:flex-1"
       role="list"
       aria-label="Game moves"
     >
-      <div className="space-y-0.5">
-        {pairs.map((pair) => (
+      {pairs.map((pair) => {
+        const isActiveRow =
+          activePly > 0 &&
+          (pair.white?.ply === activePly || pair.black?.ply === activePly);
+        return (
           <div
             key={pair.moveNumber}
             role="listitem"
-            className="grid grid-cols-[2.25rem_1fr_1fr] items-center gap-1"
+            className={`grid h-[30px] grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-1 rounded ${
+              isActiveRow ? "bg-row" : ""
+            }`}
           >
-            <span className="pr-1 text-right font-mono text-xs text-[var(--muted)] tabular-nums">
+            <span className="text-right font-mono text-xs text-muted tabular-nums">
               {pair.moveNumber}.
             </span>
             {renderMoveCell(pair.white)}
             {renderMoveCell(pair.black)}
           </div>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }

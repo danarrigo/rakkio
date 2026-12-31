@@ -9,6 +9,15 @@ interface SavedReviewsPanelProps {
   onDeleteReview: (id: string) => void;
 }
 
+function describeMistakes({ summary }: GameReview): string | null {
+  const blunders = summary.white.counts.blunder + summary.black.counts.blunder;
+  const bad = summary.white.counts.bad + summary.black.counts.bad;
+  const parts = [];
+  if (blunders > 0) parts.push(`${blunders} blunder${blunders > 1 ? "s" : ""}`);
+  if (bad > 0) parts.push(`${bad} bad`);
+  return parts.length > 0 ? parts.join(", ") : null;
+}
+
 export function SavedReviewsPanel({
   reviews,
   activeReviewId,
@@ -17,22 +26,25 @@ export function SavedReviewsPanel({
 }: SavedReviewsPanelProps) {
   if (reviews.length === 0) {
     return (
-      <div className="rounded-lg border border-[var(--border)] bg-[#14171c] p-6 text-center">
-        <p className="text-sm font-medium text-[var(--fg)]">No saved reviews yet</p>
-        <p className="mt-1 text-xs text-[var(--muted)]">
-          Finished reviews are saved automatically in this browser&apos;s IndexedDB.
+      <div className="px-5 py-6">
+        <h2 className="text-sm font-medium">No saved reviews yet</h2>
+        <p className="mt-1 text-[13px] text-muted">
+          Finished reviews are saved in this browser automatically.
         </p>
       </div>
     );
   }
 
   return (
-    <ul className="space-y-2" aria-label="Saved reviews">
+    <ul
+      className="divide-y divide-seam lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+      aria-label="Saved reviews"
+    >
       {reviews.map((item) => {
+        const { white, black, result, opening } = item.metadata;
         const isCurrent = item.id === activeReviewId;
-        const blunders =
-          item.summary.white.counts.blunder + item.summary.black.counts.blunder;
-        const bads = item.summary.white.counts.bad + item.summary.black.counts.bad;
+        const mistakes = describeMistakes(item);
+        const moveCount = Math.ceil(item.moves.length / 2);
         const dateLabel = new Date(item.analyzedAt).toLocaleDateString(undefined, {
           month: "short",
           day: "numeric",
@@ -43,48 +55,42 @@ export function SavedReviewsPanel({
         return (
           <li
             key={item.id}
-            className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 transition-colors ${
-              isCurrent
-                ? "border-[var(--accent)] bg-[var(--accent)]/10"
-                : "border-[var(--border)] bg-[#14171c] hover:border-[#3b424f]"
-            }`}
+            className={`flex items-center gap-3 pr-5 ${isCurrent ? "bg-lifted" : ""}`}
           >
             <button
               type="button"
+              aria-current={isCurrent ? "true" : undefined}
               onClick={() => onOpenReview(item)}
-              className="min-w-0 flex-1 text-left"
+              className="group min-w-0 flex-1 py-3.5 pl-5 text-left -outline-offset-2"
             >
-              <div className="flex items-center gap-2">
-                <span className="truncate text-sm font-medium text-[var(--fg)]">
-                  {item.metadata.white} vs {item.metadata.black}
+              <span className="flex items-baseline gap-2">
+                <span className="truncate text-sm font-medium group-hover:text-gold">
+                  {white} vs {black}
                 </span>
-                <span className="shrink-0 font-mono text-xs text-[var(--muted)] tabular-nums">
-                  {item.metadata.result}
+                <span className="shrink-0 font-mono text-xs text-muted tabular-nums">
+                  {result}
                 </span>
-              </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--muted)] tabular-nums">
-                <span>{Math.ceil(item.moves.length / 2)} moves</span>
-                {item.metadata.opening && (
-                  <span className="truncate text-[#dfc19e]">
-                    {item.metadata.opening.eco} {item.metadata.opening.name}
-                  </span>
-                )}
-                {(blunders > 0 || bads > 0) && (
-                  <span>
-                    {blunders > 0 ? `${blunders} blunder${blunders > 1 ? "s" : ""}` : ""}
-                    {blunders > 0 && bads > 0 ? ", " : ""}
-                    {bads > 0 ? `${bads} bad` : ""}
-                  </span>
-                )}
-                <span>{dateLabel}</span>
-              </div>
+              </span>
+              {opening && (
+                <span className="mt-1 block truncate text-xs text-muted">
+                  <span className="font-mono">{opening.eco}</span> {opening.name}
+                </span>
+              )}
+              <span className="mt-1 block text-xs text-muted tabular-nums">
+                {moveCount} {moveCount === 1 ? "move" : "moves"}
+                {mistakes && `, ${mistakes}`}
+                <span className="mx-1.5" aria-hidden="true">
+                  ·
+                </span>
+                {dateLabel}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => onDeleteReview(item.id)}
-              aria-label={`Delete review ${item.metadata.white} vs ${item.metadata.black}`}
-              className="shrink-0 rounded px-2 py-1 text-xs text-[var(--muted)] hover:bg-[#f87171]/15 hover:text-[#fca5a5]"
+              aria-label={`Delete review ${white} vs ${black}`}
+              className="h-8 shrink-0 rounded border border-control px-2.5 text-xs text-muted transition-colors hover:border-danger hover:text-danger"
             >
               Delete
             </button>

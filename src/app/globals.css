@@ -1,55 +1,76 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #121417;
-  --surface: #1a1d23;
-  --border: #2a2f38;
-  --fg: #f1efe9;
-  --muted: #98a2b3;
-  --accent: #86b781;
-}
-
 @theme inline {
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-stage: #0e1013;
+  --color-spotlight: #181c22;
+  --color-panel: #13161b;
+  --color-lifted: #1b212a;
+  --color-row: #222833;
+  --color-cell: #2e3643;
+  --color-seam: #1f242c;
+  --color-control: #3a4350;
+  --color-ivory: #f1ede4;
+  --color-muted: #98a2b3;
+  --color-gold: #e5a93c;
+  --color-gold-hover: #f0ba56;
+  --color-ink: #111317;
+  --color-danger: #ff7b73;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
-  box-sizing: border-box;
+  scrollbar-color: #343c49 transparent;
+  scrollbar-width: thin;
 }
 
 html,
 body {
-  background-color: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  caret-color: var(--accent);
+  background-color: #0e1013;
+  color: #f1ede4;
+  caret-color: #e5a93c;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
 }
 
 ::selection {
-  background-color: rgba(134, 183, 129, 0.3);
-  color: var(--fg);
+  background-color: rgba(229, 169, 60, 0.32);
+  color: #f1ede4;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #e5a93c;
   outline-offset: 2px;
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.arena-stage {
+  container-type: inline-size;
+  background: radial-gradient(circle at 50% 48%, #181c22 0%, #0e1013 72%);
 }
 
-::-webkit-scrollbar-track {
-  background: #14171c;
+.arena-board {
+  --eval-width: 22px;
+  --stage-gutter: 16px;
+  --board-size: min(
+    max(100dvh - 150px, 300px),
+    100cqw - var(--stage-gutter) - var(--eval-width),
+    780px
+  );
+  width: calc(var(--board-size) + var(--eval-width));
 }
 
-::-webkit-scrollbar-thumb {
-  background: #303744;
-  border-radius: 4px;
+@media (min-width: 64rem) {
+  .arena-board {
+    --stage-gutter: 48px;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #40495a;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

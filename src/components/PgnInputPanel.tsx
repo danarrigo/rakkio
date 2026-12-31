@@ -23,29 +23,28 @@ export function PgnInputPanel({
         e.preventDefault();
         onStartReview(pgnText);
       }}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-3 p-5 lg:min-h-0 lg:flex-1"
     >
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor="pgn-input" className="text-sm font-medium text-[var(--fg)]">
-          Paste PGN
+      <div className="flex items-center justify-between gap-2 text-[13px]">
+        <label htmlFor="pgn-input" className="text-sm font-medium">
+          Game PGN
         </label>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4 text-muted">
           <button
             type="button"
             onClick={() => onChangePgn(SAMPLE_PGN)}
-            className="text-xs font-medium text-[var(--accent)] hover:underline"
+            className="py-1 underline decoration-control underline-offset-4 hover:text-ivory"
           >
             Load sample game
           </button>
-          {pgnText.trim().length > 0 && (
-            <button
-              type="button"
-              onClick={() => onChangePgn("")}
-              className="text-xs text-[var(--muted)] hover:text-[var(--fg)]"
-            >
-              Clear
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={pgnText.length === 0}
+            onClick={() => onChangePgn("")}
+            className="py-1 underline decoration-control underline-offset-4 hover:text-ivory disabled:opacity-40"
+          >
+            Clear
+          </button>
         </div>
       </div>
 
@@ -53,32 +52,28 @@ export function PgnInputPanel({
         id="pgn-input"
         value={pgnText}
         onChange={(e) => onChangePgn(e.target.value)}
-        rows={11}
         spellCheck={false}
+        aria-invalid={error !== null}
+        aria-describedby={error ? "pgn-error" : undefined}
         placeholder={'[White "Player 1"]\n[Black "Player 2"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...'}
-        className="w-full resize-y rounded-lg border border-[var(--border)] bg-[#14171c] p-3 font-mono text-xs leading-relaxed text-[var(--fg)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+        className="min-h-60 w-full resize-none rounded border border-seam bg-stage p-3 font-mono text-base leading-relaxed tabular-nums placeholder:text-muted focus-visible:outline-offset-0 lg:min-h-32 lg:flex-1 lg:text-[13px]"
       />
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#f87171]/40 bg-[#f87171]/12 px-3 py-2 text-xs text-[#fca5a5]"
-        >
+        <p id="pgn-error" role="alert" className="text-[13px] leading-snug text-danger">
           {error}
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-[var(--muted)]">
-          Runs locally in your browser using Stockfish 19 lite.
-        </p>
-        <button
-          type="submit"
-          className="shrink-0 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#111411] transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {isAnalyzing ? "Restart review" : "Review game"}
-        </button>
-      </div>
+      <button
+        type="submit"
+        className="h-11 shrink-0 rounded bg-gold text-sm font-semibold text-ink transition-colors hover:bg-gold-hover"
+      >
+        {isAnalyzing ? "Restart review" : "Review game"}
+      </button>
+      <p className="text-xs text-muted">
+        Stockfish 19 lite runs in your browser. Finished reviews are saved here.
+      </p>
     </form>
   );
 }
