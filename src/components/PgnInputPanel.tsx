@@ -1,6 +1,7 @@
 "use client";
 
 import { SAMPLE_PGN } from "@/lib/pgn";
+import { ErrorNote } from "./ErrorNote";
 
 interface PgnInputPanelProps {
   pgnText: string;
@@ -9,6 +10,9 @@ interface PgnInputPanelProps {
   onChangePgn: (value: string) => void;
   onStartReview: (pgn: string) => void;
 }
+
+const TEXT_BUTTON =
+  "min-h-9 rounded px-1 text-sm font-medium text-walnut underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-walnut";
 
 export function PgnInputPanel({
   pgnText,
@@ -23,26 +27,30 @@ export function PgnInputPanel({
         e.preventDefault();
         onStartReview(pgnText);
       }}
-      className="flex flex-col gap-3"
+      className="flex flex-col"
     >
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor="pgn-input" className="text-sm font-medium text-[var(--fg)]">
-          Paste PGN
+      <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.01em] text-balance">
+        Go back over a finished game
+      </h2>
+      <p className="mt-2 max-w-[52ch] leading-relaxed text-muted">
+        Paste the PGN and Stockfish 19 lite will label every move and show the three
+        lines it preferred. It all runs in your browser.
+      </p>
+
+      <div className="mt-6 flex items-center justify-between gap-3">
+        <label htmlFor="pgn-input" className="text-sm font-semibold">
+          Game PGN
         </label>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onChangePgn(SAMPLE_PGN)}
-            className="text-xs font-medium text-[var(--accent)] hover:underline"
+            className={TEXT_BUTTON}
           >
             Load sample game
           </button>
           {pgnText.trim().length > 0 && (
-            <button
-              type="button"
-              onClick={() => onChangePgn("")}
-              className="text-xs text-[var(--muted)] hover:text-[var(--fg)]"
-            >
+            <button type="button" onClick={() => onChangePgn("")} className={TEXT_BUTTON}>
               Clear
             </button>
           )}
@@ -53,32 +61,26 @@ export function PgnInputPanel({
         id="pgn-input"
         value={pgnText}
         onChange={(e) => onChangePgn(e.target.value)}
-        rows={11}
+        rows={12}
         spellCheck={false}
+        aria-invalid={error !== null}
+        aria-describedby={error ? "pgn-error" : undefined}
         placeholder={'[White "Player 1"]\n[Black "Player 2"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...'}
-        className="w-full resize-y rounded-lg border border-[var(--border)] bg-[#14171c] p-3 font-mono text-xs leading-relaxed text-[var(--fg)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+        className="mt-1.5 w-full resize-y rounded-md border border-line-strong bg-ivory p-3.5 font-mono text-base leading-relaxed tabular-nums placeholder:text-muted aria-invalid:border-danger sm:text-[13px]"
       />
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#f87171]/40 bg-[#f87171]/12 px-3 py-2 text-xs text-[#fca5a5]"
-        >
-          {error}
-        </p>
+        <div className="mt-3">
+          <ErrorNote id="pgn-error" message={error} />
+        </div>
       )}
 
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-[var(--muted)]">
-          Runs locally in your browser using Stockfish 19 lite.
-        </p>
-        <button
-          type="submit"
-          className="shrink-0 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#111411] transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {isAnalyzing ? "Restart review" : "Review game"}
-        </button>
-      </div>
+      <button
+        type="submit"
+        className="mt-4 min-h-11 rounded-md bg-walnut px-6 font-semibold text-ivory transition-colors hover:bg-walnut-deep sm:self-start"
+      >
+        {isAnalyzing ? "Restart review" : "Review game"}
+      </button>
     </form>
   );
 }

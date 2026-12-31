@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Chessboard } from "react-chessboard";
 import type { Arrow } from "react-chessboard";
 import { parsePgnGame, SAMPLE_PGN, STANDARD_START_FEN } from "@/lib/pgn";
 import { runGameReview } from "@/lib/review-runner";
@@ -11,8 +10,11 @@ import type { GameReview } from "@/lib/types";
 import { EngineLinesPanel } from "./EngineLinesPanel";
 import { EvalBar } from "./EvalBar";
 import { EvalTimeline } from "./EvalTimeline";
+import { ErrorNote } from "./ErrorNote";
+import { Icon } from "./Icon";
 import { MoveList } from "./MoveList";
 import { PgnInputPanel } from "./PgnInputPanel";
+import { ReviewBoard } from "./ReviewBoard";
 import { SavedReviewsPanel } from "./SavedReviewsPanel";
 import { SummaryStrip } from "./SummaryStrip";
 
@@ -160,6 +162,11 @@ export function RakkioApp() {
     []
   );
 
+  const handleChangePgn = useCallback((value: string) => {
+    setPgnText(value);
+    setError(null);
+  }, []);
+
   const handleOpenSaved = useCallback(
     (saved: GameReview) => {
       stopAnalysis();
@@ -206,7 +213,7 @@ export function RakkioApp() {
       {
         startSquare: best.bestMoveUci.slice(0, 2),
         endSquare: best.bestMoveUci.slice(2, 4),
-        color: "rgba(74, 222, 128, 0.8)",
+        color: "#14603a",
       },
     ];
   }, [activeMove, showBestArrow]);
@@ -214,34 +221,23 @@ export function RakkioApp() {
   const squareStyles = useMemo<Record<string, React.CSSProperties>>(() => {
     if (!activeMove) return {};
     return {
-      [activeMove.from]: { backgroundColor: "rgba(250, 204, 21, 0.28)" },
-      [activeMove.to]: { backgroundColor: "rgba(250, 204, 21, 0.42)" },
+      [activeMove.from]: { backgroundColor: "rgba(226, 178, 38, 0.5)" },
+      [activeMove.to]: { backgroundColor: "rgba(226, 178, 38, 0.72)" },
     };
   }, [activeMove]);
 
-  const topPlayer = flipped
-    ? {
-        name: review?.metadata.white ?? "White",
-        elo: review?.metadata.whiteElo,
-        accuracy: review?.summary.white.accuracy ?? null,
-      }
-    : {
-        name: review?.metadata.black ?? "Black",
-        elo: review?.metadata.blackElo,
-        accuracy: review?.summary.black.accuracy ?? null,
-      };
-
-  const bottomPlayer = flipped
-    ? {
-        name: review?.metadata.black ?? "Black",
-        elo: review?.metadata.blackElo,
-        accuracy: review?.summary.black.accuracy ?? null,
-      }
-    : {
-        name: review?.metadata.white ?? "White",
-        elo: review?.metadata.whiteElo,
-        accuracy: review?.summary.white.accuracy ?? null,
-      };
+  const whitePlayer: PlayerInfo = {
+    side: "white",
+    name: review?.metadata.white ?? "White",
+    elo: review?.metadata.whiteElo,
+    accuracy: review?.summary.white.accuracy ?? null,
+  };
+  const blackPlayer: PlayerInfo = {
+    side: "black",
+    name: review?.metadata.black ?? "Black",
+    elo: review?.metadata.blackElo,
+    accuracy: review?.summary.black.accuracy ?? null,
+  };
 
   const isAnalyzing = progress !== null;
   const progressPct =
@@ -250,48 +246,30 @@ export function RakkioApp() {
       : 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-6 w-6 text-[var(--accent)]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M8 19h8" />
-              <path d="M7 22h10" />
-              <path d="M9 19l1-7h4l1 7" />
-              <path d="M8 8h8l-1 4H9L8 8z" />
-              <path d="M8 8V4h2.5v2h3V4H16v4" />
-            </svg>
-            <span className="text-lg font-semibold tracking-tight text-[var(--fg)]">
+    <div className="flex min-h-screen flex-col">
+      <header className="relative border-b border-line">
+        <div className="mx-auto flex h-15 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Icon name="rook" className="h-7 w-7 text-walnut" />
+            <h1 className="font-serif text-[26px] font-semibold leading-none tracking-[-0.02em]">
               Rakkio
-            </span>
+            </h1>
             {review?.metadata.opening && (
-              <span className="hidden truncate text-xs text-[var(--muted)] md:inline">
+              <span className="ml-3 hidden truncate text-sm text-muted md:inline">
                 {review.metadata.opening.eco} {review.metadata.opening.name}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             {isAnalyzing && (
-              <div className="flex items-center gap-2.5 rounded-md border border-[var(--border)] bg-[#14171c] px-3 py-1.5 text-xs">
-                <span className="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse" />
-                <span className="font-mono tabular-nums text-[var(--fg)]">
-                  Analyzing {progress.completed}/{progress.total} ({progressPct}%)
+              <div className="flex items-center gap-3 text-sm">
+                <span className="tabular-nums">
+                  <span className="hidden sm:inline">Analyzing </span>
+                  {progress.completed}/{progress.total} ({progressPct}%)
                 </span>
-                <button
-                  type="button"
-                  onClick={stopAnalysis}
-                  className="text-[var(--muted)] hover:text-[var(--fg)]"
-                >
+                <button type="button" onClick={stopAnalysis} className={QUIET_BUTTON}>
+                  <Icon name="stop" />
                   Stop
                 </button>
               </div>
@@ -299,145 +277,114 @@ export function RakkioApp() {
             <button
               type="button"
               onClick={() => setActiveTab("paste")}
-              className="rounded-md border border-[var(--border)] bg-[#14171c] px-3 py-1.5 text-xs font-medium text-[var(--fg)] hover:border-[#3e4654]"
+              className={`${QUIET_BUTTON} ${isAnalyzing ? "max-sm:hidden" : ""}`}
             >
+              <Icon name="plus" />
               New review
             </button>
           </div>
         </div>
+        {isAnalyzing && (
+          <div
+            role="progressbar"
+            aria-label="Review progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPct}
+            className="absolute inset-x-0 -bottom-px h-[3px] bg-line"
+          >
+            <div
+              className="h-full bg-walnut transition-[width] duration-300 ease-out"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        )}
       </header>
 
-      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,560px)_minmax(320px,1fr)]">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between px-1 text-sm">
-            <div className="flex items-center gap-2 truncate">
-              <span className="font-medium text-[var(--fg)]">{topPlayer.name}</span>
-              {topPlayer.elo && (
-                <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
-                  ({topPlayer.elo})
-                </span>
-              )}
-            </div>
-            {topPlayer.accuracy !== null && (
-              <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
-                {topPlayer.accuracy.toFixed(1)}%
-              </span>
-            )}
-          </div>
+      <main className="mx-auto grid w-full max-w-[1240px] flex-1 grid-cols-1 items-start gap-8 px-4 py-5 sm:px-6 lg:grid-cols-2 xl:grid-cols-[minmax(0,600px)_minmax(0,1fr)] xl:gap-12">
+        <div className="mx-auto flex w-full max-w-[600px] min-w-0 flex-col">
+          <PlayerRow player={flipped ? whitePlayer : blackPlayer} />
 
-          <div className="flex items-stretch gap-2.5">
+          <div className="my-2 flex items-stretch gap-2 sm:gap-2.5">
             <EvalBar evaluation={currentEval} flipped={flipped} />
-            <div className="w-full max-w-[520px]">
-              <Chessboard
-                options={{
-                  id: "rakkio-board",
-                  position: currentFen,
-                  boardOrientation: flipped ? "black" : "white",
-                  allowDragging: false,
-                  showNotation: true,
-                  animationDurationInMs: 160,
-                  arrows,
-                  squareStyles,
-                  darkSquareStyle: { backgroundColor: "#6d8364" },
-                  lightSquareStyle: { backgroundColor: "#e8e4d9" },
-                  boardStyle: {
-                    borderRadius: "6px",
-                    overflow: "hidden",
-                    boxShadow: "0 12px 30px rgba(0, 0, 0, 0.35)",
-                  },
-                }}
-              />
-            </div>
+            <ReviewBoard
+              fen={currentFen}
+              flipped={flipped}
+              arrows={arrows}
+              squareStyles={squareStyles}
+            />
           </div>
 
-          <div className="flex items-center justify-between px-1 text-sm">
-            <div className="flex items-center gap-2 truncate">
-              <span className="font-medium text-[var(--fg)]">{bottomPlayer.name}</span>
-              {bottomPlayer.elo && (
-                <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
-                  ({bottomPlayer.elo})
-                </span>
-              )}
-            </div>
-            {bottomPlayer.accuracy !== null && (
-              <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
-                {bottomPlayer.accuracy.toFixed(1)}%
-              </span>
-            )}
-          </div>
+          <PlayerRow player={flipped ? blackPlayer : whitePlayer} />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
-            <div className="flex items-center gap-1">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="-ml-2 flex items-center">
               <NavButton
                 label="First move"
+                icon="first"
                 disabled={activePly === 0}
                 onClick={() => setActivePly(0)}
-              >
-                <path d="M7 6v12M17 6l-7 6 7 6V6z" />
-              </NavButton>
+              />
               <NavButton
                 label="Previous move"
+                icon="previous"
                 disabled={activePly === 0}
                 onClick={() => setActivePly((p) => clampPly(p - 1))}
-              >
-                <path d="M15 6l-6 6 6 6" />
-              </NavButton>
+              />
+              <span className="min-w-14 text-center text-sm text-muted tabular-nums">
+                {activePly} / {totalPlies}
+              </span>
               <NavButton
                 label="Next move"
+                icon="next"
                 disabled={activePly >= totalPlies}
                 onClick={() => setActivePly((p) => clampPly(p + 1))}
-              >
-                <path d="M9 6l6 6-6 6" />
-              </NavButton>
+              />
               <NavButton
                 label="Last move"
+                icon="last"
                 disabled={activePly >= totalPlies}
                 onClick={() => setActivePly(totalPlies)}
-              >
-                <path d="M17 6v12M7 6l7 6-7 6V6z" />
-              </NavButton>
+              />
             </div>
-
-            <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
-              {activePly} / {totalPlies}
-            </span>
 
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
+                aria-pressed={showBestArrow}
                 onClick={() => setShowBestArrow((v) => !v)}
-                className={`rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
-                  showBestArrow
-                    ? "border-[var(--accent)]/50 bg-[var(--accent)]/15 text-[var(--fg)]"
-                    : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]"
-                }`}
+                className={`${QUIET_BUTTON} aria-pressed:border-walnut aria-pressed:bg-[#e6d6bb]`}
               >
+                <Icon name="arrow" className="h-4 w-4 max-sm:hidden" />
                 Best arrow
               </button>
               <button
                 type="button"
                 onClick={() => setFlipped((f) => !f)}
-                className="rounded border border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--muted)] hover:border-[#3e4654] hover:text-[var(--fg)]"
+                className={QUIET_BUTTON}
               >
+                <Icon name="flip" className="h-4 w-4 max-sm:hidden" />
                 Flip
               </button>
             </div>
           </div>
 
           {review && (
-            <EvalTimeline
-              startingEval={review.startingEval}
-              moves={review.moves}
-              activePly={activePly}
-              onSelectPly={setActivePly}
-            />
+            <div className="mt-5">
+              <EvalTimeline
+                startingEval={review.startingEval}
+                moves={review.moves}
+                activePly={activePly}
+                onSelectPly={setActivePly}
+              />
+            </div>
           )}
         </div>
 
-        <aside className="flex flex-col gap-3">
+        <aside className="mx-auto w-full max-w-[600px] min-w-0 rounded-lg border border-line bg-sheet lg:max-w-none">
           <nav
             aria-label="Review workspace tabs"
-            className="grid grid-cols-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1 text-xs font-medium"
+            className="flex gap-6 border-b border-line px-4 sm:px-6"
           >
             <TabButton
               active={activeTab === "review"}
@@ -460,19 +407,19 @@ export function RakkioApp() {
           </nav>
 
           {activeTab === "paste" && (
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="px-4 py-6 sm:px-6">
               <PgnInputPanel
                 pgnText={pgnText}
                 error={error}
                 isAnalyzing={isAnalyzing}
-                onChangePgn={setPgnText}
+                onChangePgn={handleChangePgn}
                 onStartReview={handleStartReview}
               />
             </div>
           )}
 
           {activeTab === "saved" && (
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="px-4 py-6 sm:px-6">
               <SavedReviewsPanel
                 reviews={savedReviews}
                 activeReviewId={review?.id ?? null}
@@ -483,87 +430,137 @@ export function RakkioApp() {
           )}
 
           {activeTab === "review" && (
-            <div className="flex flex-col gap-3">
+            <div className="divide-y divide-line px-4 sm:px-6 [&>*]:py-4">
               {error && (
-                <p
-                  role="alert"
-                  className="rounded-md border border-[#f87171]/40 bg-[#f87171]/12 px-3 py-2 text-xs text-[#fca5a5]"
-                >
-                  {error}
-                </p>
+                <div>
+                  <ErrorNote message={error} />
+                </div>
               )}
 
-              <EngineLinesPanel
-                activePly={activePly}
-                activeMove={activeMove}
-                startingEval={review?.startingEval ?? null}
-                isAnalyzing={isAnalyzing}
-              />
+              {review || isAnalyzing ? (
+                <>
+                  <EngineLinesPanel
+                    activePly={activePly}
+                    activeMove={activeMove}
+                    startingEval={review?.startingEval ?? null}
+                    isAnalyzing={isAnalyzing}
+                  />
 
-              {review && <SummaryStrip review={review} />}
+                  {review && <SummaryStrip review={review} />}
 
-              <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3">
-                <div className="mb-2 flex items-center justify-between text-xs text-[var(--muted)]">
-                  <span className="font-medium text-[var(--fg)]">Moves</span>
-                  <span>Arrow keys &larr; &rarr;</span>
+                  <section aria-label="Moves">
+                    <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                      <h2 className="font-serif text-lg font-semibold leading-tight">
+                        Moves
+                      </h2>
+                      <span className="hidden text-sm text-muted lg:inline">
+                        &larr; &rarr; to step, F to flip
+                      </span>
+                    </div>
+                    <MoveList
+                      moves={review?.moves ?? []}
+                      activePly={activePly}
+                      onSelectPly={setActivePly}
+                    />
+                  </section>
+                </>
+              ) : (
+                <div>
+                  <h2 className="mt-2 font-serif text-2xl font-medium">
+                    No game on the board
+                  </h2>
+                  <p className="mt-2 max-w-[48ch] leading-relaxed text-muted">
+                    Paste a PGN or open a saved review to see its moves, labels and
+                    engine lines here.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("paste")}
+                    className="mt-4 mb-2 min-h-11 rounded-md bg-walnut px-6 font-semibold text-ivory transition-colors hover:bg-walnut-deep"
+                  >
+                    Paste a PGN
+                  </button>
                 </div>
-                <MoveList
-                  moves={review?.moves ?? []}
-                  activePly={activePly}
-                  onSelectPly={setActivePly}
-                />
-              </section>
+              )}
             </div>
           )}
         </aside>
       </main>
 
-      <footer className="border-t border-[var(--border)] bg-[var(--surface)]/60">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-[var(--muted)] sm:px-6">
+      <footer className="mt-6 border-t border-line">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-sm text-muted sm:px-6">
           <span>
             Engine:{" "}
-            <a
-              href="https://github.com/official-stockfish/Stockfish"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--accent)]"
-            >
+            <FooterLink href="https://github.com/official-stockfish/Stockfish">
               Stockfish 19
-            </a>{" "}
+            </FooterLink>{" "}
             via{" "}
-            <a
-              href="https://github.com/nmrugg/stockfish.js"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--accent)]"
-            >
+            <FooterLink href="https://github.com/nmrugg/stockfish.js">
               stockfish.js
-            </a>{" "}
+            </FooterLink>{" "}
             (
-            <a
-              href="https://github.com/official-stockfish/Stockfish/blob/master/Copying.txt"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--accent)]"
-            >
+            <FooterLink href="https://github.com/official-stockfish/Stockfish/blob/master/Copying.txt">
               GPL-3.0 License
-            </a>
+            </FooterLink>
             )
           </span>
           <span>
             Openings:{" "}
-            <a
-              href="https://github.com/lichess-org/chess-openings"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--accent)]"
-            >
+            <FooterLink href="https://github.com/lichess-org/chess-openings">
               Lichess Chess Openings (CC0)
-            </a>
+            </FooterLink>
           </span>
         </div>
       </footer>
     </div>
+  );
+}
+
+const QUIET_BUTTON =
+  "inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line-strong px-3 text-sm font-medium transition-colors hover:border-walnut hover:bg-sunk";
+
+interface PlayerInfo {
+  side: "white" | "black";
+  name: string;
+  elo?: string;
+  accuracy: number | null;
+}
+
+function PlayerRow({ player }: { player: PlayerInfo }) {
+  return (
+    <div className="flex min-h-6 items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2">
+        <span
+          aria-hidden="true"
+          className={`h-3 w-3 shrink-0 rounded-full border border-espresso ${
+            player.side === "white" ? "bg-ivory" : "bg-espresso"
+          }`}
+        />
+        <span className="truncate font-semibold">{player.name}</span>
+        {player.elo && (
+          <span className="text-sm text-muted tabular-nums">{player.elo}</span>
+        )}
+      </div>
+      {player.accuracy !== null && (
+        <span className="shrink-0 text-sm text-muted tabular-nums">
+          <span className="font-semibold text-ink">{player.accuracy.toFixed(1)}%</span>{" "}
+          accuracy
+        </span>
+      )}
+    </div>
+  );
+}
+
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-walnut hover:decoration-walnut"
+    >
+      {children}
+    </a>
   );
 }
 
@@ -579,11 +576,12 @@ function TabButton({
   return (
     <button
       type="button"
+      aria-current={active ? "true" : undefined}
       onClick={onClick}
-      className={`rounded-md px-2.5 py-1.5 transition-colors ${
+      className={`-mb-px min-h-12 border-b-2 text-[15px] tabular-nums transition-colors ${
         active
-          ? "bg-[#252a33] text-[var(--fg)]"
-          : "text-[var(--muted)] hover:text-[var(--fg)]"
+          ? "border-walnut font-semibold text-ink"
+          : "border-transparent font-medium text-muted hover:text-ink"
       }`}
     >
       {children}
@@ -593,14 +591,14 @@ function TabButton({
 
 function NavButton({
   label,
+  icon,
   disabled,
   onClick,
-  children,
 }: {
   label: string;
+  icon: "first" | "previous" | "next" | "last";
   disabled: boolean;
   onClick: () => void;
-  children: React.ReactNode;
 }) {
   return (
     <button
@@ -609,20 +607,9 @@ function NavButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex h-8 w-8 items-center justify-center rounded border border-[var(--border)] bg-[#14171c] text-[var(--fg)] transition-colors hover:border-[#3e4654] disabled:cursor-not-allowed disabled:opacity-40"
+      className="flex h-10 w-9 items-center justify-center rounded-md transition-colors hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent sm:w-10"
     >
-      <svg
-        viewBox="0 0 24 24"
-        className="h-4 w-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {children}
-      </svg>
+      <Icon name={icon} className="h-5 w-5" />
     </button>
   );
 }

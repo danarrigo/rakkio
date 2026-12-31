@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { MoveAnalysis } from "@/lib/types";
-import { LABEL_META } from "@/lib/labels";
+import { LabelBadge } from "./LabelBadge";
 
 interface MoveListProps {
   moves: MoveAnalysis[];
@@ -17,10 +17,25 @@ interface MovePair {
 }
 
 export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
+  const listRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const list = listRef.current;
+    if (!list) return;
+    if (activePly === 0) {
+      list.scrollTo({ top: 0 });
+      return;
+    }
+    const active = activeRef.current;
+    if (!active) return;
+    const listBox = list.getBoundingClientRect();
+    const activeBox = active.getBoundingClientRect();
+    if (activeBox.top < listBox.top) {
+      list.scrollBy({ top: activeBox.top - listBox.top - 8 });
+    } else if (activeBox.bottom > listBox.bottom) {
+      list.scrollBy({ top: activeBox.bottom - listBox.bottom + 8 });
+    }
   }, [activePly]);
 
   const pairs: MovePair[] = [];
@@ -38,64 +53,49 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
   }
 
   if (moves.length === 0) {
-    return (
-      <div className="flex h-40 items-center justify-center text-sm text-[var(--muted)]">
-        Load a game to inspect moves.
-      </div>
-    );
+    return <p className="text-sm text-muted">Moves appear here once the game loads.</p>;
   }
 
   const renderMoveCell = (move: MoveAnalysis | undefined) => {
-    if (!move) return <div className="h-8" />;
+    if (!move) return <div className="h-9" />;
     const isActive = move.ply === activePly;
-    const meta = move.label ? LABEL_META[move.label] : null;
 
     return (
       <button
         ref={isActive ? activeRef : null}
         type="button"
+        aria-current={isActive ? "true" : undefined}
         onClick={() => onSelectPly(move.ply)}
-        className={`flex h-8 w-full items-center justify-between gap-1.5 rounded px-2 text-left font-mono text-sm tabular-nums transition-colors ${
-          isActive
-            ? "bg-[var(--accent)]/20 text-[var(--fg)] ring-1 ring-[var(--accent)]"
-            : "text-[var(--fg)] hover:bg-white/5"
+        className={`flex h-9 w-full min-w-0 items-center justify-between gap-1.5 rounded px-2 text-left font-mono text-sm tabular-nums transition-colors focus-visible:-outline-offset-2 ${
+          isActive ? "bg-[#e6d6bb] font-bold" : "font-medium hover:bg-sunk"
         }`}
       >
-        <span className="truncate font-medium">{move.san}</span>
-        {meta ? (
-          <span
-            className={`shrink-0 rounded border px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none ${meta.bgClass} ${meta.textClass} ${meta.borderClass}`}
-          >
-            {meta.display}
-          </span>
-        ) : (
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/15" />
-        )}
+        <span className="truncate">{move.san}</span>
+        {move.label && <LabelBadge label={move.label} />}
       </button>
     );
   };
 
   return (
     <div
-      className="max-h-[340px] overflow-y-auto pr-1"
+      ref={listRef}
+      className="max-h-[348px] overflow-y-auto overscroll-contain pr-2"
       role="list"
       aria-label="Game moves"
     >
-      <div className="space-y-0.5">
-        {pairs.map((pair) => (
-          <div
-            key={pair.moveNumber}
-            role="listitem"
-            className="grid grid-cols-[2.25rem_1fr_1fr] items-center gap-1"
-          >
-            <span className="pr-1 text-right font-mono text-xs text-[var(--muted)] tabular-nums">
-              {pair.moveNumber}.
-            </span>
-            {renderMoveCell(pair.white)}
-            {renderMoveCell(pair.black)}
-          </div>
-        ))}
-      </div>
+      {pairs.map((pair) => (
+        <div
+          key={pair.moveNumber}
+          role="listitem"
+          className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1.5 border-b border-line/70 py-px last:border-b-0 sm:gap-x-3"
+        >
+          <span className="text-right font-mono text-[13px] text-muted tabular-nums">
+            {pair.moveNumber}.
+          </span>
+          {renderMoveCell(pair.white)}
+          {renderMoveCell(pair.black)}
+        </div>
+      ))}
     </div>
   );
 }
