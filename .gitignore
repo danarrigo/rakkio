@@ -28,3 +28,7 @@ next-env.d.ts
 
 # test coverage
 /coverage
+
+# copied from node_modules/stockfish at install/build time
+/public/engine
+
