@@ -1,6 +1,7 @@
 "use client";
 
-import { SAMPLE_PGN } from "@/lib/pgn";
+import { useMemo } from "react";
+import { parsePgnGame, SAMPLE_PGN } from "@/lib/pgn";
 
 interface PgnInputPanelProps {
   pgnText: string;
@@ -17,66 +18,90 @@ export function PgnInputPanel({
   onChangePgn,
   onStartReview,
 }: PgnInputPanelProps) {
+  const preview = useMemo(() => {
+    if (!pgnText.trim()) return null;
+    try {
+      const parsed = parsePgnGame(pgnText);
+      return {
+        players: `${parsed.metadata.white} vs ${parsed.metadata.black}`,
+        moves: Math.ceil(parsed.moves.length / 2),
+        result: parsed.metadata.result,
+      };
+    } catch {
+      return null;
+    }
+  }, [pgnText]);
+
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         onStartReview(pgnText);
       }}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-3.5 p-5 lg:min-h-0 lg:flex-1"
     >
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor="pgn-input" className="text-sm font-medium text-[var(--fg)]">
+      <div className="flex items-center justify-between">
+        <label
+          htmlFor="pgn-input"
+          className="text-sm font-semibold tracking-tight text-ivory"
+        >
           Paste PGN
         </label>
-        <div className="flex items-center gap-2">
+        {pgnText.length > 0 && (
           <button
             type="button"
-            onClick={() => onChangePgn(SAMPLE_PGN)}
-            className="text-xs font-medium text-[var(--accent)] hover:underline"
+            onClick={() => onChangePgn("")}
+            className="text-xs text-subtle transition-colors hover:text-ivory"
           >
-            Load sample game
+            Clear
           </button>
-          {pgnText.trim().length > 0 && (
-            <button
-              type="button"
-              onClick={() => onChangePgn("")}
-              className="text-xs text-[var(--muted)] hover:text-[var(--fg)]"
-            >
-              Clear
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
       <textarea
         id="pgn-input"
         value={pgnText}
         onChange={(e) => onChangePgn(e.target.value)}
-        rows={11}
         spellCheck={false}
-        placeholder={'[White "Player 1"]\n[Black "Player 2"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...'}
-        className="w-full resize-y rounded-lg border border-[var(--border)] bg-[#14171c] p-3 font-mono text-xs leading-relaxed text-[var(--fg)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+        aria-invalid={error !== null}
+        aria-describedby={error ? "pgn-error" : undefined}
+        placeholder={"1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ..."}
+        className="min-h-52 w-full resize-none rounded-lg border border-seam bg-inset/70 p-3.5 font-mono text-xs leading-relaxed text-ivory tabular-nums placeholder:text-subtle focus:border-control focus:bg-panel focus:outline-none lg:min-h-40 lg:flex-1"
       />
 
+      {preview && !error && (
+        <div className="flex items-center justify-between gap-2 rounded-md bg-inset px-3 py-2 text-xs">
+          <span className="truncate font-medium text-ivory">{preview.players}</span>
+          <span className="shrink-0 font-mono text-[11px] text-muted tabular-nums">
+            {preview.moves}m · {preview.result}
+          </span>
+        </div>
+      )}
+
       {error && (
-        <p
-          role="alert"
-          className="rounded-md border border-[#f87171]/40 bg-[#f87171]/12 px-3 py-2 text-xs text-[#fca5a5]"
-        >
+        <p id="pgn-error" role="alert" className="text-xs leading-snug text-danger">
           {error}
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-[var(--muted)]">
-          Runs locally in your browser using Stockfish 19 lite.
-        </p>
+      <div className="flex flex-col gap-2">
         <button
           type="submit"
-          className="shrink-0 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#111411] transition-opacity hover:opacity-90 disabled:opacity-50"
+          disabled={pgnText.trim().length === 0}
+          className="h-10 rounded-lg bg-accent text-[13px] font-medium text-ink transition-colors hover:bg-[#27272a] disabled:cursor-not-allowed disabled:opacity-30"
         >
           {isAnalyzing ? "Restart review" : "Review game"}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onChangePgn(SAMPLE_PGN);
+            onStartReview(SAMPLE_PGN);
+          }}
+          className="h-9 rounded-lg border border-seam text-xs font-medium text-muted transition-colors hover:border-control hover:bg-inset hover:text-ivory"
+        >
+          Try sample game (Opera Game)
         </button>
       </div>
     </form>

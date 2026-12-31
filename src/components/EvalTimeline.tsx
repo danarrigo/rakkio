@@ -12,25 +12,47 @@ interface EvalTimelineProps {
   onSelectPly: (ply: number) => void;
 }
 
-interface TimelinePoint {
-  ply: number;
-  winWhite: number;
-  move: MoveAnalysis | null;
+interface Point {
+  x: number;
+  y: number;
 }
 
-const CHART_WIDTH = 640;
-const CHART_HEIGHT = 112;
-const PAD_X = 12;
-const PAD_Y = 12;
-const INNER_W = CHART_WIDTH - PAD_X * 2;
-const INNER_H = CHART_HEIGHT - PAD_Y * 2;
-
-function xForPly(ply: number, totalPlies: number): number {
-  return PAD_X + (ply / totalPlies) * INNER_W;
-}
+const PAD = 8;
 
 function yForWin(winWhite: number): number {
-  return PAD_Y + ((100 - winWhite) / 100) * INNER_H;
+  return PAD + ((100 - winWhite) / 100) * (100 - PAD * 2);
+}
+
+function smoothPath(points: Point[]): string {
+  if (points.length < 2) return "";
+  const slopes = points
+    .slice(1)
+    .map((p, i) => (p.y - points[i].y) / (p.x - points[i].x));
+  const tangents = points.map((_, i) => {
+    if (i === 0) return slopes[0];
+    if (i === points.length - 1) return slopes[i - 1];
+    const [before, after] = [slopes[i - 1], slopes[i]];
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+  return points
+    .map((p, i) => {
+      if (i === 0) return `M ${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+      const prev = points[i - 1];
+      const third = (p.x - prev.x) / 3;
+      return `C ${(prev.x + third).toFixed(2)} ${(prev.y + tangents[i - 1] * third).toFixed(2)} ${(p.x - third).toFixed(2)} ${(p.y - tangents[i] * third).toFixed(2)} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+    })
+    .join(" ");
+}
+
+function moveName(move: MoveAnalysis): string {
+  return `${move.moveNumber}${move.color === "w" ? "." : "..."} ${move.san}`;
+}
+
+function describeMoment(move: MoveAnalysis): string {
+  const details = [LABEL_META[move.label!].display];
+  if (move.winChanceLost !== null) details.push(`-${move.winChanceLost.toFixed(1)} pts`);
+  if (move.evalAfter) details.push(formatScore(move.evalAfter.score));
+  return `${moveName(move)} (${details.join(", ")})`;
 }
 
 export function EvalTimeline({
@@ -39,191 +61,119 @@ export function EvalTimeline({
   activePly,
   onSelectPly,
 }: EvalTimelineProps) {
-  const points = useMemo<TimelinePoint[]>(() => {
-    const result: TimelinePoint[] = [
-      {
-        ply: 0,
-        winWhite: startingEval ? startingEval.winChanceWhite : 50,
-        move: null,
-      },
-    ];
-    for (const move of moves) {
-      if (move.evalAfter) {
-        result.push({
-          ply: move.ply,
-          winWhite: move.evalAfter.winChanceWhite,
-          move,
-        });
-      }
-    }
-    return result;
-  }, [startingEval, moves]);
-
   const totalPlies = Math.max(moves.length, 1);
 
-  const linePath = useMemo(() => {
-    if (points.length === 0) return "";
-    return points
-      .map(
-        (pt, idx) =>
-          `${idx === 0 ? "M" : "L"} ${xForPly(pt.ply, totalPlies).toFixed(1)} ${yForWin(pt.winWhite).toFixed(1)}`
-      )
-      .join(" ");
-  }, [points, totalPlies]);
-
-  const areaPath = useMemo(() => {
-    if (points.length < 2) return "";
-    const first = points[0];
-    const last = points[points.length - 1];
-    const baseY = yForWin(50).toFixed(1);
-    return `${linePath} L ${xForPly(last.ply, totalPlies).toFixed(1)} ${baseY} L ${xForPly(first.ply, totalPlies).toFixed(1)} ${baseY} Z`;
-  }, [linePath, points, totalPlies]);
+  const { linePath, areaPath } = useMemo(() => {
+    const points: Point[] = [
+      { x: 0, y: yForWin(startingEval ? startingEval.winChanceWhite : 50) },
+    ];
+    for (const move of moves) {
+      if (!move.evalAfter) continue;
+      points.push({
+        x: (move.ply / totalPlies) * 100,
+        y: yForWin(move.evalAfter.winChanceWhite),
+      });
+    }
+    const line = smoothPath(points);
+    return {
+      linePath: line,
+      areaPath: line && `${line} L ${points[points.length - 1].x} 100 L 0 100 Z`,
+    };
+  }, [startingEval, moves, totalPlies]);
 
   const bigMoments = useMemo(
-    () => points.filter((pt) => pt.move && isBigMoment(pt.move.label)),
-    [points]
+    () => moves.filter((move) => move.evalAfter && isBigMoment(move.label)),
+    [moves]
   );
 
-  const activePoint = points.find((pt) => pt.ply === activePly) ?? null;
+  const activeEval =
+    activePly === 0 ? startingEval : moves[activePly - 1]?.evalAfter ?? null;
+  const activeX = (activePly / totalPlies) * 100;
 
   return (
-    <section
-      aria-label="Evaluation timeline"
-      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3"
+    <div
+      data-testid="timeline"
+      aria-label="Win chance timeline"
+      className="relative h-12 w-full cursor-pointer rounded-md border border-seam bg-panel px-2.5 select-none"
+      onClick={(e) => {
+        const track = e.currentTarget.firstElementChild!.getBoundingClientRect();
+        const ratio = (e.clientX - track.left) / track.width;
+        onSelectPly(
+          Math.max(0, Math.min(moves.length, Math.round(ratio * totalPlies)))
+        );
+      }}
     >
-      <div className="mb-2 flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
-        <span className="font-medium text-[var(--fg)]">Win chance timeline</span>
-        <div className="flex items-center gap-3">
-          {bigMoments.length > 0 ? (
-            <span className="tabular-nums">
-              {bigMoments.length} big {bigMoments.length === 1 ? "moment" : "moments"}
-            </span>
-          ) : (
-            <span>Click any move to jump</span>
-          )}
-        </div>
-      </div>
-
-      <div className="relative w-full overflow-hidden rounded bg-[#14171c]">
+      <div className="relative h-full">
         <svg
-          viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-          className="h-28 w-full cursor-pointer select-none"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full overflow-visible"
           role="img"
-          aria-label="Game win chance chart"
-          onClick={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const ratio = Math.max(
-              0,
-              Math.min(1, (e.clientX - rect.left - (PAD_X / CHART_WIDTH) * rect.width) / ((INNER_W / CHART_WIDTH) * rect.width))
-            );
-            const targetPly = Math.round(ratio * totalPlies);
-            onSelectPly(Math.max(0, Math.min(moves.length, targetPly)));
-          }}
+          aria-label="White win chance after every move"
         >
+          {areaPath && <path d={areaPath} fill="rgba(24, 24, 27, 0.08)" />}
           <line
-            x1={PAD_X}
-            y1={yForWin(50)}
-            x2={CHART_WIDTH - PAD_X}
-            y2={yForWin(50)}
-            stroke="#323844"
-            strokeDasharray="3 3"
-            strokeWidth="1"
+            x1="0"
+            y1="50"
+            x2="100"
+            y2="50"
+            stroke="#d4d4d8"
+            strokeDasharray="2 3"
+            vectorEffect="non-scaling-stroke"
           />
-
-          {areaPath && <path d={areaPath} fill="rgba(236, 233, 225, 0.12)" />}
-
-          {linePath && (
-            <path
-              d={linePath}
-              fill="none"
-              stroke="#ece9e1"
-              strokeWidth="1.75"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          )}
-
-          {activePoint && (
-            <>
-              <line
-                x1={xForPly(activePoint.ply, totalPlies)}
-                y1={PAD_Y}
-                x2={xForPly(activePoint.ply, totalPlies)}
-                y2={CHART_HEIGHT - PAD_Y}
-                stroke="#86b781"
-                strokeWidth="1.25"
-                strokeOpacity="0.8"
-              />
-              <circle
-                cx={xForPly(activePoint.ply, totalPlies)}
-                cy={yForWin(activePoint.winWhite)}
-                r="4"
-                fill="#86b781"
-                stroke="#14171c"
-                strokeWidth="1.5"
-              />
-            </>
-          )}
-
-          {bigMoments.map((pt) => {
-            const move = pt.move!;
-            const meta = LABEL_META[move.label!];
-            const isSelected = pt.ply === activePly;
-            const scoreText = move.evalAfter ? formatScore(move.evalAfter.score) : "";
-            return (
-              <g
-                key={pt.ply}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectPly(pt.ply);
-                }}
-                className="cursor-pointer"
-              >
-                <circle
-                  cx={xForPly(pt.ply, totalPlies)}
-                  cy={yForWin(pt.winWhite)}
-                  r={isSelected ? 6 : 4.5}
-                  fill={meta.color}
-                  stroke="#14171c"
-                  strokeWidth="1.5"
-                >
-                  <title>{`${move.moveNumber}${move.color === "w" ? "." : "..."} ${move.san} (${meta.display}${move.winChanceLost !== null ? `, -${move.winChanceLost.toFixed(1)} pts` : ""}${scoreText ? `, ${scoreText}` : ""})`}</title>
-                </circle>
-              </g>
-            );
-          })}
+          <path
+            d={linePath}
+            fill="none"
+            stroke="#27272a"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <line
+            x1={activeX}
+            y1="0"
+            x2={activeX}
+            y2="100"
+            stroke="rgba(24, 24, 27, 0.4)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
         </svg>
-      </div>
 
-      {bigMoments.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {bigMoments.map((pt) => {
-            const move = pt.move!;
-            const meta = LABEL_META[move.label!];
-            const selected = pt.ply === activePly;
-            return (
-              <button
-                key={pt.ply}
-                type="button"
-                onClick={() => onSelectPly(pt.ply)}
-                className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-xs tabular-nums transition-colors ${
-                  selected
-                    ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--fg)]"
-                    : `${meta.borderClass} ${meta.bgClass} ${meta.textClass} hover:brightness-110`
-                }`}
-              >
-                <span>
-                  {move.moveNumber}
-                  {move.color === "w" ? "." : "..."} {move.san}
-                </span>
-                <span className="font-sans text-[10px] uppercase tracking-wide opacity-90">
-                  {meta.display}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </section>
+        {activeEval && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivory ring-2 ring-panel"
+            style={{ left: `${activeX}%`, top: `${yForWin(activeEval.winChanceWhite)}%` }}
+          />
+        )}
+
+        {bigMoments.map((move) => (
+          <button
+            key={move.ply}
+            type="button"
+            aria-label={`Go to ${describeMoment(move)}`}
+            title={describeMoment(move)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectPly(move.ply);
+            }}
+            className="absolute flex h-6 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded"
+            style={{
+              left: `${(move.ply / totalPlies) * 100}%`,
+              top: `${yForWin(move.evalAfter!.winChanceWhite)}%`,
+            }}
+          >
+            <span
+              className={`shrink-0 rounded-full ring-2 ring-panel transition-transform hover:scale-125 ${
+                move.ply === activePly ? "h-3 w-3" : "h-2.5 w-2.5"
+              }`}
+              style={{ backgroundColor: LABEL_META[move.label!].color }}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

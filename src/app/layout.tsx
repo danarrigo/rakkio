@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const sans = Plus_Jakarta_Sans({
+const sans = Inter({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 });
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -18,6 +18,11 @@ export const metadata: Metadata = {
   title: "Rakkio — Chess Game Review",
   description:
     "Review finished chess games in your browser with Stockfish 19, win-chance move labels, and an interactive timeline.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f6f6f7",
+  colorScheme: "light",
 };
 
 export default function RootLayout({

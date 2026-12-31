@@ -1,55 +1,76 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #121417;
-  --surface: #1a1d23;
-  --border: #2a2f38;
-  --fg: #f1efe9;
-  --muted: #98a2b3;
-  --accent: #86b781;
-}
-
 @theme inline {
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-stage: #f6f6f7;
+  --color-panel: #ffffff;
+  --color-inset: #f4f4f5;
+  --color-lifted: #f0f0f3;
+  --color-row: #ececf0;
+  --color-cell: #e2e2e8;
+  --color-seam: #e4e4e7;
+  --color-control: #d4d4d8;
+  --color-ivory: #09090b;
+  --color-muted: #52525b;
+  --color-subtle: #71717a;
+  --color-accent: #18181b;
+  --color-ink: #ffffff;
+  --color-danger: #dc2626;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
-  box-sizing: border-box;
+  scrollbar-color: #d4d4d8 transparent;
+  scrollbar-width: thin;
 }
 
 html,
 body {
-  background-color: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  caret-color: var(--accent);
+  background-color: #f6f6f7;
+  color: #09090b;
+  caret-color: #09090b;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
 }
 
 ::selection {
-  background-color: rgba(134, 183, 129, 0.3);
-  color: var(--fg);
+  background-color: rgba(24, 24, 27, 0.14);
+  color: #09090b;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 1.5px solid rgba(24, 24, 27, 0.65);
   outline-offset: 2px;
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.arena-stage {
+  container-type: inline-size;
+  background-color: #f6f6f7;
 }
 
-::-webkit-scrollbar-track {
-  background: #14171c;
+.arena-board {
+  --eval-width: 18px;
+  --stage-gutter: 16px;
+  --board-size: min(
+    max(100dvh - 188px, 300px),
+    100cqw - var(--stage-gutter) - var(--eval-width),
+    760px
+  );
+  width: calc(var(--board-size) + var(--eval-width));
 }
 
-::-webkit-scrollbar-thumb {
-  background: #303744;
-  border-radius: 4px;
+@media (min-width: 64rem) {
+  .arena-board {
+    --stage-gutter: 64px;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #40495a;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

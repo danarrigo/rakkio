@@ -1,6 +1,6 @@
 "use client";
 
-import type { PositionEval } from "@/lib/types";
+import type { PositionEval, Score } from "@/lib/types";
 import { formatScore } from "@/lib/win-chance";
 
 interface EvalBarProps {
@@ -8,44 +8,45 @@ interface EvalBarProps {
   flipped: boolean;
 }
 
+function compactScore(score: Score): string {
+  const unsigned = formatScore(score).replace(/^[+-]/, "");
+  return unsigned.length > 3 && score.type === "cp"
+    ? String(Math.round(Number(unsigned)))
+    : unsigned;
+}
+
 export function EvalBar({ evaluation, flipped }: EvalBarProps) {
   const winWhite = evaluation ? evaluation.winChanceWhite : 50;
-  const clamped = Math.max(4, Math.min(96, winWhite));
-  const label = evaluation ? formatScore(evaluation.score) : "0.0";
+  const whiteShare = Math.max(4, Math.min(96, winWhite)) / 100;
   const whiteAhead = winWhite >= 50;
+  const readoutAtBottom = whiteAhead !== flipped;
 
   return (
     <div
-      className="relative flex w-7 shrink-0 flex-col overflow-hidden rounded-md border border-[var(--border)] bg-[#262a31] select-none"
-      aria-label={`Position evaluation ${label}`}
+      role="img"
+      className="relative w-[18px] shrink-0 overflow-hidden border-r border-black/10 bg-[#27272a] select-none"
+      aria-label={
+        evaluation
+          ? `Position evaluation ${formatScore(evaluation.score)}`
+          : "Position not evaluated yet"
+      }
       title={`White win chance: ${winWhite.toFixed(1)}%`}
     >
       <div
-        className="w-full transition-all duration-300 ease-out"
-        style={{
-          height: `${flipped ? clamped : 100 - clamped}%`,
-          backgroundColor: flipped ? "#ece9e1" : "#262a31",
-        }}
-      />
-      <div
-        className="w-full flex-1 transition-all duration-300 ease-out"
-        style={{
-          backgroundColor: flipped ? "#262a31" : "#ece9e1",
-        }}
-      />
-      <span
-        className={`pointer-events-none absolute inset-x-0 text-center font-mono text-[10px] font-semibold tabular-nums leading-none ${
-          whiteAhead
-            ? flipped
-              ? "top-1.5 text-[#17191d]"
-              : "bottom-1.5 text-[#17191d]"
-            : flipped
-              ? "bottom-1.5 text-[#f1efe9]"
-              : "top-1.5 text-[#f1efe9]"
+        className={`absolute inset-0 bg-[#ffffff] transition-transform duration-300 ease-out ${
+          flipped ? "origin-top" : "origin-bottom"
         }`}
-      >
-        {label}
-      </span>
+        style={{ transform: `scaleY(${whiteShare})` }}
+      />
+      {evaluation && (
+        <span
+          className={`absolute inset-x-0 text-center font-mono text-[9px] leading-none font-semibold tracking-tighter tabular-nums ${
+            readoutAtBottom ? "bottom-1.5" : "top-1.5"
+          } ${whiteAhead ? "text-[#09090b]" : "text-[#ffffff]"}`}
+        >
+          {compactScore(evaluation.score)}
+        </span>
+      )}
     </div>
   );
 }
