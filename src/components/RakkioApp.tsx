@@ -1,12 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  buildImmediateLines,
+  explainMove,
+  isExplainableMove,
+  previewFenAtStep,
+  type ExplanationFacts,
+} from "@/lib/explain";
 import { parsePgnGame } from "@/lib/pgn";
 import { runGameReview } from "@/lib/review-runner";
 import { StockfishWorkerClient } from "@/lib/stockfish-client";
-import { deleteReview, listReviews, saveReview } from "@/lib/storage";
-import type { GameReview } from "@/lib/types";
-import { BoardStage } from "./BoardStage";
+import {
+  deleteReview,
+  listReviews,
+  saveMoveExplanation,
+  saveReview,
+} from "@/lib/storage";
+import type { GameReview, MoveAnalysis } from "@/lib/types";
+import { BoardStage, type BoardPreview } from "./BoardStage";
 import { EngineCredits } from "./EngineCredits";
 import { EngineLinesPanel } from "./EngineLinesPanel";
 import { MoveList } from "./MoveList";
@@ -14,6 +26,7 @@ import { MoveVerdict } from "./MoveVerdict";
 import { PgnInputPanel } from "./PgnInputPanel";
 import { SavedReviewsPanel } from "./SavedReviewsPanel";
 import { SummaryStrip } from "./SummaryStrip";
+import { WhyPanel, type ActiveLinePreview } from "./WhyPanel";
 
 type SideTab = "review" | "paste" | "saved";
 
@@ -32,8 +45,19 @@ export function RakkioApp() {
     startedAt: number;
   } | null>(null);
 
+  const [whyOpen, setWhyOpen] = useState(false);
+  const [whyLoading, setWhyLoading] = useState(false);
+  const [whyError, setWhyError] = useState<string | null>(null);
+  const [activeExplanation, setActiveExplanation] = useState<ExplanationFacts | null>(
+    null
+  );
+  const [linePreview, setLinePreview] = useState<ActiveLinePreview | null>(null);
+
   const engineRef = useRef<StockfishWorkerClient | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const explainEngineRef = useRef<StockfishWorkerClient | null>(null);
+  const explainAbortRef = useRef<AbortController | null>(null);
+  const explainCacheRef = useRef<Map<string, ExplanationFacts>>(new Map());
 
   useEffect(() => {
     let mounted = true;
@@ -47,10 +71,146 @@ export function RakkioApp() {
       mounted = false;
       abortRef.current?.abort();
       engineRef.current?.terminate();
+      explainAbortRef.current?.abort();
+      explainEngineRef.current?.terminate();
     };
   }, []);
 
   const totalPlies = review?.moves.length ?? 0;
+
+  const activeMove =
+    review && activePly > 0 ? review.moves[activePly - 1] ?? null : null;
+
+  const canExplain = isExplainableMove(activeMove);
+
+  const immediateLines = useMemo(
+    () => (activeMove && canExplain ? buildImmediateLines(activeMove) : null),
+    [activeMove, canExplain]
+  );
+
+  const boardPreview = useMemo<BoardPreview | null>(() => {
+    if (!whyOpen || !linePreview || !immediateLines) return null;
+    const line =
+      linePreview.kind === "best"
+        ? activeExplanation?.bestLine ?? immediateLines.bestLine
+        : activeExplanation?.refutationLine ?? immediateLines.refutationLine;
+    if (line.movesUci.length === 0) return null;
+    const clampedStep = Math.max(1, Math.min(linePreview.step, line.movesUci.length));
+    const snapshot = previewFenAtStep(line.startFen, line.movesUci, clampedStep);
+    return {
+      fen: snapshot.fen,
+      from: snapshot.from,
+      to: snapshot.to,
+      nextMoveUci: line.movesUci[clampedStep],
+      score: line.score,
+      kind: linePreview.kind,
+    };
+  }, [whyOpen, linePreview, immediateLines, activeExplanation]);
+
+  const closeWhy = useCallback(() => {
+    explainAbortRef.current?.abort();
+    explainAbortRef.current = null;
+    setWhyOpen(false);
+    setWhyLoading(false);
+    setWhyError(null);
+    setActiveExplanation(null);
+    setLinePreview(null);
+  }, []);
+
+  const selectPly = useCallback(
+    (ply: number) => {
+      if (ply !== activePly) {
+        explainAbortRef.current?.abort();
+        explainAbortRef.current = null;
+        setWhyOpen(false);
+        setWhyLoading(false);
+        setWhyError(null);
+        setActiveExplanation(null);
+        setLinePreview(null);
+      } else {
+        setLinePreview(null);
+      }
+      setActivePly(ply);
+    },
+    [activePly]
+  );
+
+  const runExplanationForMove = useCallback(
+    async (currentReview: GameReview, move: MoveAnalysis) => {
+      const cacheKey = `${currentReview.id}:${move.ply}`;
+      const cached = move.explanation ?? explainCacheRef.current.get(cacheKey);
+      if (cached) {
+        explainCacheRef.current.set(cacheKey, cached);
+        setActiveExplanation(cached);
+        setWhyLoading(false);
+        setWhyError(null);
+        return;
+      }
+
+      explainAbortRef.current?.abort();
+      const controller = new AbortController();
+      explainAbortRef.current = controller;
+
+      if (!explainEngineRef.current) {
+        explainEngineRef.current = new StockfishWorkerClient();
+      }
+
+      setActiveExplanation(null);
+      setWhyError(null);
+      setWhyLoading(true);
+
+      try {
+        const facts = await explainMove(move, explainEngineRef.current, {
+          moves: currentReview.moves,
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted) return;
+
+        explainCacheRef.current.set(cacheKey, facts);
+        setActiveExplanation(facts);
+        setWhyLoading(false);
+
+        setReview((prev) => {
+          if (!prev || prev.id !== currentReview.id) return prev;
+          const nextMoves = prev.moves.slice();
+          const idx = nextMoves.findIndex((m) => m.ply === move.ply);
+          if (idx === -1) return prev;
+          nextMoves[idx] = { ...nextMoves[idx], explanation: facts };
+          return { ...prev, moves: nextMoves };
+        });
+
+        saveMoveExplanation(currentReview.id, move.ply, facts)
+          .then((updated) => {
+            if (!updated) return;
+            setSavedReviews((prev) =>
+              prev.map((item) => (item.id === updated.id ? updated : item))
+            );
+          })
+          .catch(() => {});
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setWhyLoading(false);
+        setWhyError(
+          err instanceof Error ? err.message : "Could not verify explanation."
+        );
+      }
+    },
+    []
+  );
+
+  const handleToggleWhy = useCallback(() => {
+    if (!review || !activeMove || !isExplainableMove(activeMove)) return;
+    if (whyOpen) {
+      closeWhy();
+      return;
+    }
+    setWhyOpen(true);
+    setLinePreview(null);
+    void runExplanationForMove(review, activeMove);
+  }, [review, activeMove, whyOpen, closeWhy, runExplanationForMove]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -64,18 +224,52 @@ export function RakkioApp() {
         return;
       }
 
+      if (whyOpen && linePreview && immediateLines) {
+        const line =
+          linePreview.kind === "best"
+            ? activeExplanation?.bestLine ?? immediateLines.bestLine
+            : activeExplanation?.refutationLine ?? immediateLines.refutationLine;
+        const maxSteps = Math.min(line.movesUci.length, 10);
+
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setLinePreview(null);
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setLinePreview((prev) =>
+            prev && prev.step > 1 ? { ...prev, step: prev.step - 1 } : null
+          );
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setLinePreview((prev) =>
+            prev ? { ...prev, step: Math.min(maxSteps, prev.step + 1) } : null
+          );
+          return;
+        }
+      }
+
+      if (e.key === "Escape" && whyOpen) {
+        e.preventDefault();
+        closeWhy();
+        return;
+      }
+
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        setActivePly((prev) => Math.max(0, prev - 1));
+        selectPly(Math.max(0, activePly - 1));
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        setActivePly((prev) => Math.min(totalPlies, prev + 1));
+        selectPly(Math.min(totalPlies, activePly + 1));
       } else if (e.key === "Home") {
         e.preventDefault();
-        setActivePly(0);
+        selectPly(0);
       } else if (e.key === "End") {
         e.preventDefault();
-        setActivePly(totalPlies);
+        selectPly(totalPlies);
       } else if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey) {
         setFlipped((prev) => !prev);
       }
@@ -83,7 +277,16 @@ export function RakkioApp() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [totalPlies]);
+  }, [
+    totalPlies,
+    activePly,
+    whyOpen,
+    linePreview,
+    immediateLines,
+    activeExplanation,
+    closeWhy,
+    selectPly,
+  ]);
 
   const stopAnalysis = useCallback(() => {
     abortRef.current?.abort();
@@ -96,76 +299,101 @@ export function RakkioApp() {
     setError(null);
   }, []);
 
-  const handleStartReview = useCallback(async (rawPgn: string) => {
-    setError(null);
-    let parsed;
-    try {
-      parsed = parsePgnGame(rawPgn);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not parse PGN.");
-      return;
-    }
-
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    if (!engineRef.current) {
-      engineRef.current = new StockfishWorkerClient();
-    }
-
-    setActivePly(0);
-    setActiveTab("review");
-    setProgress({
-      completed: 0,
-      total: parsed.moves.length + 1,
-      startedAt: Date.now(),
-    });
-
-    try {
-      const finalReview = await runGameReview(parsed, engineRef.current, {
-        depth: 13,
-        movetimeMs: 450,
-        multiPv: 3,
-        signal: controller.signal,
-        onProgress: ({ review: partial, completedPositions, totalPositions }) => {
-          setReview(partial);
-          setProgress((prev) => ({
-            completed: completedPositions,
-            total: totalPositions,
-            startedAt: prev?.startedAt ?? Date.now(),
-          }));
-        },
-      });
-
-      setReview(finalReview);
-      setProgress(null);
-      await saveReview(finalReview);
-      const refreshed = await listReviews();
-      setSavedReviews(refreshed);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
+  const handleStartReview = useCallback(
+    async (rawPgn: string) => {
+      setError(null);
+      let parsed;
+      try {
+        parsed = parsePgnGame(rawPgn);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not parse PGN.");
         return;
       }
-      setProgress(null);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Stockfish failed while reviewing this game."
-      );
-    }
-  }, []);
+
+      abortRef.current?.abort();
+      closeWhy();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      if (!engineRef.current) {
+        engineRef.current = new StockfishWorkerClient();
+      }
+
+      setActivePly(0);
+      setActiveTab("review");
+      setProgress({
+        completed: 0,
+        total: parsed.moves.length + 1,
+        startedAt: Date.now(),
+      });
+
+      try {
+        const finalReview = await runGameReview(parsed, engineRef.current, {
+          depth: 13,
+          movetimeMs: 450,
+          multiPv: 3,
+          signal: controller.signal,
+          onProgress: ({ review: partial, completedPositions, totalPositions }) => {
+            const hydrated: GameReview = {
+              ...partial,
+              moves: partial.moves.map((m) => {
+                const cached = explainCacheRef.current.get(`${partial.id}:${m.ply}`);
+                return cached ? { ...m, explanation: cached } : m;
+              }),
+            };
+            setReview(hydrated);
+            setProgress((prev) => ({
+              completed: completedPositions,
+              total: totalPositions,
+              startedAt: prev?.startedAt ?? Date.now(),
+            }));
+          },
+        });
+
+        const hydratedFinal: GameReview = {
+          ...finalReview,
+          moves: finalReview.moves.map((m) => {
+            const cached = explainCacheRef.current.get(`${finalReview.id}:${m.ply}`);
+            return cached ? { ...m, explanation: cached } : m;
+          }),
+        };
+
+        setReview(hydratedFinal);
+        setProgress(null);
+        await saveReview(hydratedFinal);
+        const refreshed = await listReviews();
+        setSavedReviews(refreshed);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setProgress(null);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Stockfish failed while reviewing this game."
+        );
+      }
+    },
+    [closeWhy]
+  );
 
   const handleOpenSaved = useCallback(
     (saved: GameReview) => {
       stopAnalysis();
+      closeWhy();
       setError(null);
+      for (const m of saved.moves) {
+        if (m.explanation) {
+          explainCacheRef.current.set(`${saved.id}:${m.ply}`, m.explanation);
+        }
+      }
       setReview(saved);
       setPgnText(saved.pgn);
       setActivePly(0);
       setActiveTab("review");
     },
-    [stopAnalysis]
+    [stopAnalysis, closeWhy]
   );
 
   const handleDeleteSaved = useCallback(
@@ -174,15 +402,13 @@ export function RakkioApp() {
       const refreshed = await listReviews();
       setSavedReviews(refreshed);
       if (review?.id === id) {
+        closeWhy();
         setReview(null);
         setActivePly(0);
       }
     },
-    [review?.id]
+    [review?.id, closeWhy]
   );
-
-  const activeMove =
-    review && activePly > 0 ? review.moves[activePly - 1] ?? null : null;
 
   const isAnalyzing = progress !== null;
   const analyzedPlies = progress ? Math.max(0, progress.completed - 1) : 0;
@@ -196,7 +422,8 @@ export function RakkioApp() {
         activePly={activePly}
         flipped={flipped}
         showBestArrow={showBestArrow}
-        onSelectPly={setActivePly}
+        preview={boardPreview}
+        onSelectPly={selectPly}
         onFlip={() => setFlipped((prev) => !prev)}
         onToggleBestArrow={() => setShowBestArrow((prev) => !prev)}
       />
@@ -314,7 +541,29 @@ export function RakkioApp() {
                       startingEval={review.startingEval}
                       gameOpening={review.metadata.opening}
                       isAnalyzing={isAnalyzing}
+                      canExplain={canExplain}
+                      whyOpen={whyOpen}
+                      onToggleWhy={handleToggleWhy}
                     />
+                    {whyOpen && activeMove && immediateLines && (
+                      <WhyPanel
+                        activeMove={activeMove}
+                        bestLine={immediateLines.bestLine}
+                        refutationLine={immediateLines.refutationLine}
+                        explanation={activeExplanation}
+                        loading={whyLoading}
+                        error={whyError}
+                        preview={linePreview}
+                        onSelectPreview={setLinePreview}
+                        onJumpToPly={selectPly}
+                        onRetry={() => {
+                          if (review && activeMove) {
+                            void runExplanationForMove(review, activeMove);
+                          }
+                        }}
+                        onClose={closeWhy}
+                      />
+                    )}
                     <EngineLinesPanel
                       activeMove={activeMove}
                       startingEval={review.startingEval}
@@ -325,7 +574,7 @@ export function RakkioApp() {
                   <MoveList
                     moves={review.moves}
                     activePly={activePly}
-                    onSelectPly={setActivePly}
+                    onSelectPly={selectPly}
                   />
                 </>
               ) : (

@@ -8,6 +8,9 @@ interface MoveVerdictProps {
   startingEval: PositionEval | null;
   gameOpening?: OpeningInfo;
   isAnalyzing: boolean;
+  canExplain?: boolean;
+  whyOpen?: boolean;
+  onToggleWhy?: () => void;
 }
 
 export function MoveVerdict({
@@ -15,6 +18,9 @@ export function MoveVerdict({
   startingEval,
   gameOpening,
   isAnalyzing,
+  canExplain = false,
+  whyOpen = false,
+  onToggleWhy,
 }: MoveVerdictProps) {
   const meta = activeMove?.label ? LABEL_META[activeMove.label] : null;
   const evaluation = activeMove ? activeMove.evalAfter : startingEval;
@@ -22,7 +28,7 @@ export function MoveVerdict({
 
   return (
     <section aria-label="Selected move" className="px-5 pt-4 pb-3">
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         {activeMove?.label && (
           <MoveSymbol label={activeMove.label} size="md" decorative />
         )}
@@ -40,6 +46,21 @@ export function MoveVerdict({
           <span className="text-xs font-medium" style={{ color: meta.color }}>
             {meta.display}
           </span>
+        )}
+        {canExplain && onToggleWhy && (
+          <button
+            type="button"
+            data-testid="why-button"
+            aria-expanded={whyOpen}
+            onClick={onToggleWhy}
+            className={`ml-1 h-6 shrink-0 rounded-md px-2 text-[11px] font-medium transition-colors ${
+              whyOpen
+                ? "bg-inset text-ivory ring-1 ring-control hover:bg-lifted"
+                : "bg-accent text-ink hover:bg-[#27272a]"
+            }`}
+          >
+            Why?
+          </button>
         )}
         {evaluation && (
           <span className="ml-auto font-mono text-sm font-semibold text-ivory tabular-nums">

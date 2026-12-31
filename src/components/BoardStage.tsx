@@ -4,10 +4,20 @@ import { useCallback, useMemo } from "react";
 import { Chessboard, defaultArrowOptions } from "react-chessboard";
 import type { Arrow, PieceRenderObject, SquareRenderer } from "react-chessboard";
 import { STANDARD_START_FEN } from "@/lib/pgn";
-import type { GameReview, MoveAnalysis, SideColor } from "@/lib/types";
+import type { GameReview, MoveAnalysis, PositionEval, Score, SideColor } from "@/lib/types";
+import { scoreToWinChanceWhite } from "@/lib/win-chance";
 import { EvalBar } from "./EvalBar";
 import { EvalTimeline } from "./EvalTimeline";
 import { MoveSymbol } from "./MoveSymbol";
+
+export interface BoardPreview {
+  fen: string;
+  from?: string;
+  to?: string;
+  nextMoveUci?: string;
+  score: Score;
+  kind: "best" | "refutation";
+}
 
 interface BoardStageProps {
   review: GameReview | null;
@@ -15,6 +25,7 @@ interface BoardStageProps {
   activePly: number;
   flipped: boolean;
   showBestArrow: boolean;
+  preview?: BoardPreview | null;
   onSelectPly: (ply: number) => void;
   onFlip: () => void;
   onToggleBestArrow: () => void;
@@ -54,6 +65,8 @@ const CBURNETT_PIECES: PieceRenderObject = Object.fromEntries(
 );
 
 const LAST_MOVE_STYLE = { backgroundColor: "rgba(234, 179, 8, 0.3)" };
+const PREVIEW_BEST_STYLE = { backgroundColor: "rgba(21, 128, 61, 0.24)" };
+const PREVIEW_REF_STYLE = { backgroundColor: "rgba(190, 18, 60, 0.22)" };
 const NOTATION_STYLE: React.CSSProperties = {
   position: "absolute",
   fontSize: "clamp(8px, 1.75cqw, 11px)",
@@ -69,19 +82,41 @@ export function BoardStage({
   activePly,
   flipped,
   showBestArrow,
+  preview = null,
   onSelectPly,
   onFlip,
   onToggleBestArrow,
 }: BoardStageProps) {
   const totalPlies = review?.moves.length ?? 0;
-  const position = activeMove
+  const position = preview
+    ? preview.fen
+    : activeMove
     ? activeMove.fenAfter
     : review?.startingFen ?? STANDARD_START_FEN;
-  const evaluation = activeMove
-    ? activeMove.evalAfter
-    : review?.startingEval ?? null;
+
+  const evaluation = useMemo<PositionEval | null>(() => {
+    if (preview) {
+      return {
+        depth: 0,
+        score: preview.score,
+        winChanceWhite: scoreToWinChanceWhite(preview.score),
+        lines: [],
+      };
+    }
+    return activeMove ? activeMove.evalAfter : review?.startingEval ?? null;
+  }, [preview, activeMove, review?.startingEval]);
 
   const arrows = useMemo<Arrow[]>(() => {
+    if (preview) {
+      if (!preview.nextMoveUci || preview.nextMoveUci.length < 4) return [];
+      return [
+        {
+          startSquare: preview.nextMoveUci.slice(0, 2),
+          endSquare: preview.nextMoveUci.slice(2, 4),
+          color: preview.kind === "best" ? "#15803d" : "#be123c",
+        },
+      ];
+    }
     if (!showBestArrow || !activeMove?.evalBefore) return [];
     const best = activeMove.evalBefore.lines[0];
     if (!best || best.bestMoveUci === activeMove.uci || best.bestMoveUci.length < 4) {
@@ -94,20 +129,23 @@ export function BoardStage({
         color: "#15803d",
       },
     ];
-  }, [activeMove, showBestArrow]);
+  }, [activeMove, showBestArrow, preview]);
 
-  const squareStyles = useMemo<Record<string, React.CSSProperties>>(
-    () =>
-      activeMove
-        ? { [activeMove.from]: LAST_MOVE_STYLE, [activeMove.to]: LAST_MOVE_STYLE }
-        : {},
-    [activeMove]
-  );
+  const squareStyles = useMemo<Record<string, React.CSSProperties>>(() => {
+    if (preview) {
+      if (!preview.from || !preview.to) return {};
+      const tint = preview.kind === "best" ? PREVIEW_BEST_STYLE : PREVIEW_REF_STYLE;
+      return { [preview.from]: tint, [preview.to]: tint };
+    }
+    return activeMove
+      ? { [activeMove.from]: LAST_MOVE_STYLE, [activeMove.to]: LAST_MOVE_STYLE }
+      : {};
+  }, [activeMove, preview]);
 
   const squareRenderer = useCallback<SquareRenderer>(
     ({ square, children }) => {
       const showBadge = Boolean(
-        activeMove && activeMove.to === square && activeMove.label
+        !preview && activeMove && activeMove.to === square && activeMove.label
       );
       return (
         <div
@@ -127,7 +165,7 @@ export function BoardStage({
         </div>
       );
     },
-    [activeMove, squareStyles]
+    [activeMove, preview, squareStyles]
   );
 
   return (

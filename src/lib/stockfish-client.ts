@@ -10,6 +10,7 @@ export interface AnalyzeOptions {
   depth?: number;
   movetimeMs?: number;
   multiPv?: number;
+  searchMoves?: string[];
   signal?: AbortSignal;
 }
 
@@ -64,7 +65,14 @@ export class StockfishWorkerClient implements EngineAnalyzer {
   ): Promise<PositionEval | null> {
     const depth = options.depth ?? 13;
     const movetimeMs = options.movetimeMs ?? 450;
-    const multiPv = options.multiPv ?? 3;
+    const searchMoves = options.searchMoves?.filter(Boolean);
+    if (options.searchMoves && (!searchMoves || searchMoves.length === 0)) {
+      return null;
+    }
+    const requestedMultiPv = options.multiPv ?? 3;
+    const multiPv = searchMoves
+      ? Math.max(1, Math.min(requestedMultiPv, searchMoves.length))
+      : requestedMultiPv;
     const signal = options.signal;
 
     if (signal?.aborted) {
@@ -134,7 +142,10 @@ export class StockfishWorkerClient implements EngineAnalyzer {
       this.listeners.add(onLine);
 
       worker.postMessage(`position fen ${fen}`);
-      worker.postMessage(`go depth ${depth} movetime ${movetimeMs}`);
+      const goCmd = searchMoves
+        ? `go depth ${depth} movetime ${movetimeMs} searchmoves ${searchMoves.join(" ")}`
+        : `go depth ${depth} movetime ${movetimeMs}`;
+      worker.postMessage(goCmd);
     });
   }
 
