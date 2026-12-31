@@ -1,3 +1,4 @@
+import type { ExplanationFacts } from "./explain/types";
 import type { GameReview } from "./types";
 
 const DB_NAME = "rakkio-reviews";
@@ -43,6 +44,24 @@ export async function saveReview(review: GameReview): Promise<void> {
   } finally {
     db.close();
   }
+}
+
+export async function saveMoveExplanation(
+  reviewId: string,
+  ply: number,
+  explanation: ExplanationFacts
+): Promise<GameReview | null> {
+  if (!hasIndexedDB()) return null;
+  const existing = await getReview(reviewId);
+  if (!existing) return null;
+  const idx = existing.moves.findIndex((m) => m.ply === ply);
+  if (idx === -1) return null;
+
+  const updatedMoves = existing.moves.slice();
+  updatedMoves[idx] = { ...updatedMoves[idx], explanation };
+  const updated: GameReview = { ...existing, moves: updatedMoves };
+  await saveReview(updated);
+  return updated;
 }
 
 export async function getReview(id: string): Promise<GameReview | null> {

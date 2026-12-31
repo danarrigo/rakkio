@@ -1,3 +1,5 @@
+import type { ExplanationFacts } from "./explain/types";
+
 export type MoveLabel =
   | "book"
   | "best"
@@ -51,6 +53,7 @@ export interface MoveAnalysis {
   winChanceLost: number | null;
   label: MoveLabel | null;
   opening?: OpeningInfo;
+  explanation?: ExplanationFacts;
 }
 
 export interface GameMetadata {
