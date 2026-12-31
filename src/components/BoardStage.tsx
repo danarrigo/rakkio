@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Chessboard, defaultArrowOptions } from "react-chessboard";
-import type { Arrow } from "react-chessboard";
+import type { Arrow, PieceRenderObject, SquareRenderer } from "react-chessboard";
 import { STANDARD_START_FEN } from "@/lib/pgn";
 import type { GameReview, MoveAnalysis, SideColor } from "@/lib/types";
 import { EvalBar } from "./EvalBar";
+import { EvalTimeline } from "./EvalTimeline";
+import { MoveSymbol } from "./MoveSymbol";
 
 interface BoardStageProps {
   review: GameReview | null;
@@ -18,13 +20,47 @@ interface BoardStageProps {
   onToggleBestArrow: () => void;
 }
 
-const LAST_MOVE_STYLE = { backgroundColor: "rgba(229, 169, 60, 0.34)" };
+const PIECE_CODES = [
+  "wP",
+  "wN",
+  "wB",
+  "wR",
+  "wQ",
+  "wK",
+  "bP",
+  "bN",
+  "bB",
+  "bR",
+  "bQ",
+  "bK",
+] as const;
+
+const CBURNETT_PIECES: PieceRenderObject = Object.fromEntries(
+  PIECE_CODES.map((code) => [
+    code,
+    (props) => (
+      <span className="flex h-full w-full items-center justify-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/pieces/cburnett/${code}.svg`}
+          alt=""
+          draggable={false}
+          style={props?.svgStyle}
+          className="h-[88%] w-[88%] select-none object-contain"
+        />
+      </span>
+    ),
+  ])
+);
+
+const LAST_MOVE_STYLE = { backgroundColor: "rgba(234, 179, 8, 0.3)" };
 const NOTATION_STYLE: React.CSSProperties = {
   position: "absolute",
-  fontSize: "clamp(8px, 2.3cqw, 12px)",
+  fontSize: "clamp(8px, 1.75cqw, 11px)",
   fontWeight: 600,
   lineHeight: 1,
   userSelect: "none",
+  opacity: 0.72,
 };
 
 export function BoardStage({
@@ -55,7 +91,7 @@ export function BoardStage({
       {
         startSquare: best.bestMoveUci.slice(0, 2),
         endSquare: best.bestMoveUci.slice(2, 4),
-        color: "#0f9f68",
+        color: "#15803d",
       },
     ];
   }, [activeMove, showBestArrow]);
@@ -68,13 +104,39 @@ export function BoardStage({
     [activeMove]
   );
 
-  return (
-    <main className="arena-stage flex min-w-0 flex-col items-center justify-center pt-1 pb-2 lg:h-full lg:flex-1 lg:overflow-y-auto lg:py-0">
-      <h1 className="sr-only">Rakkio game review</h1>
-      <div className="arena-board my-auto">
-        <PlayerBar review={review} side={flipped ? "w" : "b"} />
+  const squareRenderer = useCallback<SquareRenderer>(
+    ({ square, children }) => {
+      const showBadge = Boolean(
+        activeMove && activeMove.to === square && activeMove.label
+      );
+      return (
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            height: "100%",
+            ...squareStyles[square],
+          }}
+        >
+          {children}
+          {showBadge && activeMove?.label && (
+            <span className="pointer-events-none absolute top-[3px] right-[3px] z-20">
+              <MoveSymbol label={activeMove.label} size="board" />
+            </span>
+          )}
+        </div>
+      );
+    },
+    [activeMove, squareStyles]
+  );
 
-        <div className="flex overflow-hidden rounded-[4px] shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+  return (
+    <main className="arena-stage flex min-w-0 flex-col items-center justify-center pt-3 pb-3 lg:h-full lg:flex-1 lg:overflow-y-auto lg:py-4">
+      <h1 className="sr-only">Rakkio game review</h1>
+      <div className="arena-board my-auto flex flex-col gap-2">
+        {review && <PlayerBar review={review} side={flipped ? "w" : "b"} />}
+
+        <div className="flex overflow-hidden rounded-[6px] ring-1 ring-black/10 shadow-[0_12px_36px_rgba(9,9,11,0.1)]">
           <EvalBar evaluation={evaluation} flipped={flipped} />
           <div
             data-testid="board"
@@ -84,17 +146,19 @@ export function BoardStage({
               options={{
                 id: "rakkio-board",
                 position,
+                pieces: CBURNETT_PIECES,
                 boardOrientation: flipped ? "black" : "white",
                 allowDragging: false,
                 showNotation: true,
-                animationDurationInMs: 160,
+                animationDurationInMs: 150,
                 arrows,
-                arrowOptions: { ...defaultArrowOptions, opacity: 0.88 },
+                arrowOptions: { ...defaultArrowOptions, opacity: 0.78 },
                 squareStyles,
-                darkSquareStyle: { backgroundColor: "#8c6a4a" },
-                lightSquareStyle: { backgroundColor: "#e6dfd1" },
+                squareRenderer,
+                darkSquareStyle: { backgroundColor: "#a37b58" },
+                lightSquareStyle: { backgroundColor: "#ede0cc" },
                 darkSquareNotationStyle: { color: "#fbf6ec" },
-                lightSquareNotationStyle: { color: "#694a30" },
+                lightSquareNotationStyle: { color: "#6e4e34" },
                 alphaNotationStyle: { ...NOTATION_STYLE, bottom: 2, right: 3 },
                 numericNotationStyle: { ...NOTATION_STYLE, top: 2, left: 3 },
               }}
@@ -102,98 +166,106 @@ export function BoardStage({
           </div>
         </div>
 
-        <PlayerBar review={review} side={flipped ? "b" : "w"} />
+        {review && <PlayerBar review={review} side={flipped ? "b" : "w"} />}
 
-        <div className="flex h-11 items-center justify-between gap-1 text-[13px] font-medium max-[359px]:text-xs">
-          <div className="flex items-center">
-            <TransportButton
-              label="First move"
-              disabled={activePly === 0}
-              onClick={() => onSelectPly(0)}
-            >
-              <path d="M6 6v12M18 6l-8 6 8 6V6z" />
-            </TransportButton>
-            <TransportButton
-              label="Previous move"
-              disabled={activePly === 0}
-              onClick={() => onSelectPly(activePly - 1)}
-            >
-              <path d="M15 6l-6 6 6 6" />
-            </TransportButton>
-            <TransportButton
-              label="Next move"
-              disabled={activePly >= totalPlies}
-              onClick={() => onSelectPly(activePly + 1)}
-            >
-              <path d="M9 6l6 6-6 6" />
-            </TransportButton>
-            <TransportButton
-              label="Last move"
-              disabled={activePly >= totalPlies}
-              onClick={() => onSelectPly(totalPlies)}
-            >
-              <path d="M18 6v12M6 6l8 6-8 6V6z" />
-            </TransportButton>
-          </div>
+        {review && (
+          <>
+            <div className="flex h-8 items-center justify-between gap-2 text-xs font-medium">
+              <div className="flex items-center gap-0.5">
+                <TransportButton
+                  label="First move"
+                  disabled={activePly === 0}
+                  onClick={() => onSelectPly(0)}
+                >
+                  <path d="M6 6v12M18 6l-8 6 8 6V6z" />
+                </TransportButton>
+                <TransportButton
+                  label="Previous move"
+                  disabled={activePly === 0}
+                  onClick={() => onSelectPly(activePly - 1)}
+                >
+                  <path d="M15 6l-6 6 6 6" />
+                </TransportButton>
+                <TransportButton
+                  label="Next move"
+                  disabled={activePly >= totalPlies}
+                  onClick={() => onSelectPly(activePly + 1)}
+                >
+                  <path d="M9 6l6 6-6 6" />
+                </TransportButton>
+                <TransportButton
+                  label="Last move"
+                  disabled={activePly >= totalPlies}
+                  onClick={() => onSelectPly(totalPlies)}
+                >
+                  <path d="M18 6v12M6 6l8 6-8 6V6z" />
+                </TransportButton>
+              </div>
 
-          <span className="font-mono whitespace-nowrap text-muted tabular-nums">
-            {activePly} / {totalPlies}
-          </span>
+              <span className="font-mono text-[11px] whitespace-nowrap text-subtle tabular-nums">
+                {activePly} / {totalPlies}
+              </span>
 
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              aria-pressed={showBestArrow}
-              onClick={onToggleBestArrow}
-              className={`h-9 rounded px-2.5 max-[359px]:px-1.5 whitespace-nowrap transition-colors hover:text-ivory ${
-                showBestArrow ? "bg-lifted text-ivory" : "text-muted"
-              }`}
-            >
-              Best arrow
-            </button>
-            <button
-              type="button"
-              onClick={onFlip}
-              title="Flip board (F)"
-              className="h-9 rounded px-2.5 max-[359px]:px-1.5 text-muted transition-colors hover:bg-lifted hover:text-ivory"
-            >
-              Flip
-            </button>
-          </div>
-        </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-pressed={showBestArrow}
+                  onClick={onToggleBestArrow}
+                  className={`h-7 rounded-md px-2.5 whitespace-nowrap transition-colors ${
+                    showBestArrow
+                      ? "bg-panel text-ivory shadow-xs ring-1 ring-black/10"
+                      : "text-muted hover:text-ivory"
+                  }`}
+                >
+                  Best arrow
+                </button>
+                <button
+                  type="button"
+                  onClick={onFlip}
+                  title="Flip board (F)"
+                  className="h-7 rounded-md px-2.5 text-muted transition-colors hover:bg-lifted hover:text-ivory"
+                >
+                  Flip
+                </button>
+              </div>
+            </div>
+
+            <EvalTimeline
+              startingEval={review.startingEval}
+              moves={review.moves}
+              activePly={activePly}
+              onSelectPly={onSelectPly}
+            />
+          </>
+        )}
       </div>
     </main>
   );
 }
 
-function PlayerBar({ review, side }: { review: GameReview | null; side: SideColor }) {
+function PlayerBar({ review, side }: { review: GameReview; side: SideColor }) {
   const isWhite = side === "w";
-  const name = isWhite
-    ? review?.metadata.white ?? "White"
-    : review?.metadata.black ?? "Black";
-  const elo = isWhite ? review?.metadata.whiteElo : review?.metadata.blackElo;
-  const accuracy = review?.summary[isWhite ? "white" : "black"].accuracy ?? null;
+  const name = isWhite ? review.metadata.white : review.metadata.black;
+  const elo = isWhite ? review.metadata.whiteElo : review.metadata.blackElo;
+  const accuracy = review.summary[isWhite ? "white" : "black"].accuracy;
 
   return (
-    <div className="flex h-9 items-center justify-between gap-3 text-sm">
+    <div className="flex h-6 items-center justify-between gap-3 px-0.5 text-[13px]">
       <div className="flex min-w-0 items-center gap-2">
         <span
           aria-hidden="true"
-          className={`h-2.5 w-2.5 shrink-0 rounded-[2px] border ${
-            isWhite ? "border-[#ece8df] bg-[#ece8df]" : "border-[#6b7482] bg-[#1c1f24]"
+          className={`h-2 w-2 shrink-0 rounded-full ${
+            isWhite ? "bg-white ring-1 ring-black/25" : "bg-[#18181b]"
           }`}
         />
-        <span className="truncate font-medium">{name}</span>
+        <span className="truncate font-medium text-ivory">{name}</span>
         {elo && (
-          <span className="font-mono text-xs text-muted tabular-nums">{elo}</span>
+          <span className="font-mono text-[11px] text-subtle tabular-nums">{elo}</span>
         )}
       </div>
       {accuracy !== null && (
-        <span className="shrink-0 text-xs text-muted">
-          Accuracy{" "}
-          <span className="font-mono text-ivory tabular-nums">
-            {accuracy.toFixed(1)}%
-          </span>
+        <span className="shrink-0 font-mono text-xs text-muted tabular-nums">
+          {accuracy.toFixed(1)}%
         </span>
       )}
     </div>
@@ -218,11 +290,11 @@ function TransportButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex h-9 w-9 max-[359px]:w-8 items-center justify-center rounded text-ivory transition-colors hover:bg-lifted disabled:cursor-default disabled:bg-transparent disabled:opacity-35"
+      className="flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-lifted hover:text-ivory disabled:cursor-default disabled:bg-transparent disabled:opacity-30"
     >
       <svg
         viewBox="0 0 24 24"
-        className="h-[18px] w-[18px]"
+        className="h-4 w-4"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"

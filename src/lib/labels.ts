@@ -6,16 +6,16 @@ export interface LabelMeta {
   color: string;
 }
 
-export const BADGE_INK = "#111317";
+export const BADGE_INK = "#ffffff";
 
 export const LABEL_META: Record<MoveLabel, LabelMeta> = {
-  book: { label: "book", display: "Book", color: "#d3a87a" },
-  best: { label: "best", display: "Best", color: "#4fd18b" },
-  great: { label: "great", display: "Great", color: "#94acff" },
-  good: { label: "good", display: "Good", color: "#5fc8d4" },
-  meh: { label: "meh", display: "Meh", color: "#f0d24f" },
-  bad: { label: "bad", display: "Bad", color: "#ff9b4a" },
-  blunder: { label: "blunder", display: "Blunder", color: "#ff7b73" },
+  book: { label: "book", display: "Book", color: "#5d4037" },
+  best: { label: "best", display: "Best", color: "#157347" },
+  great: { label: "great", display: "Great", color: "#1d4ed8" },
+  good: { label: "good", display: "Good", color: "#0b657d" },
+  meh: { label: "meh", display: "Meh", color: "#785a00" },
+  bad: { label: "bad", display: "Bad", color: "#a84400" },
+  blunder: { label: "blunder", display: "Blunder", color: "#be123c" },
 };
 
 export const LABEL_ORDER: MoveLabel[] = [

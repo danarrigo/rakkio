@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { GameReview, SideSummary } from "@/lib/types";
 import { LABEL_META, LABEL_ORDER } from "@/lib/labels";
+import { MoveSymbol } from "./MoveSymbol";
 
 interface SummaryStripProps {
   review: GameReview;
@@ -25,22 +26,23 @@ export function SummaryStrip({ review }: SummaryStripProps) {
         aria-expanded={open}
         aria-controls="summary-counts"
         onClick={() => setOpen((value) => !value)}
-        className="flex h-10 w-full items-center gap-4 px-5 text-xs text-muted -outline-offset-2 transition-colors hover:text-ivory"
+        className="flex h-10 w-full items-center gap-3 px-5 text-xs text-muted -outline-offset-2 transition-colors hover:text-ivory"
       >
-        <span>
-          White{" "}
-          <span className="font-mono text-ivory tabular-nums">{formatAccuracy(white)}</span>
+        <span className="tabular-nums">
+          W <span className="font-mono text-ivory">{formatAccuracy(white)}</span>
         </span>
-        <span>
-          Black{" "}
-          <span className="font-mono text-ivory tabular-nums">{formatAccuracy(black)}</span>
+        <span className="text-subtle" aria-hidden="true">
+          ·
         </span>
-        <span className="ml-auto">
+        <span className="tabular-nums">
+          B <span className="font-mono text-ivory">{formatAccuracy(black)}</span>
+        </span>
+        <span className="ml-auto text-subtle">
           {bad} bad, {blunders} {blunders === 1 ? "blunder" : "blunders"}
         </span>
         <svg
           viewBox="0 0 24 24"
-          className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 text-subtle transition-transform ${open ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.75"
@@ -64,10 +66,12 @@ export function SummaryStrip({ review }: SummaryStripProps) {
                 <th
                   key={label}
                   scope="col"
-                  className="py-1 text-[11px] font-medium"
-                  style={{ color: LABEL_META[label].color }}
+                  title={LABEL_META[label].display}
+                  className="py-1.5"
                 >
-                  {LABEL_META[label].display}
+                  <div className="flex justify-center">
+                    <MoveSymbol label={label} size="sm" />
+                  </div>
                 </th>
               ))}
             </tr>

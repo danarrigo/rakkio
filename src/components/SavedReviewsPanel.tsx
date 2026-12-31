@@ -26,10 +26,10 @@ export function SavedReviewsPanel({
 }: SavedReviewsPanelProps) {
   if (reviews.length === 0) {
     return (
-      <div className="px-5 py-6">
-        <h2 className="text-sm font-medium">No saved reviews yet</h2>
-        <p className="mt-1 text-[13px] text-muted">
-          Finished reviews are saved in this browser automatically.
+      <div className="px-5 py-8">
+        <h2 className="text-sm font-medium text-ivory">No saved reviews</h2>
+        <p className="mt-1 text-xs text-muted">
+          Completed reviews are saved automatically in this browser.
         </p>
       </div>
     );
@@ -55,28 +55,31 @@ export function SavedReviewsPanel({
         return (
           <li
             key={item.id}
-            className={`flex items-center gap-3 pr-5 ${isCurrent ? "bg-lifted" : ""}`}
+            className={`group flex items-center gap-3 pr-4 transition-colors hover:bg-lifted/60 ${
+              isCurrent ? "bg-lifted" : ""
+            }`}
           >
             <button
               type="button"
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => onOpenReview(item)}
-              className="group min-w-0 flex-1 py-3.5 pl-5 text-left -outline-offset-2"
+              className="min-w-0 flex-1 py-3.5 pl-5 text-left -outline-offset-2"
             >
               <span className="flex items-baseline gap-2">
-                <span className="truncate text-sm font-medium group-hover:text-gold">
+                <span className="truncate text-[13px] font-medium text-ivory">
                   {white} vs {black}
                 </span>
-                <span className="shrink-0 font-mono text-xs text-muted tabular-nums">
+                <span className="shrink-0 font-mono text-[11px] text-subtle tabular-nums">
                   {result}
                 </span>
               </span>
               {opening && (
-                <span className="mt-1 block truncate text-xs text-muted">
-                  <span className="font-mono">{opening.eco}</span> {opening.name}
+                <span className="mt-0.5 block truncate text-xs text-muted">
+                  <span className="font-mono text-subtle">{opening.eco}</span>{" "}
+                  {opening.name}
                 </span>
               )}
-              <span className="mt-1 block text-xs text-muted tabular-nums">
+              <span className="mt-1 block text-[11px] text-subtle tabular-nums">
                 {moveCount} {moveCount === 1 ? "move" : "moves"}
                 {mistakes && `, ${mistakes}`}
                 <span className="mx-1.5" aria-hidden="true">
@@ -90,7 +93,7 @@ export function SavedReviewsPanel({
               type="button"
               onClick={() => onDeleteReview(item.id)}
               aria-label={`Delete review ${white} vs ${black}`}
-              className="h-8 shrink-0 rounded border border-control px-2.5 text-xs text-muted transition-colors hover:border-danger hover:text-danger"
+              className="h-7 shrink-0 rounded-md px-2 text-xs text-subtle opacity-70 transition-all hover:bg-danger/10 hover:text-danger group-hover:opacity-100 focus-visible:opacity-100"
             >
               Delete
             </button>

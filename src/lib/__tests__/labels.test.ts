@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { BADGE_INK, LABEL_META, LABEL_ORDER } from "@/lib/labels";
 
 const PANEL_SURFACES = {
-  panel: "#13161b",
-  activeRow: "#222833",
-  activeCell: "#2e3643",
+  panel: "#ffffff",
+  activeRow: "#ececf0",
+  activeCell: "#e2e2e8",
 };
 
 function linearRgb(hex: string): [number, number, number] {

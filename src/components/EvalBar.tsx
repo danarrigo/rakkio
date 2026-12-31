@@ -24,7 +24,7 @@ export function EvalBar({ evaluation, flipped }: EvalBarProps) {
   return (
     <div
       role="img"
-      className="relative w-[22px] shrink-0 overflow-hidden bg-[#1c1f24] select-none"
+      className="relative w-[18px] shrink-0 overflow-hidden border-r border-black/10 bg-[#27272a] select-none"
       aria-label={
         evaluation
           ? `Position evaluation ${formatScore(evaluation.score)}`
@@ -33,16 +33,16 @@ export function EvalBar({ evaluation, flipped }: EvalBarProps) {
       title={`White win chance: ${winWhite.toFixed(1)}%`}
     >
       <div
-        className={`absolute inset-0 bg-[#ece8df] transition-transform duration-300 ease-out ${
+        className={`absolute inset-0 bg-[#ffffff] transition-transform duration-300 ease-out ${
           flipped ? "origin-top" : "origin-bottom"
         }`}
         style={{ transform: `scaleY(${whiteShare})` }}
       />
       {evaluation && (
         <span
-          className={`absolute inset-x-0 text-center font-mono text-[10px] leading-none font-bold tabular-nums ${
+          className={`absolute inset-x-0 text-center font-mono text-[9px] leading-none font-semibold tracking-tighter tabular-nums ${
             readoutAtBottom ? "bottom-1.5" : "top-1.5"
-          } ${whiteAhead ? "text-ink" : "text-ivory"}`}
+          } ${whiteAhead ? "text-[#09090b]" : "text-[#ffffff]"}`}
         >
           {compactScore(evaluation.score)}
         </span>

@@ -1,34 +1,34 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-stage: #0e1013;
-  --color-spotlight: #181c22;
-  --color-panel: #13161b;
-  --color-lifted: #1b212a;
-  --color-row: #222833;
-  --color-cell: #2e3643;
-  --color-seam: #1f242c;
-  --color-control: #3a4350;
-  --color-ivory: #f1ede4;
-  --color-muted: #98a2b3;
-  --color-gold: #e5a93c;
-  --color-gold-hover: #f0ba56;
-  --color-ink: #111317;
-  --color-danger: #ff7b73;
+  --color-stage: #f6f6f7;
+  --color-panel: #ffffff;
+  --color-inset: #f4f4f5;
+  --color-lifted: #f0f0f3;
+  --color-row: #ececf0;
+  --color-cell: #e2e2e8;
+  --color-seam: #e4e4e7;
+  --color-control: #d4d4d8;
+  --color-ivory: #09090b;
+  --color-muted: #52525b;
+  --color-subtle: #71717a;
+  --color-accent: #18181b;
+  --color-ink: #ffffff;
+  --color-danger: #dc2626;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
-  scrollbar-color: #343c49 transparent;
+  scrollbar-color: #d4d4d8 transparent;
   scrollbar-width: thin;
 }
 
 html,
 body {
-  background-color: #0e1013;
-  color: #f1ede4;
-  caret-color: #e5a93c;
+  background-color: #f6f6f7;
+  color: #09090b;
+  caret-color: #09090b;
 }
 
 button:not(:disabled) {
@@ -36,34 +36,34 @@ button:not(:disabled) {
 }
 
 ::selection {
-  background-color: rgba(229, 169, 60, 0.32);
-  color: #f1ede4;
+  background-color: rgba(24, 24, 27, 0.14);
+  color: #09090b;
 }
 
 :focus-visible {
-  outline: 2px solid #e5a93c;
+  outline: 1.5px solid rgba(24, 24, 27, 0.65);
   outline-offset: 2px;
 }
 
 .arena-stage {
   container-type: inline-size;
-  background: radial-gradient(circle at 50% 48%, #181c22 0%, #0e1013 72%);
+  background-color: #f6f6f7;
 }
 
 .arena-board {
-  --eval-width: 22px;
+  --eval-width: 18px;
   --stage-gutter: 16px;
   --board-size: min(
-    max(100dvh - 150px, 300px),
+    max(100dvh - 188px, 300px),
     100cqw - var(--stage-gutter) - var(--eval-width),
-    780px
+    760px
   );
   width: calc(var(--board-size) + var(--eval-width));
 }
 
 @media (min-width: 64rem) {
   .arena-board {
-    --stage-gutter: 48px;
+    --stage-gutter: 64px;
   }
 }
 

@@ -17,7 +17,7 @@ interface Point {
   y: number;
 }
 
-const PAD = 6;
+const PAD = 8;
 
 function yForWin(winWhite: number): number {
   return PAD + ((100 - winWhite) / 100) * (100 - PAD * 2);
@@ -44,15 +44,15 @@ function smoothPath(points: Point[]): string {
     .join(" ");
 }
 
+function moveName(move: MoveAnalysis): string {
+  return `${move.moveNumber}${move.color === "w" ? "." : "..."} ${move.san}`;
+}
+
 function describeMoment(move: MoveAnalysis): string {
   const details = [LABEL_META[move.label!].display];
   if (move.winChanceLost !== null) details.push(`-${move.winChanceLost.toFixed(1)} pts`);
   if (move.evalAfter) details.push(formatScore(move.evalAfter.score));
   return `${moveName(move)} (${details.join(", ")})`;
-}
-
-function moveName(move: MoveAnalysis): string {
-  return `${move.moveNumber}${move.color === "w" ? "." : "..."} ${move.san}`;
 }
 
 export function EvalTimeline({
@@ -91,122 +91,89 @@ export function EvalTimeline({
   const activeX = (activePly / totalPlies) * 100;
 
   return (
-    <section aria-label="Win chance timeline" className="px-5 py-3">
-      <div className="flex items-center justify-between text-[13px]">
-        <h3 className="font-medium">Win chance</h3>
-        <span className="text-xs text-muted">White&apos;s chances</span>
-      </div>
-
-      <div
-        data-testid="timeline"
-        className="relative mt-2 h-[72px] cursor-pointer rounded bg-stage px-2 select-none"
-        onClick={(e) => {
-          const track = e.currentTarget.firstElementChild!.getBoundingClientRect();
-          const ratio = (e.clientX - track.left) / track.width;
-          onSelectPly(
-            Math.max(0, Math.min(moves.length, Math.round(ratio * totalPlies)))
-          );
-        }}
-      >
-        <div className="relative h-full">
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className="absolute inset-0 h-full w-full overflow-visible"
-            role="img"
-            aria-label="White win chance after every move"
-          >
-            {areaPath && <path d={areaPath} fill="rgba(236, 232, 223, 0.1)" />}
-            <line
-              x1="0"
-              y1="50"
-              x2="100"
-              y2="50"
-              stroke="#525c6b"
-              strokeDasharray="3 4"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d={linePath}
-              fill="none"
-              stroke="#ece8df"
-              strokeWidth="1.75"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <line
-              x1={activeX}
-              y1="0"
-              x2={activeX}
-              y2="100"
-              stroke="#e5a93c"
-              strokeWidth="1.25"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          {activeEval && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold"
-              style={{ left: `${activeX}%`, top: `${yForWin(activeEval.winChanceWhite)}%` }}
-            />
-          )}
-
-          {bigMoments.map((move) => (
-            <button
-              key={move.ply}
-              type="button"
-              aria-label={`Go to ${describeMoment(move)}`}
-              title={describeMoment(move)}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectPly(move.ply);
-              }}
-              className="absolute flex h-6 w-3.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded"
-              style={{
-                left: `${(move.ply / totalPlies) * 100}%`,
-                top: `${yForWin(move.evalAfter!.winChanceWhite)}%`,
-              }}
-            >
-              <span
-                className={`shrink-0 rounded-full border-2 border-stage ${
-                  move.ply === activePly ? "h-3.5 w-3.5" : "h-[11px] w-[11px]"
-                }`}
-                style={{ backgroundColor: LABEL_META[move.label!].color }}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {bigMoments.length > 0 && (
-        <div
-          aria-label="Big moments"
-          role="group"
-          className="-mx-1 mt-1.5 flex gap-1 overflow-x-auto p-1"
+    <div
+      data-testid="timeline"
+      aria-label="Win chance timeline"
+      className="relative h-12 w-full cursor-pointer rounded-md border border-seam bg-panel px-2.5 select-none"
+      onClick={(e) => {
+        const track = e.currentTarget.firstElementChild!.getBoundingClientRect();
+        const ratio = (e.clientX - track.left) / track.width;
+        onSelectPly(
+          Math.max(0, Math.min(moves.length, Math.round(ratio * totalPlies)))
+        );
+      }}
+    >
+      <div className="relative h-full">
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full overflow-visible"
+          role="img"
+          aria-label="White win chance after every move"
         >
-          {bigMoments.map((move) => (
-            <button
-              key={move.ply}
-              type="button"
-              onClick={() => onSelectPly(move.ply)}
-              className={`flex h-7 shrink-0 items-center gap-1.5 rounded px-2 font-mono text-xs tabular-nums transition-colors hover:bg-row ${
-                move.ply === activePly ? "bg-row text-ivory" : "text-muted"
+          {areaPath && <path d={areaPath} fill="rgba(24, 24, 27, 0.08)" />}
+          <line
+            x1="0"
+            y1="50"
+            x2="100"
+            y2="50"
+            stroke="#d4d4d8"
+            strokeDasharray="2 3"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d={linePath}
+            fill="none"
+            stroke="#27272a"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <line
+            x1={activeX}
+            y1="0"
+            x2={activeX}
+            y2="100"
+            stroke="rgba(24, 24, 27, 0.4)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+
+        {activeEval && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivory ring-2 ring-panel"
+            style={{ left: `${activeX}%`, top: `${yForWin(activeEval.winChanceWhite)}%` }}
+          />
+        )}
+
+        {bigMoments.map((move) => (
+          <button
+            key={move.ply}
+            type="button"
+            aria-label={`Go to ${describeMoment(move)}`}
+            title={describeMoment(move)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectPly(move.ply);
+            }}
+            className="absolute flex h-6 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded"
+            style={{
+              left: `${(move.ply / totalPlies) * 100}%`,
+              top: `${yForWin(move.evalAfter!.winChanceWhite)}%`,
+            }}
+          >
+            <span
+              className={`shrink-0 rounded-full ring-2 ring-panel transition-transform hover:scale-125 ${
+                move.ply === activePly ? "h-3 w-3" : "h-2.5 w-2.5"
               }`}
-            >
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: LABEL_META[move.label!].color }}
-              />
-              {moveName(move)}
-              <span className="sr-only">{LABEL_META[move.label!].display}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
+              style={{ backgroundColor: LABEL_META[move.label!].color }}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
