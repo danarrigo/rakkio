@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "title": "Design System: Rakkio",
+  "source": "DESIGN.md",
+  "colors": {
+    "stage": "#0e1013",
+    "spotlight": "#181c22",
+    "panel": "#13161b",
+    "lifted": "#1b212a",
+    "row": "#222833",
+    "cell": "#2e3643",
+    "seam": "#1f242c",
+    "control": "#3a4350",
+    "ivory": "#f1ede4",
+    "muted": "#98a2b3",
+    "gold": "#e5a93c",
+    "gold-hover": "#f0ba56",
+    "ink": "#111317",
+    "danger": "#ff7b73",
+    "board-light": "#e6dfd1",
+    "board-dark": "#8c6a4a",
+    "eval-white": "#ece8df",
+    "eval-black": "#1c1f24",
+    "best-arrow": "#0f9f68",
+    "label-book": "#d3a87a",
+    "label-best": "#4fd18b",
+    "label-great": "#94acff",
+    "label-good": "#5fc8d4",
+    "label-meh": "#f0d24f",
+    "label-bad": "#ff9b4a",
+    "label-blunder": "#ff7b73"
+  },
+  "translucent": {
+    "last-move": "rgba(229, 169, 60, 0.34)",
+    "selection": "rgba(229, 169, 60, 0.32)",
+    "timeline-area": "rgba(236, 232, 223, 0.1)"
+  },
+  "typography": {
+    "ui": {
+      "family": "Inter",
+      "sizesPx": [
+        11,
+        12,
+        13,
+        14,
+        18
+      ],
+      "weights": [
+        400,
+        500,
+        600
+      ]
+    },
+    "notation": {
+      "family": "JetBrains Mono",
+      "sizesPx": [
+        10,
+        12,
+        13,
+        14,
+        20,
+        24
+      ],
+      "weights": [
+        400,
+        600,
+        700
+      ],
+      "numeric": "tabular-nums"
+    }
+  },
+  "spacing": {
+    "panelX": "20px",
+    "sectionY": "12px",
+    "rowGap": "4px"
+  },
+  "radius": {
+    "default": "4px"
+  },
+  "shadows": {
+    "board": "0 24px 60px rgba(0, 0, 0, 0.65)"
+  },
+  "stage": {
+    "background": "radial-gradient(circle at 50% 48%, #181c22 0%, #0e1013 72%)"
+  },
+  "motion": {
+    "evalBar": "300ms ease-out",
+    "pieces": "160ms",
+    "reducedMotion": "CSS transitions disabled"
+  },
+  "breakpoints": {
+    "desktop": "1024px",
+    "compact": "359px"
+  },
+  "layout": {
+    "panelWidth": "392px",
+    "evalBarWidth": "22px",
+    "playerBarHeight": "36px",
+    "transportHeight": "44px",
+    "boardSize": "min(max(100dvh - 150px, 300px), 100cqw - gutter - 22px, 780px)",
+    "gutter": {
+      "desktop": "48px",
+      "narrow": "16px"
+    },
+    "measuredBoard": {
+      "1440x900": "750px",
+      "1280x800": "650px",
+      "390x844": "352px"
+    }
+  },
+  "components": {
+    "tab": {
+      "height": "36px",
+      "activeBackground": "row"
+    },
+    "labelBadge": {
+      "background": "label tone",
+      "text": "ink",
+      "minContrast": 4.5
+    },
+    "engineLine": {
+      "height": "28px",
+      "firstBackground": "lifted"
+    },
+    "timeline": {
+      "height": "72px",
+      "background": "stage"
+    },
+    "accuracyStrip": {
+      "height": "40px"
+    },
+    "moveRow": {
+      "height": "30px",
+      "activeRow": "row",
+      "activeCell": "cell",
+      "activeText": "gold"
+    },
+    "primaryButton": {
+      "height": "44px",
+      "background": "gold",
+      "text": "ink"
+    },
+    "deleteButton": {
+      "height": "32px",
+      "border": "control",
+      "background": "none"
+    },
+    "progress": {
+      "height": "2px",
+      "color": "gold"
+    }
+  }
+}
